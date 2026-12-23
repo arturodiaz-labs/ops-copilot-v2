@@ -720,7 +720,7 @@ Los límites van en `budgets` de `org.yaml`:
 
 | Qué ves | Por qué | Qué hacer |
 |---|---|---|
-| `Repository not found` o `Authentication failed` al instalar o actualizar | No tienes acceso al repositorio, o git usa otra cuenta | Sigue los pasos de [Acceso](#acceso) |
+| `Repository not found`, `Authentication failed` o `could not read Username` al instalar o actualizar | No tienes acceso al repositorio, o git usa otra cuenta | Sigue los pasos de [Acceso](#acceso) |
 | `No hay organización activa` | Falta configurar esta máquina | `/ops:setup` |
 | `No hay equipo activo` | No has elegido equipo | `/ops:team <equipo>` |
 | No queda listo para bugs | Falló el acceso al código | Repite `/ops:setup` e inicia sesión |
