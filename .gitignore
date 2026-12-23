@@ -1,0 +1,15 @@
+.claude/
+.idea/
+.vscode/
+.DS_Store
+node_modules/
+.env
+.env.*
+*.log
+*.csv
+*.sql
+/orgs/
+/teams/
+/cases/
+/postmortems/
+/org.yaml

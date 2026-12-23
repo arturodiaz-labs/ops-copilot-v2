@@ -1,0 +1,22 @@
+{
+  "name": "core",
+  "version": "2.0.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "esbuild src/cli.ts --bundle --platform=node --format=esm --target=node22 --outfile=../plugins/ops/bin/cli.mjs --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\"",
+    "check": "tsc --noEmit",
+    "check:cases": "node scripts/check-cases.ts",
+    "test": "node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "ajv": "^8.20.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "yaml": "^2.9.1"
+  }
+}

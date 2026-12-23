@@ -1,0 +1,35 @@
+import org from "./schemas/org.json" with { type: "json" };
+import team from "./schemas/team.json" with { type: "json" };
+import dynatrace from "./schemas/dynatrace.json" with { type: "json" };
+import azureDevops from "./schemas/azure-devops.json" with { type: "json" };
+
+export type Schema = {
+  $ref?: string;
+  type?: string;
+  const?: unknown;
+  enum?: string[];
+  default?: unknown;
+  description?: string;
+  required?: string[];
+  properties?: Record<string, Schema>;
+  additionalProperties?: boolean | Schema;
+  items?: Schema;
+  $defs?: Record<string, Schema>;
+  "x-recommended"?: boolean;
+  "x-required-for"?: string[];
+  "x-module"?: string;
+  "x-key"?: string;
+};
+
+export const orgSchema = org as Schema;
+export const teamSchema = team as Schema;
+export const moduleSchemas: Record<string, Record<string, Schema>> = {
+  telemetry: { dynatrace: dynatrace as Schema },
+  code: { "azure-devops": azureDevops as Schema },
+};
+
+export function deref(schema: Schema): Schema {
+  if (!schema.$ref) return schema;
+  const { $ref, ...own } = schema;
+  return { ...orgSchema.$defs![$ref.split("/").pop()!], ...own };
+}

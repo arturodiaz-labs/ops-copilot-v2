@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "ops-copilot",
+  "description": "Diagnóstico productivo por organización y equipo: flujos, servicios, logs, trazas e infraestructura.",
+  "owner": {
+    "name": "ops-copilot"
+  },
+  "plugins": [
+    {
+      "name": "ops",
+      "description": "Manifiestos por organización y equipo, y agentes de diagnóstico.",
+      "source": "./plugins/ops",
+      "category": "productivity"
+    }
+  ]
+}

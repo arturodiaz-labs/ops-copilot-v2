@@ -1,0 +1,115 @@
+{
+  "$id": "org",
+  "title": "Manifiesto de organización",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "org", "timezone", "language", "modules", "budgets"],
+  "properties": {
+    "schema_version": { "const": 1, "default": 1, "description": "Versión del formato. No la cambies." },
+    "org": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Identificador en minúsculas y con guiones." },
+    "description": { "type": "string", "description": "Qué hace la organización, en una línea." },
+    "timezone": { "type": "string", "format": "timezone", "description": "Zona horaria IANA para mostrar las horas. Ejemplo: America/Bogota." },
+    "language": { "type": "string", "pattern": "^[a-z]{2}$", "default": "es", "description": "Idioma de los reportes, con dos letras." },
+    "modules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["telemetry"],
+      "description": "Herramientas que usa la organización.",
+      "properties": {
+        "telemetry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "config"],
+          "description": "De dónde salen logs, trazas y métricas.",
+          "properties": {
+            "name": { "enum": ["dynatrace"], "description": "Módulo de telemetría." },
+            "config": { "type": "object", "x-module": "telemetry", "description": "Datos propios del módulo." }
+          }
+        },
+        "code": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "config"],
+          "x-required-for": ["bugs"],
+          "description": "Dónde está el código.",
+          "properties": {
+            "name": { "enum": ["azure-devops"], "description": "Módulo de repositorios." },
+            "config": { "type": "object", "x-module": "code", "description": "Datos propios del módulo." }
+          }
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-recommended": true,
+      "description": "Dónde corren los servicios.",
+      "properties": {
+        "cluster": { "type": "string", "description": "Nombre del cluster de Kubernetes." },
+        "namespace": { "type": "string", "description": "Namespace de los servicios." },
+        "cloud_project": { "type": "string", "description": "Proyecto o cuenta de la nube." }
+      }
+    },
+    "naming": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-recommended": true,
+      "description": "Cómo se nombran los servicios y las versiones.",
+      "properties": {
+        "workload_suffix": { "type": "string", "description": "Lo que se agrega al servicio para formar el workload. Ejemplo: -deployment." },
+        "image_version_example": { "type": "string", "description": "Una versión de imagen real." },
+        "image_version_mapping": { "type": "string", "description": "Cómo llegar de esa versión al build y al commit." }
+      }
+    },
+    "layers": { "type": "array", "items": { "type": "string" }, "description": "Capas de la arquitectura." },
+    "entry_layers": { "type": "array", "items": { "type": "string" }, "x-required-for": ["attacks"], "description": "Capas que reciben tráfico de clientes. Ahí se buscan los ataques." },
+    "default_stack": { "type": "string", "x-recommended": true, "description": "Lenguaje de los servicios que no declaran otro. Ejemplo: java-spring, node, python." },
+    "logs": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-recommended": true,
+      "description": "Cómo leer los logs.",
+      "properties": {
+        "line_example": { "type": "string", "description": "Una línea real, sin datos de clientes." },
+        "notes": { "type": "array", "items": { "type": "string" }, "description": "Particularidades que hay que conocer." }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Contexto para buscar ataques.",
+      "x-required-for": ["attacks"],
+      "properties": {
+        "auth_workload": { "type": "string", "x-recommended": true, "description": "Workload que registra los inicios de sesión." },
+        "auth_system": { "enum": ["keycloak"], "x-recommended": true, "description": "Sistema que maneja los inicios de sesión." },
+        "trusted_images": { "type": "array", "items": { "type": "string" }, "x-required-for": ["attacks"], "description": "Prefijos de los registros de imágenes conocidos." },
+        "system_namespaces": { "type": "array", "items": { "type": "string" }, "description": "Namespaces de plataforma, donde es normal el acceso al nodo." },
+        "known_normal": { "type": "array", "items": { "type": "string" }, "description": "Comportamientos que parecen un ataque y no lo son." }
+      }
+    },
+    "data_policy": { "$ref": "#/$defs/data_policy" },
+    "budgets": { "$ref": "#/$defs/budgets", "required": ["default_window", "max_window", "scan_limit_gb"] }
+  },
+  "$defs": {
+    "data_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-recommended": true,
+      "description": "Qué se puede mostrar y a qué modelos se puede enviar.",
+      "properties": {
+        "allowed_models": { "type": "array", "items": { "type": "string" }, "description": "Modelos aprobados para recibir datos de producción." },
+        "mask": { "type": "array", "items": { "type": "string" }, "description": "Datos que siempre se enmascaran. Ejemplo: documento, telefono, email, tarjeta." }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Topes de cada diagnóstico.",
+      "properties": {
+        "default_window": { "type": "string", "pattern": "^[0-9]+[mh]$", "default": "1h", "description": "Ventana si no se indica otra." },
+        "max_window": { "type": "string", "pattern": "^[0-9]+[mh]$", "default": "6h", "description": "Ventana máxima." },
+        "scan_limit_gb": { "type": "integer", "minimum": 1, "default": 50, "description": "GB máximos por consulta." }
+      }
+    }
+  }
+}

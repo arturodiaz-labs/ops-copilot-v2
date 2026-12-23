@@ -1,0 +1,84 @@
+{
+  "$id": "team",
+  "title": "Manifiesto de equipo",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "team", "description", "services", "flows"],
+  "properties": {
+    "schema_version": { "const": 1, "default": 1, "description": "Versión del formato. No la cambies." },
+    "team": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Identificador en minúsculas y con guiones. Igual al nombre del archivo." },
+    "description": { "type": "string", "description": "Qué hace el equipo, en una línea." },
+    "approvers": { "type": "array", "items": { "type": "string" }, "x-recommended": true, "description": "Quién aprueba los diagnósticos y los post-mortem." },
+    "owner_tag": { "type": "string", "description": "Valor con el que la telemetría marca los servicios del equipo." },
+    "code_project": { "type": "string", "pattern": "^[^\"'`$&|<>^%\\\\]+$", "x-required-for": ["bugs"], "description": "Proyecto u organización donde están los repos." },
+    "default_stack": { "type": "string", "description": "Lenguaje de los servicios del equipo, si difiere del de la organización." },
+    "contacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Cómo escalar al equipo.",
+      "properties": {
+        "board": { "type": "string", "description": "Tablero o equipo para los tickets." },
+        "channel": { "type": "string", "description": "Canal de mensajes." }
+      }
+    },
+    "services": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Servicios del equipo. Cada servicio lo declara solo su dueño.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "description": "Nombre del servicio." },
+          "layer": { "type": "string", "x-recommended": true, "description": "Capa, de las declaradas en la organización." },
+          "stack": { "type": "string", "description": "Lenguaje, si difiere del valor por defecto." },
+          "repo": { "type": "string", "description": "Repo, si difiere del nombre." },
+          "code_project": { "type": "string", "pattern": "^[^\"'`$&|<>^%\\\\]+$", "description": "Proyecto, si difiere del equipo." },
+          "workload": { "type": "string", "description": "Workload, si no sigue la convención." },
+          "telemetry_service": { "type": "string", "description": "Nombre en la telemetría, si no sigue la convención." },
+          "notes": { "type": "string", "description": "Qué hace y de qué depende." }
+        }
+      }
+    },
+    "flows": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "x-key": "nombre-del-flujo",
+      "description": "Lo que hace el usuario final y los servicios que participan.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "hops"],
+        "properties": {
+          "description": { "type": "string", "description": "Qué hace el usuario." },
+          "entrypoints": { "type": "array", "items": { "type": "string" }, "x-recommended": true, "description": "Entradas del flujo. Ejemplo: POST /pagos/v1/iniciar." },
+          "hops": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Servicios en orden de llamada." },
+          "side_deps": { "type": "array", "items": { "type": "string" }, "description": "Dependencias fuera del camino principal." },
+          "success_signal": { "type": "string", "x-recommended": true, "description": "Log o respuesta que confirma que terminó bien." },
+          "notes": { "type": "string", "description": "Pasos asíncronos o reglas de negocio." }
+        }
+      }
+    },
+    "external_deps": { "type": "object", "x-key": "servicio-de-otro-equipo", "additionalProperties": { "type": "string", "description": "Equipo dueño." }, "description": "Servicios de otros equipos y su dueño." },
+    "known_issues": {
+      "type": "array",
+      "description": "Problemas ya diagnosticados.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "signature", "cause", "action"],
+        "properties": {
+          "id": { "type": "string", "description": "Identificador corto." },
+          "flows": { "type": "array", "items": { "type": "string" }, "description": "Flujos donde aparece." },
+          "signature": { "type": "string", "description": "Filtro probado que lo identifica en los logs." },
+          "cause": { "type": "string", "description": "Causa raíz." },
+          "action": { "type": "string", "description": "Qué hacer o a quién escalar." }
+        }
+      }
+    },
+    "data_policy": { "$ref": "org#/$defs/data_policy", "x-recommended": false, "description": "Solo para endurecer lo que define la organización." },
+    "budgets": { "$ref": "org#/$defs/budgets", "description": "Solo para reducir los topes de la organización." }
+  }
+}

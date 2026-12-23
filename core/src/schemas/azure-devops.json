@@ -1,0 +1,11 @@
+{
+  "$id": "azure-devops",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["organization", "tenant"],
+  "properties": {
+    "organization": { "type": "string", "pattern": "^[A-Za-z0-9-]+$", "description": "Organización de Azure DevOps." },
+    "tenant": { "type": "string", "pattern": "^[0-9a-f-]{36}$", "description": "Id del tenant de Microsoft Entra." },
+    "build_id_pattern": { "type": "string", "x-recommended": true, "description": "Expresión regular que saca el id del build de la versión de imagen. Ejemplo: build-([0-9]+)." }
+  }
+}

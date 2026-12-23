@@ -1,0 +1,18 @@
+{
+  "$id": "dynatrace",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["environment", "context", "error_filter"],
+  "properties": {
+    "environment": { "type": "string", "pattern": "^https://[A-Za-z0-9.-]+/?$", "description": "URL del ambiente de Dynatrace." },
+    "context": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$", "description": "Nombre del contexto de dtctl." },
+    "service_pattern": { "type": "string", "x-recommended": true, "description": "Nombre del servicio en Dynatrace. Usa {service}. Ejemplo: {service}-deployment-*." },
+    "owner_tag_prefix": { "type": "string", "x-recommended": true, "description": "Prefijo del tag que indica el equipo dueño." },
+    "error_filter": { "type": "string", "description": "Filtro DQL que encuentra errores en los logs." },
+    "warn_filter": { "type": "string", "description": "Filtro DQL que encuentra advertencias." },
+    "log_pattern": { "type": "string", "x-recommended": true, "description": "Patrón DPL que saca logger y msg de cada línea de log. Sin él, los errores se agrupan por la línea completa." },
+    "person_pattern": { "type": "string", "x-recommended": true, "description": "Patrón DPL que saca person, el identificador del cliente, de cada línea de log. Sin él no hay reporte de afectados." },
+    "client_ip_field": { "type": "string", "x-required-for": ["attacks"], "description": "Campo del span con la IP del cliente." },
+    "user_agent_field": { "type": "string", "x-required-for": ["attacks"], "default": "http.request.header.user-agent", "description": "Campo del span con el User-Agent." }
+  }
+}

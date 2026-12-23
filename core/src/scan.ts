@@ -1,0 +1,90 @@
+import { parseArgs } from "node:util";
+import { stringify } from "yaml";
+import { assess } from "./assess.ts";
+import { csv, local, readWindow, setting } from "./ask.ts";
+import { digest, follow, record, sectionsOf, seen, status } from "./evidence.ts";
+import { UserError } from "./home.ts";
+import { telemetry } from "./modules.ts";
+import { fingerprint } from "./similar.ts";
+import type { OperationName, Row, Window } from "./telemetry/port.ts";
+import type { AttackSignal } from "./triage.ts";
+
+const number = (value: unknown) => Number(value ?? 0);
+
+export function slices({ from, to }: Window, minutes: number): Window[] {
+  const [start, end, step] = [Date.parse(from), Date.parse(to), minutes * 60_000];
+  return Array.from({ length: Math.ceil((end - start) / step) }, (_, i) => ({ from: new Date(start + i * step).toISOString(), to: new Date(Math.min(end, start + (i + 1) * step)).toISOString() }));
+}
+
+export function verdict(attacks: AttackSignal[], missing: string[]): string {
+  if (attacks.length) return "ATAQUE";
+  if (missing.length) return "NO REVISADO, salvo que una sección muestre un ataque";
+  return "SIN SEÑALES, salvo que una sección muestre algo distinto de escaneos rechazados o errores del tráfico legítimo";
+}
+
+export async function scan(args: string[]): Promise<string> {
+  const option = { type: "string" } as const;
+  const { values } = parseArgs({ args, options: { from: option, to: option } });
+  const context = setting();
+  const { org, team, budgets } = context;
+  const window = readWindow(values.from, values.to, budgets.max_window);
+  const zone = org.timezone as string;
+  const { id, dir, source, missing, cost, take, finish, alike } = record(telemetry(org), context, window);
+  const suffix = org.naming?.workload_suffix ?? "";
+  const plain = (name: string) => (suffix && name.endsWith(suffix) ? name.slice(0, -suffix.length) : name);
+  const entry = team.services.filter((s) => org.entry_layers?.includes(s.layer as string)).map((s) => s.name).join(",");
+
+  async function judge(): Promise<{ reports: Awaited<ReturnType<typeof assess>>["report"][] }> {
+    const reports = [];
+    const parts = slices(window, 30);
+    for (let i = 0; i < parts.length; i += 4) {
+      reports.push(...(await Promise.all(parts.slice(i, i + 4).map((part) => assess(source, part, budgets.scan_limit_gb, zone).then(({ report, scanned_gb }) => {
+        cost.gb += scanned_gb;
+        return [report];
+      }).catch((error) => {
+        if (!(error instanceof UserError)) throw error;
+        missing.push(`triage desde ${local(part.from, zone)}: ${error.message}`);
+        return [];
+      })))).flat());
+    }
+    return { reports };
+  }
+
+  const whole: OperationName[] = ["auth-errors", "images", "node-access", "load-balancers", "network-spikes", "cpu-spikes"];
+  const [{ reports }, routes, clients, probes, ...rest] = await Promise.all([
+    judge(),
+    entry ? take("routes", { services: entry }) : [],
+    entry ? take("clients", { services: entry }) : [],
+    Promise.all(slices(window, 60).map((part, i) => take("probing", {}, part, `probing-${i + 1}`))).then((all) => all.flat()),
+    ...whole.map((name) => take(name, {})),
+  ]);
+  const strongest = [...reports.flatMap((r) => r.attacks)].sort((a, b) => b.total - a.total);
+  const attacks = strongest.filter((a, i) => strongest.findIndex((o) => o.service === a.service && o.endpoint === a.endpoint) === i);
+  const followed = (await Promise.all(attacks.slice(0, 2).map((attack, i) => follow(attack, i, take, window, plain(attack.service), zone)))).flat();
+  const slow = reports.flatMap((r) => r.slow_dependencies);
+  const auth = rest[0].filter((r) => number(r.total) >= 20 && number(r.total) > number(r.base) * 2);
+  const sections: [string, Row[]][] = [
+    ...followed,
+    ["routes", digest.routes!(routes)],
+    ["clients", digest.clients!(clients)],
+    ["probing", [...probes].sort((a, b) => number(b.total) - number(a.total)).slice(0, 10)],
+    ["auth-errors", auth],
+    ...whole.slice(1).map((name, i): [string, Row[]] => [name, rest[i + 1].slice(0, 10)]),
+  ];
+  const marks = fingerprint(attacks.map((a) => ({ type: "ataque", role: "origen posible", where: `${a.service}, ${a.endpoint}` })), []);
+  const past = await alike(marks);
+  const text = [
+    `evidencia ${id} | ${local(window.from, zone)} a ${local(window.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
+    `resultado: ${verdict(attacks, missing)}`,
+    ...status(followed),
+    `revisado: ${Math.max(0, ...reports.map((r) => r.reviewed.services))} servicios y ${reports.reduce((n, r) => n + r.reviewed.requests, 0)} requests, frente a ${[...new Set(reports.flatMap((r) => r.compared_with))].join(" y ") || "nada"}`,
+    `## ataques\n${attacks.length ? stringify(attacks, { lineWidth: 0 }).trimEnd() : "ninguno"}`,
+    ...(slow.length ? [`## dependencias lentas\n${stringify(slow.slice(0, 3), { lineWidth: 0 }).trimEnd()}`] : []),
+    ...seen(past),
+    ...sections.filter(([, rows]) => rows.length).map(([title, rows]) => `## ${title}\n${csv(rows, Object.keys(rows[0]))}`),
+    `## revisado y sin nada anómalo\n${sections.filter(([, rows]) => !rows.length).map(([title]) => title).join(", ") || "nada"}`,
+    `## no medido\n${[...new Set(missing)].join("\n") || "nada"}`,
+    `Tabla completa: evidence --id ${id} --section <sección>. Secciones: ${sectionsOf(dir)}`,
+  ].join("\n\n");
+  return finish(text, marks);
+}
