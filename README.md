@@ -76,12 +76,26 @@ También puedes escribirlo con tus palabras: *"está fallando el onboarding desd
 
 **Necesitas:** Claude Code, Node 22.18 o superior, y acceso a las herramientas de tu empresa. Hoy hay módulos para Dynatrace (telemetría) y Azure DevOps (código).
 
+### Acceso
+
+El repositorio es privado: solo lo ven e instalan las personas invitadas.
+
+1. Pide acceso a quien administra el repositorio, con tu usuario de GitHub.
+2. Acepta la invitación que te llega por correo.
+3. Comprueba que git usa esa cuenta. Debe mostrar una línea con `refs/heads/main`:
+
+   ```bash
+   git ls-remote https://github.com/arturodiaz-labs/ops-copilot-v2.git
+   ```
+
+**Si administras el repositorio:** invita en **Settings → Collaborators and teams → Add people**, con el rol **Read**. Al quitar a alguien, deja de recibir actualizaciones, pero conserva lo que ya instaló.
+
 ### macOS
 
 Requiere Homebrew.
 
 ```bash
-claude plugin marketplace add https://github.com/ArturoDiaz02/ops-copilot-v2.git
+claude plugin marketplace add https://github.com/arturodiaz-labs/ops-copilot-v2.git
 ```
 
 ```bash
@@ -102,7 +116,7 @@ Abre Claude Code y ejecuta `/ops:setup`.
 3. Cierra y abre PowerShell. Instala el plugin:
 
    ```powershell
-   claude plugin marketplace add https://github.com/ArturoDiaz02/ops-copilot-v2.git
+   claude plugin marketplace add https://github.com/arturodiaz-labs/ops-copilot-v2.git
    ```
 
    ```powershell
@@ -706,6 +720,7 @@ Los límites van en `budgets` de `org.yaml`:
 
 | Qué ves | Por qué | Qué hacer |
 |---|---|---|
+| `Repository not found` o `Authentication failed` al instalar o actualizar | No tienes acceso al repositorio, o git usa otra cuenta | Sigue los pasos de [Acceso](#acceso) |
 | `No hay organización activa` | Falta configurar esta máquina | `/ops:setup` |
 | `No hay equipo activo` | No has elegido equipo | `/ops:team <equipo>` |
 | No queda listo para bugs | Falló el acceso al código | Repite `/ops:setup` e inicia sesión |
