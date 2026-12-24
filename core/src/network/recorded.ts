@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { UserError } from "../home.ts";
-import type { Network, NetworkOperation, NetworkQuery, NetworkResult } from "./port.ts";
+import { networkOperations, type Network, type NetworkOperation, type NetworkQuery, type NetworkResult } from "./port.ts";
 
 type Recording = { any?: boolean; operation: string; key: unknown; window: { from: string; to: string }; result: NetworkResult };
 const prefix = "network-";
@@ -22,7 +22,7 @@ export function recordNetwork(inner: Network, dir: string): Network {
 }
 
 export function recordedNetwork(dir: string): Network | undefined {
-  const all = (existsSync(dir) ? readdirSync(dir) : []).filter((f) => f.startsWith(prefix)).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as Recording);
+  const all = (existsSync(dir) ? readdirSync(dir) : []).filter((f) => f.startsWith(prefix)).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as Recording).filter((r) => r.operation.slice(prefix.length) in networkOperations);
   if (!all.length) return;
   const never = () => Promise.reject(new UserError("Un caso grabado no consulta la red"));
   return {
