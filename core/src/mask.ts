@@ -4,6 +4,7 @@ import type { Kind, Row } from "./telemetry/port.ts";
 const tail = (digits: string) => `***${digits.replace(/\D/g, "").slice(-2)}`;
 
 const secrets: [RegExp, string | ((...match: string[]) => string)][] = [
+  [/\bcf[a-z]{1,3}_[\w-]{20,}/g, "[token]"],
   [/eyJ[\w-]+\.[\w-]+(\.[\w-]*)?/g, "[token]"],
   [/\b(bearer|basic)\s+[\w.+/=-]{8,}/gi, "$1 [token]"],
   [/((?:password|passwd|secret|token|api[-_]?key|contraseña|clave)["']?\s*[:=]\s*["']?)(?!\$\{|\[token\])[^\s"',;&}()]{4,}(?![\w.]*\()/gi, "$1[oculto]"],

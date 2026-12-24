@@ -63,7 +63,7 @@
         "required": ["what", "why"],
         "properties": {
           "what": { "type": "string", "minLength": 1, "description": "Dato u operación que faltó." },
-          "why": { "enum": ["plan", "permiso", "plan o permiso", "muestreo", "retención", "error temporal", "presupuesto", "header ausente", "sin módulo", "sin dato"], "description": "Causa comprobada. Si no se distingue, plan o permiso." },
+          "why": { "enum": ["plan", "permiso", "plan o permiso", "muestreo", "retención", "error temporal", "presupuesto", "header ausente", "cambio de esquema", "límite de la fuente", "sin módulo", "sin dato"], "description": "Causa comprobada. Si no se distingue, plan o permiso." },
           "affects": { "type": "string", "description": "Conclusión que afecta. Vacío si no cambia ninguna." },
           "alternative": { "type": "string", "description": "Qué se usó en su lugar." },
           "fix": { "type": "string", "description": "Cómo conseguirlo. Primero lo que no cuesta." }

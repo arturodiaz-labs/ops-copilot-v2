@@ -2,10 +2,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { orgDir, teamFile, UserError } from "./home.ts";
+import type { Zone } from "./network/cloudflare.ts";
 
 export type Budgets = { default_window: string; max_window: string; scan_limit_gb: number };
 export type DataPolicy = { allowed_models?: string[]; mask?: string[] };
 export type Module = { name: string; config: Record<string, string> };
+export type NetworkConfig = { zones: Zone[]; max_queries?: number; max_queries_attack?: number; max_explorations?: number };
 export type Service = {
   name: string;
   layer?: string;
@@ -19,7 +21,7 @@ export type Service = {
 export type Flow = { description: string; hops: string[]; entrypoints?: string[]; side_deps?: string[]; success_signal?: string; notes?: string };
 export type Org = {
   org: string;
-  modules: { telemetry: Module; code?: Module };
+  modules: { telemetry?: Module; code?: Module; network?: { name: string; config: NetworkConfig } };
   naming?: { workload_suffix?: string };
   layers?: string[];
   entry_layers?: string[];
@@ -65,7 +67,7 @@ export const loadOrg = (dir = orgDir()) => load(join(dir, "org.yaml")) as Org;
 export const loadTeam = (name?: string, dir = orgDir()) => load(teamFile(name, dir)) as Team;
 
 export function resolveService(service: Service, team: Team, org: Org) {
-  const pattern = org.modules.telemetry.config.service_pattern;
+  const pattern = org.modules.telemetry?.config.service_pattern;
   return {
     ...service,
     stack: service.stack ?? team.default_stack ?? org.default_stack,

@@ -1,5 +1,5 @@
 import { resolveService, type Org, type Team } from "./manifest.ts";
-import { code, telemetry } from "./modules.ts";
+import { code, edgeOnly, telemetry } from "./modules.ts";
 import type { Report } from "./validate.ts";
 
 async function attempt(what: string, report: Report, run: () => Promise<string[]>): Promise<Set<string> | undefined> {
@@ -13,7 +13,7 @@ async function attempt(what: string, report: Report, run: () => Promise<string[]
 export async function validateLive(org: Org, team: Team): Promise<Report> {
   const report: Report = { errors: [], warnings: [] };
   const services = team.services.map((s) => resolveService(s, team, org));
-  const running = await attempt("la telemetría", report, () => telemetry(org).workloads());
+  const running = edgeOnly(org) ? undefined : await attempt("la telemetría", report, () => telemetry(org).workloads());
   for (const s of running ? services : []) if (!running!.has(s.workload)) report.errors.push(`services.${s.name}: no existe el workload '${s.workload}' en la telemetría`);
   if (!org.modules.code) return report;
   const source = code(org);

@@ -13,6 +13,7 @@ Cada empresa define sus herramientas, equipos y servicios en un repositorio priv
 - [El ciclo completo](#el-ciclo-completo)
 - [Instalación](#instalación)
 - [Configuración inicial](#configuración-inicial)
+- [Red con Cloudflare (opcional)](#red-con-cloudflare-opcional)
 
 **Usarlo**
 - [Diagnosticar un problema](#diagnosticar-un-problema)
@@ -196,6 +197,55 @@ El inicio de sesión en cada herramienta lo haces tú en el navegador. Al termin
 4. Enlaza el [repositorio de la empresa](#repositorio-de-la-empresa) cuando quieras compartirlo.
 
 **Quiero probarlo solo en mi máquina.** No enlaces ningún repositorio. Todo funciona igual y queda en `~/.ops-copilot/orgs/`.
+
+---
+
+## Red con Cloudflare (opcional)
+
+Muestra lo que la telemetría no ve: quién atacó, qué se bloqueó en el borde y qué llegó a tus servicios. Es de solo lectura y viene apagada. Sin ella todo funciona igual.
+
+> **Estado:** construida con la documentación oficial y respuestas ficticias. Todavía no se probó con una cuenta real. Cada consulta dice `sin validar` hasta que alguien ejecute `network check`.
+
+**Quién hace qué**
+
+| Quién | Qué hace |
+|---|---|
+| La organización | Declara las zonas en `org.yaml`, sin tokens |
+| Cada persona con acceso | Crea su token y lo guarda en el llavero de su equipo |
+| Quien no tiene acceso | Nada. El diagnóstico sigue y dice que el borde no se consultó |
+
+**Zonas en `org.yaml`**
+
+```yaml
+modules:
+  network:
+    name: cloudflare
+    config:
+      zones:
+        - name: principal
+          id: 0123456789abcdef0123456789abcdef
+          hosts: [example.com]
+          services: [ux-pagos]
+```
+
+**Activarla:** `/ops:setup` y responde que sí a la red. Te dará un comando para ejecutar en tu terminal. Nunca pegues el token en el chat.
+
+1. El comando muestra qué elegir y abre Cloudflare: token personalizado, permiso **Account > Account Analytics > Read**, solo tus zonas y con vencimiento. No hace falta ningún permiso de edición.
+2. Pega el token. No se ve al escribir. Se prueba en cada zona y se guarda solo si responde.
+3. Ejecuta `cli network check`. Prueba cada consulta y crea un reporte sin token, IP, dominios ni nombres de zona, que puedes compartir.
+
+| Comando | Para qué |
+|---|---|
+| `cli network status` | Estado, vencimiento y límites de cada zona |
+| `cli network check` | Comprueba cada consulta |
+| `cli network list` | Consultas, cómo leerlas y si están validadas |
+| `cli network off` / `on` | Apaga o activa, sin perder nada |
+| `cli network logout` | Borra el token del llavero. Revócalo también en Cloudflare |
+
+- **Solo red:** quien no tiene telemetría elige `network` como uso en el setup. Ve el borde, y el impacto en los servicios queda sin medir.
+- **Llavero:** Keychain en Mac y Administrador de credenciales en Windows. Si no hay uno, usa la variable `CLOUDFLARE_API_TOKEN`, que siempre tiene prioridad. Nunca se guarda en texto plano.
+- **Alcance de la protección:** el token no se imprime ni llega al modelo, y Claude Code bloquea los comandos que intentan leerlo. Un programa que corre con tu usuario podría leer tu llavero: por eso el token es de solo lectura, de pocas zonas y con vencimiento.
+- **Presupuesto:** 30 consultas por diagnóstico, 60 en un ataque y 3 exploratorias. Son valores provisionales y se cambian en `config`.
 
 ---
 
@@ -792,6 +842,7 @@ Los agentes no conocen las herramientas: piden operaciones, y el módulo de la o
 |---|---|---|
 | Telemetría | `dynatrace` | Operaciones como `health`, `error-signatures`, `trace` o `routes` |
 | Código | `azure-devops` | Versión desplegada, lectura en ese commit, búsqueda y cambios |
+| Red | `cloudflare`, opcional | Tráfico, bloqueos, códigos, orígenes y eventos del borde |
 | Lenguaje | `java-spring`, `generico` | Archivo y línea de un stacktrace, configuración y errores propios |
 
 Para agregar uno, implementa su contrato y regístralo en `core/src/modules.ts` y, si es de telemetría o de código, en `core/src/schema.ts`. Las pruebas de `core/test/modules.test.ts` son las mismas para todos. Si a un módulo le falta una operación, el diagnóstico sigue y la reporta como no medida.

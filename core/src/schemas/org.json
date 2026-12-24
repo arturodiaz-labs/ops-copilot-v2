@@ -13,13 +13,13 @@
     "modules": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["telemetry"],
-      "description": "Herramientas que usa la organización.",
+      "description": "Herramientas que usa la organización. Al menos telemetría o red.",
       "properties": {
         "telemetry": {
           "type": "object",
           "additionalProperties": false,
           "required": ["name", "config"],
+          "x-required-for": ["bugs"],
           "description": "De dónde salen logs, trazas y métricas.",
           "properties": {
             "name": { "enum": ["dynatrace"], "description": "Módulo de telemetría." },
@@ -35,6 +35,16 @@
           "properties": {
             "name": { "enum": ["azure-devops"], "description": "Módulo de repositorios." },
             "config": { "type": "object", "x-module": "code", "description": "Datos propios del módulo." }
+          }
+        },
+        "network": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "config"],
+          "description": "Opcional. Qué se bloqueó en el borde y qué llegó al origen. Cada persona lo activa en su equipo.",
+          "properties": {
+            "name": { "enum": ["cloudflare"], "description": "Módulo de red." },
+            "config": { "type": "object", "x-module": "network", "description": "Datos propios del módulo." }
           }
         }
       }

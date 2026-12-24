@@ -6,7 +6,7 @@ import { parse } from "yaml";
 import { caseSchema, deref, diagnosisSchema, moduleSchemas, orgSchema, postmortemSchema, pricesSchema, teamSchema, type Schema } from "./schema.ts";
 
 export type Report = { errors: string[]; warnings: string[] };
-export type Use = "bugs" | "attacks";
+export type Use = "bugs" | "attacks" | "network";
 
 const ajv = new Ajv({ allErrors: true, strict: false, allowUnionTypes: true });
 ajv.addFormat("timezone", (zone: string) => {
@@ -69,13 +69,17 @@ export function validateOrg(org: Org, uses: Use[]): Report {
   const report: Report = { errors: check("org", org), warnings: [] };
   completeness(orgSchema, org, uses, "", report);
   for (const [kind, schemas] of Object.entries(moduleSchemas)) {
-    const module = org.modules?.[kind as "telemetry" | "code"];
+    const module = org.modules?.[kind as "telemetry" | "code" | "network"];
     if (!module || !schemas[module.name]) continue;
     const config = module.config ?? {};
     const prefix = `/modules/${kind}/config`;
     report.errors.push(...check(module.name, config, prefix));
     completeness(schemas[module.name], config, uses, prefix, report);
   }
+  if (org.modules && !org.modules.telemetry && !org.modules.network) report.errors.push("modules: declara telemetry o network");
+  else if (org.modules && !org.modules.telemetry && uses.includes("attacks")) report.warnings.push("Sin modules.telemetry: en un ataque no se mide el impacto en los servicios");
+  const zones = org.modules?.network?.config?.zones ?? [];
+  for (const { name } of zones.filter((z, i) => zones.findIndex((o) => o.name === z.name) !== i)) report.errors.push(`modules.network.config.zones: '${name}' está repetida`);
   if (org.data_policy && !org.data_policy.allowed_models) report.warnings.push("Falta data_policy.allowed_models: sin esa lista no hay modelos aprobados para datos de producción");
   for (const layer of org.entry_layers ?? []) {
     if (!org.layers?.includes(layer)) report.errors.push(`entry_layers: la capa '${layer}' no está en layers`);
