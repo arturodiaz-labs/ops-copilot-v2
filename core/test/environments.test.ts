@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { buildGemini } from "../scripts/build-gemini.ts";
+import { buildProvider, toolsFor } from "../scripts/build-providers.ts";
+import { providers } from "../scripts/providers.ts";
 import { economicAgents, environments } from "../src/agents.ts";
 import { blockedModel, type Org } from "../src/manifest.ts";
 import { fictitious, span } from "./fictitious.ts";
@@ -53,9 +54,20 @@ test("los modelos permitidos se comprueban en código, y el equipo puede restrin
   assert.equal(blockedModel("cualquiera", {} as Org), "");
 });
 
+test("cada proveedor tiene su empaque, con la versión del plugin", () => {
+  assert.deepEqual(Object.keys(providers).sort(), Object.keys(environments).filter((name) => name !== "claude-code").sort());
+  assert.throws(() => buildProvider("otro", tmpdir()), /Indica un proveedor/);
+  const { version } = JSON.parse(readFileSync(join(plugin, ".claude-plugin", "plugin.json"), "utf8"));
+  for (const [name, provider] of Object.entries(providers)) {
+    const [manifest] = provider.files({ version, description: "" });
+    assert.equal(JSON.parse(manifest.text).version, version, name);
+    assert.throws(() => toolsFor(name, "agente", "Bash, Nueva"), /no tiene equivalente para la herramienta Nueva/);
+  }
+});
+
 test("el empaque de Gemini CLI trae lo mismo, sin restos de otro entorno", () => {
   const out = mkdtempSync(join(tmpdir(), "gemini-"));
-  buildGemini(out);
+  buildProvider("gemini", out);
   const files = (readdirSync(out, { recursive: true }) as string[]).filter((f) => /\.(md|toml|json)$/.test(f));
   for (const file of files) assert.doesNotMatch(readFileSync(join(out, file), "utf8"), /CLAUDE_PLUGIN_ROOT|\$ARGUMENTS/, file);
   const names = (dir: string, from: string) => readdirSync(join(from, dir)).map((f) => f.replace(/\.\w+$/, "")).sort();

@@ -11,7 +11,7 @@
     "check": "tsc --noEmit",
     "check:cases": "node scripts/check-cases.ts",
     "test": "node --test test/*.test.ts",
-    "build:gemini": "node scripts/build-gemini.ts",
+    "build:gemini": "node scripts/build-providers.ts gemini",
     "eval": "node scripts/eval.ts"
   },
   "devDependencies": {
