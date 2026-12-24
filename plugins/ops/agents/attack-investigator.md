@@ -44,4 +44,7 @@ Impacto en clientes: <5xx y p95 del tráfico legítimo antes y durante>
 Infraestructura: <hallazgos> | sin señales | no aplica
 Vulnerabilidad probable: <control que falta>, para confirmar en código
 Sin resolver: <lista, con la fuente que falta según "Puntos ciegos">
+Revisión: completa | parcial | no disponible
+Confianza: alta | media | baja — <motivo, si no es alta>
+Faltó: <dato y por qué no se pudo medir> o nada
 ```

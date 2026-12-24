@@ -30,4 +30,7 @@ Lenguaje: <módulo> (confianza alta|baja)
 Frame clave: <archivo:línea> — <qué hace>
 Mecanismo: <por qué falla>
 Cambios recientes relevantes: <commit o PR, autor, fecha, resumen> o ninguno
+Revisión: completa | parcial | no disponible
+Confianza: alta | media | baja — <motivo, si no es alta>
+Faltó: <dato y por qué no se pudo medir> o nada
 ```

@@ -3,7 +3,9 @@ import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync, 
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { stringify } from "yaml";
+import { agentHook, checkReport } from "./agents.ts";
 import { saveCase } from "./cases.ts";
+import { saveDiagnosis } from "./diagnosis.ts";
 import { ask, readWindow, setting } from "./ask.ts";
 import { assess } from "./assess.ts";
 import { evidence } from "./evidence.ts";
@@ -21,19 +23,21 @@ import { scan } from "./scan.ts";
 import { connect, ensureDrawer } from "./setup.ts";
 import { moduleSchemas, orgSchema, teamSchema } from "./schema.ts";
 import { template } from "./template.ts";
-import { validateCatalog, validateOrg, validateStructure, validateTeam, type Report, type Use } from "./validate.ts";
+import { validateCases, validateCatalog, validateOrg, validateStructure, validateTeam, type Report, type Use } from "./validate.ts";
 
 const usage = `uso:
   org list | path | use <org> | add <carpeta o url de git> | sync | remote [url] | push
   org new <org> --telemetry <módulo> [--code <módulo>] [--dir <carpeta>]
   team list | path [equipo] | use <equipo> | new <equipo>
-  validate [archivo] [--use bugs,attacks] [--live]
+  validate [archivo] [--dir <carpeta de la organización>] [--use bugs,attacks] [--live]
   context [flujo]
   triage --from <ISO-8601> --to <ISO-8601>
   evidence --flow <flujo> | --services <a,b> --from <ISO-8601> --to <ISO-8601>
   evidence --id <id> [--section <operación>]
   scan --from <ISO-8601> --to <ISO-8601>
   patterns ["<patrón>, <patrón>"]
+  diagnosis --evidence <id>   (lee el diagnóstico en YAML por la entrada estándar, lo valida y lo guarda)
+  agent-check <agente>   (valida por la entrada estándar la respuesta de un agente)
   case --evidence <id>   (lee la descripción por la entrada estándar)
   case --evidence <id> --attach <archivo>.html
   case list [--pending] | show <caso>
@@ -48,7 +52,7 @@ const usage = `uso:
   modules
   migrate <org> --from <carpeta del plugin V1> [--dir <carpeta>]`;
 
-const forwarded = ["telemetry", "code", "evidence", "scan", "case", "postmortem"].includes(process.argv[2]);
+const forwarded = ["telemetry", "code", "evidence", "scan", "case", "diagnosis", "postmortem"].includes(process.argv[2]);
 const wrongFlag = (error: unknown) => (error as NodeJS.ErrnoException).code?.startsWith("ERR_PARSE_ARGS");
 const fail = (error: unknown): void => {
   const command = process.argv[2];
@@ -197,17 +201,19 @@ function readUses(): Use[] {
 
 async function validate(file?: string): Promise<void> {
   const uses = readUses();
+  const dir = flags.dir ? resolve(flags.dir) : undefined;
+  if (dir && file) throw new UserError("Usa un archivo o --dir, no ambos");
   const data = file ? (load(file) as Org | Team) : undefined;
   const isOrg = data && "modules" in data;
-  const org = isOrg ? (data as Org) : loadOrg();
+  const org = isOrg ? (data as Org) : loadOrg(dir);
   let ok = file && !isOrg ? true : show(`organización ${org.org}`, validateOrg(org, uses));
-  const tidy = file ? true : show("estructura", validateStructure(orgDir()));
+  const tidy = file ? true : [show("estructura", validateStructure(dir ?? orgDir())), show("casos", validateCases(dir ?? orgDir()))].every(Boolean);
   if (!ok || isOrg) {
     process.exitCode = ok ? 0 : 1;
     return;
   }
   ok = tidy;
-  const active = teamNames().map((t) => loadTeam(t));
+  const active = teamNames(dir).map((t) => loadTeam(t, dir));
   const teams = data ? [data as Team] : active;
   for (const team of teams) {
     const report = validateTeam(team, org, uses);
@@ -270,11 +276,25 @@ function setup(): void {
   process.exitCode = ready.length < uses.length || !config.team ? 1 : 0;
 }
 
+const stdin = () => readFileSync(0, "utf8");
+
+function agentCheck(agent?: string): void {
+  const errors = checkReport(agent ?? "", stdin());
+  print(errors.length ? errors.map((e) => `ERROR ${e}`).join("\n") : "válido");
+  process.exitCode = errors.length ? 1 : 0;
+}
+
+function hook(event?: string): void {
+  if (event !== "agent") throw new UserError("Usa hook agent");
+  const answer = agentHook(JSON.parse(stdin()));
+  if (answer) print(answer);
+}
+
 function cases([verb, ...rest]: string[]): string {
   if (verb === "list") return listCases(rest);
   if (verb === "show") return showCase(rest[0]);
   if (verb === "review") return review(rest);
-  return saveCase(process.argv.slice(3), () => readFileSync(0, "utf8"));
+  return saveCase(process.argv.slice(3), stdin);
 }
 
 function postmortem([verb, ...rest]: string[]): string {
@@ -305,6 +325,9 @@ try {
     case "scan": print(await scan(process.argv.slice(3))); break;
     case "patterns": print(patterns(positionals.slice(1))); break;
     case "case": print(cases(process.argv.slice(3))); break;
+    case "diagnosis": print(saveDiagnosis(process.argv.slice(3), stdin)); break;
+    case "agent-check": agentCheck(action); break;
+    case "hook": hook(action); break;
     case "postmortem": print(postmortem(process.argv.slice(3))); break;
     case "diagrams": diagrams(action); break;
     case "telemetry": print(await ask(process.argv.slice(3))); break;

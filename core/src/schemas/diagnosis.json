@@ -1,0 +1,120 @@
+{
+  "$id": "diagnosis",
+  "title": "Diagnóstico",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "title", "impact", "conclusion", "cause", "confidence", "facts", "missing", "recommendations", "business"],
+  "properties": {
+    "schema_version": { "const": 1, "default": 1, "description": "Versión del formato. La pone el código." },
+    "type": { "enum": ["ataque", "bug", "mixto", "no concluyente"], "description": "Resultado del triage." },
+    "title": { "type": "string", "minLength": 1, "description": "El problema en lenguaje simple." },
+    "impact": { "type": "string", "minLength": 1, "description": "Requests fallidos, porcentaje, rutas y personas, con números." },
+    "conclusion": { "type": "string", "minLength": 1, "description": "Qué pasó, en una o dos frases." },
+    "cause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "origin", "summary"],
+      "description": "Causa raíz, o la hipótesis más fuerte si la confianza no es alta.",
+      "properties": {
+        "type": { "enum": ["ataque", "código", "despliegue", "base de datos", "caché", "cola", "contenedor", "máquina virtual", "Kubernetes o nodo", "red", "entrada del ambiente", "proveedor externo", "configuración", "sin determinar"], "description": "Un solo tipo de falla." },
+        "origin": { "type": "string", "minLength": 1, "description": "Servicio o destino donde nace." },
+        "summary": { "type": "string", "minLength": 1, "description": "El mecanismo, en una o dos frases." }
+      }
+    },
+    "chain": { "type": "string", "description": "Origen, servicio afectado y entrada, separados por flechas." },
+    "confidence": { "enum": ["alta", "media", "baja"], "description": "Confianza general." },
+    "confidence_reason": { "type": "string", "description": "Por qué no es alta, en una frase." },
+    "facts": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Hechos medidos, cada uno con su fuente.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fact", "source"],
+        "properties": {
+          "fact": { "type": "string", "minLength": 1, "description": "Lo que se midió, con su número." },
+          "source": { "type": "string", "minLength": 1, "description": "Sección de la evidencia u operación que lo muestra." }
+        }
+      }
+    },
+    "hypotheses": {
+      "type": "array",
+      "description": "Lo que queda abierto.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "confidence", "reason"],
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "description": "La hipótesis." },
+          "confidence": { "enum": ["alta", "media", "baja"], "description": "Confianza en ella." },
+          "reason": { "type": "string", "minLength": 1, "description": "Por qué." }
+        }
+      }
+    },
+    "discarded": { "type": "array", "items": { "type": "string" }, "description": "La otra explicación fuerte y el dato que la descarta." },
+    "contradictions": { "type": "array", "items": { "type": "string" }, "description": "Datos que no encajan y siguen sin resolver." },
+    "missing": {
+      "type": "array",
+      "description": "Lo que no se pudo saber. Vacía si nada relevante faltó.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["what", "why"],
+        "properties": {
+          "what": { "type": "string", "minLength": 1, "description": "Dato u operación que faltó." },
+          "why": { "enum": ["plan", "permiso", "plan o permiso", "muestreo", "retención", "error temporal", "presupuesto", "header ausente", "sin módulo", "sin dato"], "description": "Causa comprobada. Si no se distingue, plan o permiso." },
+          "affects": { "type": "string", "description": "Conclusión que afecta. Vacío si no cambia ninguna." },
+          "alternative": { "type": "string", "description": "Qué se usó en su lugar." },
+          "fix": { "type": "string", "description": "Cómo conseguirlo. Primero lo que no cuesta." }
+        }
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Qué hacer, en orden.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": { "enum": ["contener", "mitigar", "corregir", "comprobar", "prevenir", "escalar"], "description": "Para qué sirve." },
+          "action": { "type": "string", "minLength": 1, "description": "La acción concreta." }
+        }
+      }
+    },
+    "attack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pattern", "status", "exposed", "accounts", "vulnerability"],
+      "description": "Obligatorio si type es ataque o mixto.",
+      "properties": {
+        "pattern": { "type": "string", "minLength": 1, "description": "Patrón del catálogo, o sin patrón conocido." },
+        "status": { "type": "string", "minLength": 1, "description": "Activo o detenido, con la hora." },
+        "exposed": { "type": "string", "minLength": 1, "description": "Campos y respuestas 200, o no medible." },
+        "accounts": { "type": "string", "minLength": 1, "description": "Cuentas confirmadas y probables, o sin señales." },
+        "vulnerability": { "type": "string", "minLength": 1, "description": "Control que falta, con archivo y línea si se confirmó." }
+      }
+    },
+    "known_issue": { "type": "string", "description": "Id del problema conocido." },
+    "similar_case": { "type": "string", "description": "Caso parecido y el dato de hoy que lo confirma o lo descarta." },
+    "drift": { "type": "string", "description": "Servicios fuera del flujo o hops sin tráfico." },
+    "business": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["what", "status", "who", "why", "doing", "customers", "owner"],
+      "description": "Para personas no técnicas, sin siglas ni nombres de servicios.",
+      "properties": {
+        "what": { "type": "string", "minLength": 1, "description": "Lo que vio el cliente." },
+        "status": { "enum": ["en curso", "mitigado", "resuelto", "por confirmar"], "description": "Estado del incidente." },
+        "who": { "type": "string", "minLength": 1, "description": "A cuántos afectó y en qué parte." },
+        "why": { "type": "string", "minLength": 1, "description": "La causa en lenguaje simple." },
+        "doing": { "type": "string", "minLength": 1, "description": "Qué se está haciendo." },
+        "customers": { "type": "string", "minLength": 1, "description": "Qué deben hacer los clientes." },
+        "owner": { "type": "string", "minLength": 1, "description": "Equipo responsable." }
+      }
+    },
+    "diagram": { "type": "string", "description": "Nodos y flechas del diagrama, uno por línea." }
+  }
+}

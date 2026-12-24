@@ -30,4 +30,7 @@ Salida, máximo 30 líneas:
 Servicio | mem % límite (max) | CPU max | reinicios | alertas
 Problemas abiertos: <id nombre> o ninguno
 Hallazgo de infra: <memoria | CPU | máquina virtual | red | caída de pods | nodo | ninguno> — evidencia
+Revisión: completa | parcial | no disponible
+Confianza: alta | media | baja — <motivo, si no es alta>
+Faltó: <dato y por qué no se pudo medir> o nada
 ```

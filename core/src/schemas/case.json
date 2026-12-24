@@ -1,0 +1,47 @@
+{
+  "$id": "case",
+  "title": "Caso",
+  "type": "object",
+  "required": ["id"],
+  "properties": {
+    "schema_version": { "const": 1, "description": "Versión del formato." },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Igual al nombre de la carpeta." },
+    "status": { "enum": ["propuesto", "aprobado", "corregido", "rechazado"], "description": "Revisión de una persona." },
+    "type": { "enum": ["bug", "incidente", "ataque", "mixto", "sano"], "description": "Qué fue." },
+    "closed": { "type": "boolean", "description": "Tiene post-mortem cargado." },
+    "origin": { "type": "string" },
+    "root_cause": { "type": "string" },
+    "fingerprint": { "type": "array", "items": { "type": "string" } },
+    "discarded": { "type": "array", "items": { "type": "string" } },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to"],
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "result": { "enum": ["ataque", "mixto", "sin_senales_de_ataque"] },
+          "service": { "type": "string" },
+          "flow": { "type": "string" },
+          "services": { "type": "string" },
+          "cause": { "type": "string" }
+        }
+      }
+    },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["verdict", "by", "at"],
+        "properties": {
+          "verdict": { "enum": ["aprobado", "corregido", "rechazado"] },
+          "by": { "type": "string" },
+          "at": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}

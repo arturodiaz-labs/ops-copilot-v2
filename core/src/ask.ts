@@ -5,6 +5,7 @@ import { UserError } from "./home.ts";
 import { loadOrg, loadTeam, target, type Budgets, type Org, type Team } from "./manifest.ts";
 import { maskRows } from "./mask.ts";
 import { language, telemetry } from "./modules.ts";
+import { validateOrg, validateTeam } from "./validate.ts";
 import { cast, operations, segments, type Kind, type Operation, type OperationName, type Param, type Query, type Row, type Telemetry, type Window } from "./telemetry/port.ts";
 
 const day = 86_400_000;
@@ -46,6 +47,8 @@ export function csv(rows: Row[], columns: string[]): string {
 export function setting(): { org: Org; team: Team; budgets: Budgets } {
   const org = loadOrg();
   const team = loadTeam();
+  const errors = [...validateOrg(org, []).errors, ...validateTeam(team, org, []).errors];
+  if (errors.length) throw new UserError(`El manifiesto tiene errores y no se deduce lo que falta. Corrígelo con validate:\n${errors.map((e) => `- ${e}`).join("\n")}`);
   return { org, team, budgets: { ...org.budgets, ...team.budgets } };
 }
 

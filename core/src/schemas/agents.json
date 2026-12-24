@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "common": ["Revisión", "Confianza", "Faltó"],
+  "agents": {
+    "attack-investigator": ["Patrón", "Estado", "Ventana real", "Marcador", "Datos expuestos", "Cuentas", "Impacto en clientes", "Vulnerabilidad probable"],
+    "logs-investigator": ["Muestras", "Dependencias señaladas", "Consultas"],
+    "traces-investigator": ["Inicio de degradación", "Traza ejemplo", "Llamada saliente culpable", "Despliegues en la ventana"],
+    "infra-investigator": ["Problemas abiertos", "Hallazgo de infra"],
+    "code-correlator": ["Repo/versión", "Lenguaje", "Frame clave", "Mecanismo", "Cambios recientes relevantes"],
+    "solution-proposer": ["Tipo", "Mecanismo", "Mitigación inmediata", "Solución definitiva", "Riesgo", "Rollback", "Verificación"]
+  }
+}

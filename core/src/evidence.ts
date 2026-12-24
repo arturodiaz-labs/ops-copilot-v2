@@ -54,7 +54,7 @@ export const digest: Partial<Record<OperationName, (rows: Row[]) => Row[]>> = {
 
 export const sectionsOf = (dir: string) => readdirSync(dir).filter((f) => f.endsWith(".txt")).map((f) => f.replace(/\.txt$/, "")).filter((f) => f !== "resumen").join(", ");
 
-export type Meta = Window & { team: string; flow?: string; gb: number; started?: string; fingerprint: string[] };
+export type Meta = Window & { team: string; flow?: string; gb: number; started?: string; fingerprint: string[]; missing?: string[] };
 
 export function evidenceDir(id: string): string {
   const dir = join(root, slug(id, "el id de la evidencia"));
@@ -100,7 +100,7 @@ export function record(inner: Telemetry, context: ReturnType<typeof setting>, wi
     }
   };
   const finish = (text: string, marks: string[], started?: string): string => {
-    const meta: Meta = { ...window, team: context.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks };
+    const meta: Meta = { ...window, team: context.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)] };
     writeFileSync(join(dir, "meta.json"), JSON.stringify(meta), { mode: 0o600 });
     save("resumen", text);
     return text;

@@ -22,7 +22,7 @@ Cada turno vuelve a pagar todo lo leído antes. Haz pocas llamadas, agrupa las i
 Ejecuta **una vez** `cli evidence --flow <flujo> --from <ISO-8601> --to <ISO-8601>`. Agrega `--services <a,b>` si el síntoma nombra servicios fuera del flujo. En una sola llamada mide el triage de toda la organización, el mapa real del flujo, la salud, los errores nuevos con su muestra, las dependencias, los contenedores, la máquina virtual, la red, los nodos, las colas y los despliegues. Si hay ataque, también sigue al cliente nuevo.
 
 - Imprime solo lo anómalo. La tabla completa de una sección sale con `cli evidence --id <id> --section <operación>`, sin volver a consultar.
-- `no medido` lista lo que faltó. Dilo en el veredicto, no lo des por normal.
+- `no medido` lista lo que faltó. Va en `missing`, no lo des por normal.
 - Si falla entera, detente y sugiere `/ops:setup`.
 - Si hubo incidente, también leyó el código de los servicios implicados: tiempos, pools, líneas señaladas por los errores y la ruta atacada. Está en la sección `codigo`. No la abras tú: es para `solution-proposer`.
 - **`incidente medido: no`:** el síntoma no se ve en esa ventana. Si el usuario dio un id de cliente o una traza, búscalo con una consulta (`log-samples` o `trace`). Después entrega solo este veredicto corto y termina. Unos pocos errores o un servicio que siempre es lento no son un incidente. No lances agentes, no propongas una solución y no dibujes.
@@ -103,59 +103,84 @@ La evidencia suele bastar. Lanza un agente solo por una pregunta que ella dejó 
 
 Compara las firmas de error encontradas con `known_issues` del equipo. Si una coincide, prueba su `signature` con `log-matches` en la ventana y cita su `action`.
 
-## 5. Veredicto
+## 5. Diagnóstico
 
-Siempre entrega **dos veredictos**, en este orden.
+Escríbelo **una sola vez**, en YAML, con este comando. El código lo valida, genera el documento para la persona, dibuja el diagrama y guarda el caso. Usa el comando tal cual, sin agregar `2>&1` ni otras opciones. Pon entre comillas los textos con dos puntos.
 
-### Veredicto técnico
-
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs" diagnosis --evidence <id> <<'FIN'
+type: bug
+title: "El banco dejó de responder y fallaron los pagos"
+impact: "412 de 9.800 requests fallidos (4 %) en POST /pagos"
+conclusion: "El banco tardó hasta 100 s y agotó las conexiones de los pagos."
+cause:
+  type: proveedor externo
+  origin: api.banco.example
+  summary: "Las llamadas al banco esperaron 100 s y dejaron sin conexiones a api-pagos."
+chain: "banco → api-pagos → POST /pagos"
+confidence: media
+confidence_reason: "No hay métrica propia del banco: se ve solo desde quien lo llama."
+facts:
+  - { fact: "p95 hacia el banco de 1.200 a 31.408 ms desde las 10:05", source: outbound }
+  - { fact: "1.882 esperas de más de 1 s por una conexión libre", source: pool-wait }
+discarded:
+  - "Base de datos: su latencia no cambió, 2 ms"
+missing:
+  - { what: "estado del banco", why: sin dato, affects: "si el banco cayó o solo tardó", alternative: "outbound", fix: "pedir su reporte de esa hora" }
+recommendations:
+  - { kind: mitigar, action: "bajar a 3 s el tiempo de espera hacia el banco" }
+  - { kind: escalar, action: "enviar al banco la hora y las llamadas fallidas" }
+business:
+  what: "Algunos clientes no pudieron pagar"
+  status: resuelto
+  who: "Unos 400 intentos de pago"
+  why: "El sistema del banco se demoró en responder"
+  doing: "Limitamos cuánto esperamos al banco"
+  customers: "Reintentar el pago"
+  owner: "Equipo de pagos"
+diagram: |
+  app | App del cliente | cliente | 412 errores | afectado
+  api | api-pagos | servicio | sin conexiones libres | afectado
+  banco | api.banco.example | proveedor externo | 31 s | origen
+  app -> api | error 500
+  api -> banco | espera 100 s
+FIN
 ```
-Flujo: <flujo> | Ventana: <inicio–fin, hora local> | Equipo: <equipo>
-Impacto: <requests fallidos / total, %, endpoints, usuarios únicos si se midieron>
-Triage: ataque | bug | mixto | no concluyente — <evidencia>
-Origen probable: <servicio> — <causa en una línea> (confianza alta|media|baja)
-Tipo: ataque | código | despliegue | base de datos | caché | cola | contenedor | máquina virtual | Kubernetes o nodo | red | entrada del ambiente | proveedor externo | configuración
-Descartado: <la otra candidata fuerte y el dato que la descarta>
-Evidencia:
-- <hecho medido 1, con número y fuente: logs|trazas|alerta|métrica>
-- <hecho 2>
-Cadena de impacto: <servicio origen> → <servicio afectado> → <entrypoint>
-Dependencias externas: <servicio (equipo)> o ninguna
-Known issue: <id> o ninguno
-Caso parecido: <id>, y el dato de hoy que lo confirma o lo descarta, o ninguno
-Siguiente paso: <acción concreta>
-Deriva de config: <servicios descubiertos fuera del flujo / hops sin tráfico> o ninguna
+
+- `type`: `ataque`, `bug`, `mixto` o `no concluyente`.
+- `cause.type`: `ataque`, `código`, `despliegue`, `base de datos`, `caché`, `cola`, `contenedor`, `máquina virtual`, `Kubernetes o nodo`, `red`, `entrada del ambiente`, `proveedor externo`, `configuración` o `sin determinar`.
+- `facts`: solo lo medido, con su número. `source` es la sección de la evidencia o la operación que lo muestra.
+- `missing.why`: `plan`, `permiso`, `plan o permiso`, `muestreo`, `retención`, `error temporal`, `presupuesto`, `header ausente`, `sin módulo` o `sin dato`. No supongas la causa. Reporta todo lo que falló en `no medido`. Llena `affects` solo si ese dato podía cambiar la conclusión.
+- `recommendations.kind`: `contener`, `mitigar`, `corregir`, `comprobar`, `prevenir` o `escalar`.
+- `business.status`: `en curso`, `mitigado`, `resuelto` o `por confirmar`.
+- Opcionales: `hypotheses` (`{ text, confidence, reason }`) con lo que queda abierto, `contradictions`, `known_issue`, `similar_case` con el dato de hoy que lo confirma o lo descarta, y `drift`.
+- Si `type` es `ataque` o `mixto`, `cause.type` es `ataque`, `cause.origin` es el servicio atacado, y agrega:
+
+```yaml
+attack:
+  pattern: "<patrón del catálogo>"
+  status: "<activo, o detenido desde qué hora, según `estado del ataque`>"
+  exposed: "<campos, respuestas 200, personas distintas o no medible>"
+  accounts: "<confirmadas y probables, o sin señales>"
+  vulnerability: "<control que falta, archivo:línea si se confirmó>"
 ```
 
-Si hubo ataque, agrega al bloque:
+**Confianza.** `alta`: evidencia directa y consistente, y lo que falta no cambiaría la conclusión. `media`: hay un vacío o una correlación indirecta. `baja`: falta algo que podría cambiar la conclusión, o hay contradicciones. Sin porcentajes.
 
-```
-Ataque: <patrón del catálogo> | activo | detenido desde <hora, según `estado del ataque`> (<causa confirmada o no>)
-Datos expuestos: <campos, respuestas 200, personas distintas o "no medible">
-Cuentas comprometidas: <confirmadas y probables> o sin señales
-Vulnerabilidad: <control que falta, archivo:línea si se confirmó>
-```
+Si el comando dice que no es válido, corrige lo que nombra y repítelo. Si dice `GUARDADO SIN VALIDAR`, avísalo a la persona.
 
-### Veredicto para negocio
-
-Para personas no técnicas: producto, operaciones, atención al cliente y gerencia. Sin nombres de servicios, sin siglas y sin jerga. Máximo 8 líneas.
-
-```
-Qué pasó: <en una frase, lo que vio el cliente; por ejemplo, "Algunos clientes no pudieron crear su contraseña al registrarse">
-Cuándo: <fecha y rango horario, hora local> | Estado: en curso | mitigado | resuelto
-A quién afectó: <número de clientes o % de intentos, y en qué parte de la app>
-Por qué: <causa en lenguaje simple; por ejemplo, "un sistema interno se quedó sin capacidad">
-Qué estamos haciendo: <mitigación y solución, en simple>
-Qué necesitan hacer los clientes: <nada | reintentar | contactar soporte | lo resolvemos nosotros>
-Responsable: <nuestro equipo | equipo X>
-```
+**Qué muestras en el chat**, sin copiar el documento completo:
+1. La confianza y lo que faltó, si no es alta: es lo primero.
+2. La conclusión, el origen y los tres hechos más fuertes.
+3. El bloque para negocio, con sus mismos textos.
+4. El enlace al diagnóstico, al diagrama y al caso, y si se subió al repositorio de la organización, tal como lo imprime el comando.
 
 Reglas del veredicto para negocio:
-- Usa los mismos números del técnico, redondeados y explicados.
+- Usa los mismos números de los hechos, redondeados y explicados. Sin nombres de servicios, sin siglas y sin jerga.
 - Si la confianza es baja, dilo: "estamos confirmando la causa".
 - Si hubo ataque, di qué datos se expusieron, sin la ruta ni la forma de explotarla. La comunicación a clientes o al regulador la deciden seguridad y legal.
 - No culpes a personas. No prometas tiempos ni afirmes nada que no esté medido, por ejemplo sobre cobros, registros o datos del cliente.
-- `Estado` sale de `estado del ataque` si hubo ataque y de `qué se degradó primero` si no. Si no se midió la recuperación, escribe "por confirmar".
+- `status` sale de `estado del ataque` si hubo ataque y de `qué se degradó primero` si no. Si no se midió la recuperación, usa `por confirmar`.
 
 Reglas generales:
 - Muestra las horas en la zona `timezone` del contexto, y dila una vez.
@@ -168,39 +193,22 @@ Reglas generales:
 
 ## 6. Solución, afectados y diagrama
 
-Con confianza baja, guarda el caso sin diagrama y no propongas una solución. Con confianza media o alta:
-- En un ataque el tipo es siempre `ataque`, y el servicio origen es el atacado, aunque el daño se vea en otro. La caché o el pool saturados van en la cadena de impacto.
-- Lanza `solution-proposer` con el `id` de la evidencia, el servicio origen, el tipo, la causa en dos líneas y lo que haya encontrado `code-correlator`. No le copies la evidencia: la lee con el `id`.
-- Cuando termine, muestra su propuesta una vez, sin reescribirla, y completa lo que quedó pendiente del veredicto. No repitas los veredictos.
+Con confianza baja, guarda el diagnóstico sin `diagram` y no propongas una solución. Con confianza media o alta:
+- Lanza `solution-proposer` en el mismo mensaje en que guardas el diagnóstico, con el `id` de la evidencia, el servicio origen, el tipo, la causa en dos líneas y lo que haya encontrado `code-correlator`. No le copies la evidencia: la lee con el `id`.
+- Con un ataque, lánzalo apenas muestres la línea de triage, para tener la contención cuanto antes.
+- Cuando termine, muestra su propuesta una vez, sin reescribirla. No repitas el diagnóstico.
 - El conteo de afectados ya viene en la evidencia, como mínimo. No lo vuelvas a consultar. Los CSV y el SQL salen con `/ops:affected`, que ofreces al final.
-- **Caso y diagrama:** guarda el caso tú en el mismo mensaje en que lanzas `solution-proposer`, con el formato de abajo. Si `diagrams` es `auto` en el contexto, incluye los nodos y las flechas, y el diagrama se guarda dentro del caso. Si es `manual`, deja solo la cabecera, agrega `origin: <servicio>` y ofrece `/ops:diagram` en una línea. Si el usuario pide el diagrama después, repite el comando con los nodos: actualiza el mismo caso.
+- Ningún cambio se aplica sin que una persona lo ejecute.
 
-### Caso y diagrama
+### Diagrama
 
-El código calcula las posiciones: tú solo describes el problema. Usa el comando tal cual, sin agregar `2>&1` ni otras opciones. Las flechas van de quien llama a quien recibe, y en un ataque, cómo se propaga el daño.
+Si `diagrams` es `auto` en el contexto, incluye `diagram`. Si es `manual`, déjalo fuera y ofrece `/ops:diagram` en una línea. El código calcula las posiciones: tú solo describes el problema. Las flechas van de quien llama a quien recibe, y en un ataque, cómo se propaga el daño.
 
-```bash
-node "${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs" case --evidence <id> <<'FIN'
-type: falla
-title: <el problema en lenguaje simple>
-window: <fecha y horas, con su zona>
-cause: <una o dos frases>
-confidence: alta
-app | App del cliente | cliente | <número medido> | afectado
-api | <servicio> | servicio | <tipo de falla y número> | afectado
-ext | <origen> | proveedor externo | <número> | origen
-app -> api | error 500
-api -> ext | espera 100 s
-FIN
-```
+Cada nodo es `id | nombre | clase | detalle | rol`, de 2 a 9. Cada flecha es `a -> b | etiqueta`, hasta 12. No uses llaves ni comillas.
 
-`type` es `falla` o `ataque`. Cada nodo es `id | nombre | clase | detalle | rol`, de 2 a 9. Cada flecha es `a -> b | etiqueta`, hasta 12. No uses llaves ni comillas.
+Roles: `origen` (uno solo), `afectado`, `sano`, `atacante`. En un ataque el `origen` es el servicio o la ruta atacada, y quien ataca lleva el rol `atacante`. La caché o el pool saturados van como `afectado`. La etiqueta se corta a 40 caracteres y el detalle a 55. `a ..> b` dibuja la flecha punteada: úsala en todo lo que no esté confirmado. Sin datos personales, IPs completas ni la forma de explotar una vulnerabilidad.
 
-Roles: `origen` (uno solo), `afectado`, `sano`, `atacante`. En un ataque el `origen` es el servicio o la ruta atacada, y quien ataca lleva el rol `atacante`. La etiqueta se corta a 40 caracteres y el detalle a 55. `a ..> b` dibuja la flecha punteada: úsala en todo lo que no esté confirmado. Sin datos personales, IPs completas ni la forma de explotar una vulnerabilidad. Muestra el enlace al diagrama, la carpeta del caso y si se subió al repositorio de la organización, tal como lo imprime el comando.
-
-Con un ataque, lanza `solution-proposer` apenas muestres la línea de triage, para tener la contención cuanto antes.
-
-Agrega al final del veredicto técnico la mitigación, la solución propuesta, el conteo de afectados y el enlace al diagrama. Ningún cambio se aplica sin que una persona lo ejecute.
+Para agregar el diagrama después, repite el comando `diagnosis` con `diagram`: actualiza el mismo caso.
 
 ## Costo
 

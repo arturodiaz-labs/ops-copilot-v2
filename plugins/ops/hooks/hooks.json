@@ -11,6 +11,32 @@
           }
         ]
       }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "^ops:",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs", "hook", "agent"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "SubagentHandback",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs", "hook", "agent"],
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

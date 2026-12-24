@@ -44,33 +44,35 @@ function free(name: string): string {
   return id;
 }
 
-export function saveCase(args: string[], input: () => string): string {
-  const option = { type: "string" } as const;
-  const { values } = parseArgs({ args, options: { evidence: option, attach: option } });
-  if (!values.evidence) throw new UserError("Indica --evidence <id>");
-  const saved = allCases().find((c) => c.evidence === values.evidence)?.id;
-  const done = (id: string, lines: string[]) => [`caso: ${caseDir(id)}`, ...lines, publishCase(id)].join("\n");
+type Header = Proposal & { title: string; confidence?: string; validated?: boolean; gaps?: unknown };
 
-  if (values.attach) {
-    if (!saved) throw new UserError("Ese diagnóstico no tiene un caso guardado");
-    if (extname(values.attach) !== ".html" || !existsSync(values.attach)) throw new UserError("--attach lleva un archivo .html que exista");
-    const file = join(caseDir(saved), "diagrama-detallado.html");
-    copyFileSync(values.attach, file);
-    return done(saved, [`diagrama: ${file}`]);
-  }
-
-  const spec = readSpec(mask(input()));
-  const dir = saved ? undefined : evidenceDir(values.evidence);
+export function storeCase(evidence: string, header: Header, files: Record<string, string>): string {
+  const saved = allCases().find((c) => c.evidence === evidence)?.id;
+  const dir = saved ? undefined : evidenceDir(evidence);
   const meta = dir ? (JSON.parse(readFileSync(join(dir, "meta.json"), "utf8")) as Meta) : undefined;
   const zone = loadOrg().timezone as string;
   const id = saved ?? free(`${local(meta!.from, zone).slice(0, 16).replace("T", "-").replace(":", "")}-${meta!.flow ?? "revision"}`);
   const folder = caseDir(id);
   mkdirSync(folder, { recursive: true });
-  const before: Case = saved ? readCase(saved) : { schema_version: 1, id, status: "propuesto", team: meta!.team, flow: meta!.flow, window: { from: local(meta!.from, zone), to: local(meta!.to, zone) }, evidence: values.evidence, by: userInfo().username, scanned_gb: meta!.gb, started_at: meta!.started, fingerprint: meta!.fingerprint };
-  if (before.status === "propuesto") writeCase({ ...before, type: spec.type === "ataque" ? "ataque" : "bug", title: spec.title, origin: spec.origin, root_cause: spec.cause, confidence: spec.confidence });
+  const before: Case = saved ? readCase(saved) : { schema_version: 1, id, status: "propuesto", team: meta!.team, flow: meta!.flow, window: { from: local(meta!.from, zone), to: local(meta!.to, zone) }, evidence, by: userInfo().username, scanned_gb: meta!.gb, started_at: meta!.started, fingerprint: meta!.fingerprint };
+  if (before.status === "propuesto") writeCase({ ...before, ...header });
   if (dir) cpSync(join(dir, "operations"), join(folder, "operations"), { recursive: true });
-  if (!spec.nodes.length) return done(id, []);
-  const picture = join(folder, "diagrama.html");
-  writeFileSync(picture, draw(spec));
-  return done(id, [`diagrama: ${picture}`]);
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text);
+  return [`caso: ${folder}`, ...Object.keys(files).filter((f) => !f.endsWith(".yaml")).map((f) => `${f.startsWith("diagrama") ? "diagrama" : "diagnóstico"}: ${join(folder, f)}`), publishCase(id)].join("\n");
+}
+
+export function saveCase(args: string[], input: () => string): string {
+  const option = { type: "string" } as const;
+  const { values } = parseArgs({ args, options: { evidence: option, attach: option } });
+  if (!values.evidence) throw new UserError("Indica --evidence <id>");
+  if (values.attach) {
+    const saved = allCases().find((c) => c.evidence === values.evidence);
+    if (!saved) throw new UserError("Ese diagnóstico no tiene un caso guardado");
+    if (extname(values.attach) !== ".html" || !existsSync(values.attach)) throw new UserError("--attach lleva un archivo .html que exista");
+    const file = join(caseDir(saved.id), "diagrama-detallado.html");
+    copyFileSync(values.attach, file);
+    return [`caso: ${caseDir(saved.id)}`, `diagrama: ${file}`, publishCase(saved.id)].join("\n");
+  }
+  const spec = readSpec(mask(input()));
+  return storeCase(values.evidence, { type: spec.type === "ataque" ? "ataque" : "bug", title: spec.title, origin: spec.origin, root_cause: spec.cause, confidence: spec.confidence }, spec.nodes.length ? { "diagrama.html": draw(spec) } : {});
 }

@@ -1,0 +1,31 @@
+{
+  "$id": "postmortem",
+  "title": "Post-mortem",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "type", "status", "team", "started_at", "resolved_at", "origin_service", "root_cause_type", "root_cause", "diagnosis_was"],
+  "properties": {
+    "schema_version": { "const": 1, "description": "Versión del formato." },
+    "id": { "type": "string", "description": "Igual al caso." },
+    "type": { "enum": ["bug", "incidente", "ataque"], "description": "Qué fue." },
+    "status": { "enum": ["mitigado", "resuelto"], "description": "Estado final." },
+    "team": { "type": "string", "description": "Equipo responsable." },
+    "flows": { "type": "array", "items": { "type": "string" }, "x-recommended": true, "description": "Flujos afectados." },
+    "started_at": { "type": "string", "description": "Inicio, con zona horaria." },
+    "detected_at": { "type": "string", "x-recommended": true, "description": "Cuándo se detectó." },
+    "resolved_at": { "type": "string", "description": "Cuándo se resolvió." },
+    "origin_service": { "type": "string", "description": "Servicio donde nació." },
+    "root_cause_type": { "enum": ["codigo", "infra", "configuracion", "dependencia", "ataque"], "description": "Tipo de causa." },
+    "root_cause": { "type": "string", "description": "Una línea con la causa confirmada." },
+    "attack_pattern": { "type": "string", "description": "Obligatorio si type es ataque." },
+    "signature": { "type": "string", "x-recommended": true, "description": "Texto o código de error que lo identifica." },
+    "affected_users": { "type": ["string", "number"], "x-recommended": true, "description": "Personas afectadas." },
+    "fixed_in": { "type": ["string", "number"], "x-recommended": true, "description": "Versión que lo corrige." },
+    "diagnosis_id": { "type": "string", "description": "Diagnóstico relacionado." },
+    "diagnosis_was": { "enum": ["correcto", "parcial", "incorrecto", "sin-diagnostico"], "description": "Cómo resultó el diagnóstico." }
+  },
+  "x-sections": {
+    "required": ["Causa raíz", "Solución aplicada"],
+    "all": ["Qué pasó", "Línea de tiempo", "Causa raíz", "Qué intervino", "Cómo se llegó a la solución", "Qué se probó y no sirvió", "Solución aplicada", "Cómo prevenirlo", "Acciones pendientes"]
+  }
+}
