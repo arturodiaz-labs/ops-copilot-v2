@@ -6,6 +6,7 @@ import { stringify } from "yaml";
 import { agentHook, checkReport, environments } from "./agents.ts";
 import { saveCase } from "./cases.ts";
 import { ensureAgents, inCodex, named, pendingAgents } from "./codex.ts";
+import { requestHook } from "./cost/codex.ts";
 import { costCommand, costHook } from "./cost/report.ts";
 import { saveDiagnosis } from "./diagnosis.ts";
 import { ask, readWindow, setting } from "./ask.ts";
@@ -48,7 +49,7 @@ const usage = `uso:
   case review <caso> --verdict aprobado|corregido|rechazado [--cause <texto>] [--origin <servicio>] [--type bug|incidente|ataque] [--worked <texto>] [--note <texto>]
   postmortem new <caso>
   postmortem load <caso o archivo.md> [--check]
-  cost [last | show <caso o evidencia> | summary [--by tipo|equipo|modelo|mes|entorno] [--from] [--to] | prices [new]]
+  cost [last | show <caso o evidencia> | summary [--by tipo|equipo|modelo|mes|entorno] [--from] [--to]]
   diagrams [auto | manual]
   telemetry [list | <operación>]
   code [list | <operación>]
@@ -314,8 +315,8 @@ const guardCommand = (event: Shell) => guardCheck(event) || guardToken(event) ||
 
 function hook(event?: string): void {
   if (event === "check") return print("AVISO: los bloqueos no están activos. Aprueba los hooks de ops en /hooks");
-  const run = { agent: agentHook, stop: costHook, secrets: guardToken, model: guardModel, command: guardCommand }[event ?? ""];
-  if (!run) throw new UserError("Usa hook agent, stop, secrets, model, command o check");
+  const run = { agent: agentHook, stop: costHook, request: requestHook, secrets: guardToken, model: guardModel, command: guardCommand }[event ?? ""];
+  if (!run) throw new UserError("Usa hook agent, stop, request, secrets, model, command o check");
   try {
     const answer = run(JSON.parse(stdin()));
     if (answer) print(answer);

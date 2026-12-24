@@ -4,8 +4,8 @@ description: Revisa el ambiente en busca de posibles ataques, sin partir de un s
 ---
 
 - `<raíz>` es la carpeta del plugin, tres niveles arriba de la carpeta de este archivo. Reemplázala por su ruta completa.
-- Ejecuta `cli`, que es `node "<raíz>/bin/cli.mjs"`, fuera del sandbox desde el primer intento, porque usa la red y escribe en `~/.ops-copilot`: `sandbox_permissions` en `require_escalated` y `prefix_rule` en `["node", "<raíz>/bin/cli.mjs"]`. Si la persona no lo permite, detente y dilo.
-- `<argumentos>` es lo que la persona escribió junto al nombre de esta skill.
+- Ejecuta `cli`, que es `node "<raíz>/bin/cli.mjs"`, fuera del sandbox desde el primer intento, porque usa la red y escribe en `~/.ops-copilot`: `sandbox_permissions` en `require_escalated` y `prefix_rule` en `["node", "<raíz>/bin/cli.mjs"]`. Si este entorno no deja pedir ese permiso, ejecútalo sin pedirlo. Detente y dilo solo si la persona lo niega o si el comando falla por red o por escritura.
+- `<argumentos>` es lo que la persona escribió junto al nombre de esta skill, en este orden: `[ventana, ej. '1h', '6h' o 'desde 10:30']`.
 - Esta skill te pide lanzar agentes: usa `spawn_agent` con su nombre en `agent_type`, sin copiarle la conversación. Si `cli context` trae `agents`, no los lances: haz tú su trabajo, uno después de otro.
 
 Busca ataques en la ventana `<argumentos>`. Es una revisión en solo lectura: no bloquees nada, no crees work items ni envíes mensajes. Puede correr sin nadie presente, así que no hagas preguntas.

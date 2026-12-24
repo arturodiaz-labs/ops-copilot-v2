@@ -1,7 +1,6 @@
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
-import { join } from "node:path";
 import { claudeCode } from "./cost/claude-code.ts";
-import { home } from "./home.ts";
+import { codex } from "./cost/codex.ts";
+import { append, entries } from "./usage-log.ts";
 import type { Code } from "./code/port.ts";
 import type { Network } from "./network/port.ts";
 import type { Telemetry } from "./telemetry/port.ts";
@@ -9,22 +8,12 @@ import type { Telemetry } from "./telemetry/port.ts";
 export const networkSource = "red";
 export type Call = { at: number; source: string; operation: string; ms: number; cached?: boolean; bytes?: number; failed?: boolean };
 
-const root = join(home, "usage");
-const lifetime = 30 * 86_400_000;
-export const session = (env = process.env) => env.OPS_COPILOT_SESSION ?? claudeCode.session(env) ?? "sin-sesion";
-const fileOf = (id: string) => join(root, `${id.replace(/[^\w-]/g, "")}.jsonl`);
+export const session = (env = process.env) => env.OPS_COPILOT_SESSION ?? codex.session(env) ?? claudeCode.session(env) ?? "sin-sesion";
 
-function note(call: Call): void {
-  try {
-    mkdirSync(root, { recursive: true, mode: 0o700 });
-    for (const old of readdirSync(root).map((f) => join(root, f))) if (Date.now() - statSync(old).mtimeMs > lifetime) rmSync(old, { force: true });
-    appendFileSync(fileOf(session()), `${JSON.stringify(call)}\n`, { mode: 0o600 });
-  } catch {}
-}
+const note = (call: Call) => append(session(), call);
 
 export function calls(id: string, from: number, to: number): Call[] {
-  if (!existsSync(fileOf(id))) return [];
-  return readFileSync(fileOf(id), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Call).filter((c) => c.at >= from && c.at <= to);
+  return entries<Call>(id).filter((c) => c.at >= from && c.at <= to);
 }
 
 export async function metered<T>(source: string, operation: string, run: () => Promise<T>, detail: (result: T) => Partial<Call> = () => ({})): Promise<T> {

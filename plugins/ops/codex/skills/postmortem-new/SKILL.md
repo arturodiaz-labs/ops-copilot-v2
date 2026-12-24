@@ -4,8 +4,8 @@ description: Genera el post-mortem de un incidente en Markdown, con lo que ya se
 ---
 
 - `<raíz>` es la carpeta del plugin, tres niveles arriba de la carpeta de este archivo. Reemplázala por su ruta completa.
-- Ejecuta `cli`, que es `node "<raíz>/bin/cli.mjs"`, fuera del sandbox desde el primer intento, porque usa la red y escribe en `~/.ops-copilot`: `sandbox_permissions` en `require_escalated` y `prefix_rule` en `["node", "<raíz>/bin/cli.mjs"]`. Si la persona no lo permite, detente y dilo.
-- `<argumentos>` es lo que la persona escribió junto al nombre de esta skill.
+- Ejecuta `cli`, que es `node "<raíz>/bin/cli.mjs"`, fuera del sandbox desde el primer intento, porque usa la red y escribe en `~/.ops-copilot`: `sandbox_permissions` en `require_escalated` y `prefix_rule` en `["node", "<raíz>/bin/cli.mjs"]`. Si este entorno no deja pedir ese permiso, ejecútalo sin pedirlo. Detente y dilo solo si la persona lo niega o si el comando falla por red o por escritura.
+- `<argumentos>` es lo que la persona escribió junto al nombre de esta skill, en este orden: `[caso] [archivo o texto de un post-mortem anterior]`.
 
 Crea un post-mortem: `<argumentos>`. `cli` es `node "<raíz>/bin/cli.mjs"`.
 

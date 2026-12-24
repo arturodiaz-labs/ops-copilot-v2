@@ -30,7 +30,7 @@ Cada empresa define sus herramientas, equipos y servicios en un repositorio priv
 
 **Referencia**
 - [Todos los comandos](#todos-los-comandos)
-- [Costo y límites](#costo-y-límites)
+- [Consumo y límites](#consumo-y-límites)
 - [Seguridad y privacidad](#seguridad-y-privacidad)
 - [Problemas frecuentes](#problemas-frecuentes)
 - [Para quien desarrolla el plugin](#para-quien-desarrolla-el-plugin)
@@ -142,7 +142,7 @@ Reinicia Claude Code.
 
 ### En Codex
 
-**En preparación:** un solo diagnóstico completo, con un caso ficticio. Falta probarlo con los hooks aprobados y con tus herramientas. No lo uses con datos reales sin permiso de seguridad y legal.
+**En preparación:** diagnósticos completos solo con tres casos ficticios, y los bloqueos comprobados. Falta probarlo con tus herramientas. No lo uses con datos reales sin permiso de seguridad y legal.
 
 ```bash
 codex plugin marketplace add https://github.com/arturodiaz-labs/ops-copilot-v2.git
@@ -154,10 +154,11 @@ codex plugin add ops@ops-copilot
 
 1. Abre Codex y ejecuta `$ops:setup`. Los comandos se llaman igual, con `$ops:` en lugar de `/ops:`.
 2. Cuando Codex pida ejecutar `cli.mjs` fuera del sandbox, acéptalo. El sandbox no deja usar la red ni escribir en `~/.ops-copilot`, y sin eso no hay diagnóstico. El permiso vale solo para ese programa.
-3. Abre `/hooks` y aprueba los tres de `ops`. **Hasta entonces no se bloquea la lectura del token ni un modelo no permitido.** `cli hook check` dice si están activos.
+3. Abre `/hooks` y aprueba los cinco de `ops`. **Hasta entonces no se bloquea la lectura del token ni un modelo no permitido.** `cli hook check` dice si están activos.
 4. Abre una sesión nueva, para que cargue los agentes.
 
 - **Al actualizar:** ejecuta `codex plugin marketplace upgrade ops-copilot`, `codex plugin add ops@ops-copilot` y otra vez `$ops:setup`. Codex pide aprobar de nuevo los hooks en cada versión. Mientras los agentes sean de otra versión, su trabajo se hace en secuencia.
+- **Al quitarlo:** `codex plugin remove ops@ops-copilot` no borra los agentes. Bórralos de `~/.codex/agents`: son los que empiezan por `ops-`.
 
 ### Si ya tienes la versión 1
 
@@ -768,39 +769,28 @@ Para verlos, escribe *"lista los casos"*, *"lista los casos pendientes"* o *"mue
 | `/ops:flow-add <flujo> [descripción]` | Agrega o edita un flujo | `/ops:flow-add pago-tarjeta` |
 | `/ops:service-add <servicio>` | Agrega un servicio | `/ops:service-add motor-cobros` |
 | `/ops:validate [archivo]` | Comprueba formato, estructura, servicios y repos | `/ops:validate` |
-| `/ops:costs [periodo o grupo]` | Resume lo que costaron los diagnósticos | `/ops:costs por mes` |
+| `/ops:costs [periodo o grupo]` | Resume los tokens que usaron los diagnósticos | `/ops:costs por mes` |
 | `/ops:share [url]` | Sube los cambios al repositorio de la empresa, o lo enlaza | `/ops:share` |
 
 ---
 
-## Costo y límites
+## Consumo y límites
 
-### Cuánto costó cada diagnóstico
+### Cuánto consumió cada diagnóstico
 
 Al terminar, sin gastar una llamada más al modelo, aparece una línea como esta (números ficticios):
 
-> Costo del modelo: USD 1.31 (estimado) | Tokens: 45.000 entrada, 9.000 salida, 520.000 leídos de caché | Tiempo: 4 min 10 s | Contexto máximo: 65.000 tokens (33 %) | Consultas: telemetría 26 (24 de caché), 1.6 GiB; código 14 | Lo más costoso: principal (64 %)
+> Tokens: 5.000 entrada, 9.000 salida, 520.000 leídos de caché, 40.000 escritos en caché | Tiempo: 4 min 10 s | Contexto máximo: 65.000 tokens (33 %) | Consultas: telemetría 26 (24 de caché), 1.6 GiB; código 14 | Mayor consumo: principal (64 %)
 
 - Los tokens salen del registro del entorno, con sus agentes. Nunca se le preguntan al modelo.
-- El monto es estimado, con los precios de tu tabla. Si pagas una suscripción, es un equivalente y no un cobro.
+- No se calcula dinero. Para convertirlo, toma `cli cost summary --by modelo`, que separa los tokens de cada modelo por tipo, y aplica los precios de tu proveedor.
 - Lo que no se pudo medir dice `no disponible`, que no es cero.
-- El costo de leer telemetría va aparte. Solo muestra dinero si tu tabla tiene el precio de tu contrato.
+- Lo que se leyó de telemetría va aparte, en GiB.
 - Va desde tu petición hasta la última respuesta. No incluye llamadas al modelo que fallaron, porque el entorno no las registra.
 
-El costo queda en el caso y en un historial en tu máquina, `~/.ops-copilot/history/`. `/ops:costs` lo resume por tipo, equipo, modelo, mes o entorno.
-
-**Tabla de precios:** `cli cost prices new` crea `prices.yaml` en la carpeta de la organización. Complétala con los precios oficiales de tus modelos, su fuente y su fecha. Sin tabla se muestran los tokens y el costo como no disponible. También sirve en `~/.ops-copilot/prices.yaml`, solo para ti.
+El consumo queda en el caso y en un historial en tu máquina, `~/.ops-copilot/history/`. `/ops:costs` lo resume por tipo, equipo, modelo, mes o entorno.
 
 ### Límites
-
-Referencia medida en una sola organización, con Claude Sonnet 4.6. Cambia según el modelo, el tamaño del ambiente y tu configuración de Claude Code.
-
-| Caso | Costo aproximado |
-|---|---|
-| Sin incidente en la ventana | 0,3 USD |
-| Búsqueda de ataques | 0,5 USD |
-| Bug, con solución y diagrama | 0,8 USD |
-| Ataque, con solución y diagrama | 1,1 USD |
 
 **Para gastar menos:** da la hora y el flujo exactos, y empieza una conversación nueva por incidente.
 
@@ -865,7 +855,7 @@ plugins/ops/
   commands/              comandos /ops:*
   skills/                flow-diagnosis y team-context
   agents/                investigadores, solución, afectados y diagrama detallado
-  hooks/                 anuncia la organización, valida a los agentes, comprueba el modelo y mide el costo
+  hooks/                 anuncia la organización, valida a los agentes, comprueba el modelo y mide el consumo
   codex/, .codex-plugin/ empaque de Codex, generado
 ```
 
@@ -873,10 +863,10 @@ plugins/ops/
 
 El núcleo es el mismo para todos: `cli.mjs`, instrucciones en Markdown y formatos. Cambia solo el empaque.
 
-| Entorno | Estado | Costo por diagnóstico |
+| Entorno | Estado | Consumo por diagnóstico |
 |---|---|---|
 | Claude Code | Probado con diagnósticos completos | Medido |
-| Codex | **En preparación:** un diagnóstico completo con un caso ficticio | No disponible |
+| Codex | **En preparación:** diagnósticos completos solo con casos ficticios | Medido |
 | Gemini CLI | Empaque generado y revisado con pruebas, **sin ejecutar todavía** | No disponible |
 
 - **Codex:** su empaque está en `plugins/ops/codex` y `plugins/ops/.codex-plugin`. Lo genera `npm run build` desde `commands/`, `skills/` y `agents/`: no lo edites a mano.
@@ -889,19 +879,19 @@ El núcleo es el mismo para todos: `cli.mjs`, instrucciones en Markdown y format
 Para comparar modelos con casos ficticios, sin datos reales ni consultas (gasta tokens de ese modelo):
 
 ```bash
-cd core && npm run eval -- --model <modelo> [--environment claude-code|gemini] [--only banco-lento]
+cd core && npm run eval -- --model <modelo> [--environment claude-code|codex|gemini] [--only banco-lento]
 ```
 
-Compara triage, causa, origen, validez y costo, no el texto. Los casos están en `core/test/fictitious.ts`.
+Compara flujo, triage, causa, origen, validez y tokens, no el texto. Los casos están en `core/test/fictitious.ts`. En Codex usa el plugin que tengas instalado, y los tokens solo salen con los hooks aprobados.
 
 Los recolectores se compararon por separado, con un incidente grabado y un ataque ficticio: tres corridas de Haiku 4.5 y una de Sonnet 4.6. Es una muestra pequeña.
 
-| Agente | Haiku | Sonnet | Haiku conservó los datos clave | Usa |
-|---|---|---|---|---|
-| `logs-investigator` | 0,04 USD | 0,11 USD | 3 de 3 | el económico |
-| `infra-investigator` | 0,06 USD | 0,10 USD | 3 de 3 | el económico |
-| `network-investigator` | 0,04 USD | 0,07 USD | 2 de 3 | el de la conversación |
-| `traces-investigator` | 0,05 USD | 0,11 USD | 0 de 3: no señaló al proveedor culpable | el de la conversación |
+| Agente | Haiku conservó los datos clave | Usa |
+|---|---|---|
+| `logs-investigator` | 3 de 3 | el económico |
+| `infra-investigator` | 3 de 3 | el económico |
+| `network-investigator` | 2 de 3 | el de la conversación |
+| `traces-investigator` | 0 de 3: no señaló al proveedor culpable | el de la conversación |
 
 ### Módulos
 

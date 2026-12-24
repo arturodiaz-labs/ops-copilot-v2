@@ -101,9 +101,12 @@ test("el empaque de Codex está al día y trae todos los comandos, skills, agent
     if (file.endsWith(".toml")) assert.equal(text.split("'''").length, 3, file);
   }
   assert.match(readFileSync(join(out, "codex", "skills", "setup", "SKILL.md"), "utf8"), /\n12\. \*\*Codex:\*\*[^\n]*hook check[^\n]*\n13\. Resume/);
+  assert.match(readFileSync(join(out, "codex", "skills", "diagnose", "SKILL.md"), "utf8"), /en este orden: `<flujo> <síntoma> \[ventana/);
   const { hooks } = JSON.parse(readFileSync(join(out, "codex", "hooks", "hooks.json"), "utf8"));
   assert.match(hooks.PreToolUse[0].hooks[0].command, /hook command$/);
   assert.match(hooks.SubagentStop[0].hooks[0].command, /hook agent$/);
+  assert.match(hooks.PostModelRequest[0].hooks[0].command, /hook request$/);
+  assert.match(hooks.Stop[0].hooks[0].command, /hook stop$/);
 });
 
 test("en Codex un solo hook bloquea el token y el modelo no permitido", () => {

@@ -28,7 +28,7 @@ export function buildProvider(name: string, out = join(repo, providers[name]?.ho
   });
   const commands = readdirSync(join(source, "commands")).flatMap((file) => {
     const { front, body } = split(read("commands", file));
-    return provider.command({ name: basename(file, ".md"), description: front.description, body: provider.text(body) });
+    return provider.command({ name: basename(file, ".md"), description: front.description, hint: front["argument-hint"], body: provider.text(body) });
   });
   const skills: File[] = (readdirSync(join(source, "skills"), { recursive: true }) as string[]).filter((f) => f.endsWith(".md")).map((file) => provider.skill({ path: `skills/${file.replaceAll("\\", "/")}`, text: provider.text(read("skills", file)) }));
   for (const owned of provider.owns) rmSync(join(out, owned), { recursive: true, force: true });
