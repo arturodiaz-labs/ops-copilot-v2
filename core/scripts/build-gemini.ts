@@ -1,7 +1,9 @@
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse, stringify } from "yaml";
+import { economicAgents, environments } from "../src/agents.ts";
 
+const { gemini } = environments;
 const source = join(import.meta.dirname, "..", "..", "plugins", "ops");
 const tools: Record<string, string[]> = { Bash: ["run_shell_command"], Read: ["read_file"], Write: ["write_file"], Grep: ["grep_search"], Glob: ["glob"], Skill: ["activate_skill"] };
 
@@ -25,7 +27,7 @@ export function buildGemini(out: string): void {
   for (const file of readdirSync(join(source, "agents"))) {
     const { front, body } = split(readFileSync(join(source, "agents", file), "utf8"));
     const own = front.tools.split(",").flatMap((t) => tools[t.trim()] ?? []);
-    writeFileSync(join(out, "agents", file), `---\n${stringify({ name: front.name, description: front.description, kind: "local", tools: own }, { lineWidth: 0 })}---\n\n${body}\n`);
+    writeFileSync(join(out, "agents", file), `---\n${stringify({ name: front.name, description: front.description, kind: "local", ...(gemini.economico && economicAgents.includes(front.name) ? { model: gemini.economico } : {}), tools: own }, { lineWidth: 0 })}---\n\n${body}\n`);
   }
   for (const file of readdirSync(join(source, "commands"))) {
     const { front, body } = split(readFileSync(join(source, "commands", file), "utf8"));

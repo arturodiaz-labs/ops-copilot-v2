@@ -98,6 +98,11 @@ test("un equipo no puede relajar las reglas de la organización", () => {
   assert.deepEqual(teamErrors({ ...team(), budgets: { max_window: "90m" } }), []);
 });
 
+test("avisa si la organización no permite el modelo económico de un entorno", () => {
+  const warned = (allowed_models: string[]) => validateOrg({ ...org(), data_policy: { allowed_models } }, [...both]).warnings.some((w) => /modelo económico en claude-code/.test(w));
+  assert.deepEqual([warned(["modelo-a"]), warned(["claude-haiku-4-5"])], [true, false]);
+});
+
 test("un servicio tiene un solo dueño", () => {
   const other = { ...team(), team: "otro", services: [{ name: "cobros" }], external_deps: { "api-pagos": "nadie" } };
   const report = validateCatalog([team(), other]);

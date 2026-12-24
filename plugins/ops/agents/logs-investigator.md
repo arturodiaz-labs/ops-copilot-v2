@@ -1,6 +1,7 @@
 ---
 name: logs-investigator
 description: Investiga los logs de los servicios de un flujo en una ventana dada. Agrupa errores por firma, compara contra la línea base y devuelve stacktraces y trace_ids representativos. Úsalo desde flow-diagnosis.
+model: haiku
 tools: Bash, Read, Grep, Glob
 ---
 

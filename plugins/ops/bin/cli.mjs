@@ -14282,10 +14282,17 @@ import { existsSync as existsSync2, readFileSync as readFileSync2, writeFileSync
 import { tmpdir } from "node:os";
 import { join as join2 } from "node:path";
 
+// src/environments.json
+var environments_default = {
+  "claude-code": { economico: "haiku", alias: ["haiku", "sonnet", "opus", "fable"] },
+  gemini: {}
+};
+
 // src/schemas/agents.json
 var agents_default = {
   schema_version: 1,
   common: ["Revisi\xF3n", "Confianza", "Falt\xF3"],
+  economico: ["logs-investigator", "infra-investigator"],
   agents: {
     "attack-investigator": ["Patr\xF3n", "Estado", "Ventana real", "Marcador", "Datos expuestos", "Cuentas", "Impacto en clientes", "Vulnerabilidad probable"],
     "network-investigator": ["Borde", "Lleg\xF3 al origen", "Evidencia", "Preguntas para otras fuentes", "Consultas usadas"],
@@ -14341,6 +14348,8 @@ function teamFile(name2 = readConfig().team, dir = orgDir()) {
 // src/agents.ts
 var agentContracts = agents_default.agents;
 var commonLabels = agents_default.common;
+var economicAgents = agents_default.economico;
+var environments = environments_default;
 var plain = (text3) => text3.replace(/\*\*/g, "").replace(/^\s*[-#>]+\s*/, "").trim();
 function readReport(text3, labels) {
   const found = {};
@@ -15555,7 +15564,7 @@ function recordNetwork(inner, dir) {
   };
 }
 function recordedNetwork(dir) {
-  const all = (existsSync8(dir) ? readdirSync7(dir) : []).filter((f) => f.startsWith(prefix)).map((f) => JSON.parse(readFileSync9(join9(dir, f), "utf8")));
+  const all = (existsSync8(dir) ? readdirSync7(dir) : []).filter((f) => f.startsWith(prefix)).map((f) => JSON.parse(readFileSync9(join9(dir, f), "utf8"))).filter((r) => r.operation.slice(prefix.length) in networkOperations);
   if (!all.length) return;
   const never = () => Promise.reject(new UserError("Un caso grabado no consulta la red"));
   return {
@@ -16371,6 +16380,9 @@ function validateOrg(org2, uses2) {
   const zones = org2.modules?.network?.config?.zones ?? [];
   for (const { name: name2 } of zones.filter((z, i) => zones.findIndex((o) => o.name === z.name) !== i)) report.errors.push(`modules.network.config.zones: '${name2}' est\xE1 repetida`);
   if (org2.data_policy && !org2.data_policy.allowed_models) report.warnings.push("Falta data_policy.allowed_models: sin esa lista no hay modelos aprobados para datos de producci\xF3n");
+  for (const [name2, { economico }] of Object.entries(environments)) {
+    if (economico && org2.data_policy?.allowed_models && !org2.data_policy.allowed_models.some((m) => m.toLowerCase().includes(economico))) report.warnings.push(`data_policy.allowed_models: no incluye '${economico}', el modelo econ\xF3mico en ${name2}. Ah\xED quedan bloqueados ${economicAgents.join(", ")}`);
+  }
   for (const layer of org2.entry_layers ?? []) {
     if (!org2.layers?.includes(layer)) report.errors.push(`entry_layers: la capa '${layer}' no est\xE1 en layers`);
   }
@@ -19066,7 +19078,8 @@ function diagrams(mode) {
 }
 function models(agent) {
   if (agent) writeConfig({ ...readConfig(), agent_model: agent === "inherit" ? void 0 : agent });
-  print(`modelo de los agentes: ${readConfig().agent_model ?? "el mismo de la conversaci\xF3n"}
+  for (const [name2, { alias }] of Object.entries(environments)) if (agent && agent !== "inherit" && alias && !alias.includes(agent)) print(`AVISO: ${name2} solo acepta un alias al lanzar un agente: ${alias.join(", ")}`);
+  print(`modelo de los agentes: ${readConfig().agent_model ?? "el que trae cada agente"}
 modelos permitidos: ${loadOrg().data_policy?.allowed_models?.join(", ") ?? "sin lista en data_policy.allowed_models: no se comprueba ninguno"}`);
 }
 var guardModel = ({ model, tool_input }) => {

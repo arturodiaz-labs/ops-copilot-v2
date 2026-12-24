@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { buildGemini } from "../scripts/build-gemini.ts";
+import { economicAgents, environments } from "../src/agents.ts";
 import { blockedModel, type Org } from "../src/manifest.ts";
 import { fictitious, span } from "./fictitious.ts";
 
@@ -34,9 +35,13 @@ test("si el triage falla no dice que no hubo incidente ni manda terminar", () =>
   assert.doesNotMatch(stdout, /SIGUIENTE PASO/);
 });
 
-test("ninguna instrucción fija un modelo", () => {
+test("solo los recolectores fijan un modelo, y sale de la tabla del entorno", () => {
   const files = (readdirSync(plugin, { recursive: true }) as string[]).filter((f) => f.endsWith(".md"));
-  for (const file of files) assert.doesNotMatch(readFileSync(join(plugin, file), "utf8"), /^model:|\b(opus|sonnet|haiku|gemini|gpt|deepseek)\b/im, file);
+  for (const file of files) assert.doesNotMatch(readFileSync(join(plugin, file), "utf8").replace(/^model: .*\n/m, ""), /^model:|\b(opus|sonnet|haiku|gemini|gpt|deepseek)\b/im, file);
+  for (const file of readdirSync(join(plugin, "agents"))) {
+    const front = parse(/^---\n([\s\S]*?)\n---/.exec(readFileSync(join(plugin, "agents", file), "utf8"))![1]);
+    assert.equal(front.model, economicAgents.includes(front.name) ? environments["claude-code"].economico : undefined, file);
+  }
 });
 
 test("los modelos permitidos se comprueban en código, y el equipo puede restringir más", () => {
@@ -66,9 +71,10 @@ test("el empaque de Gemini CLI trae lo mismo, sin restos de otro entorno", () =>
 test("el modelo de los agentes se configura y llega al contexto", () => {
   const home = mkdtempSync(join(tmpdir(), "modelos-"));
   fictitious(home);
-  assert.match(cli(home, ["models"]).stdout, /el mismo de la conversación[\s\S]*no se comprueba ninguno/);
-  cli(home, ["models", "economico"]);
-  assert.match(cli(home, ["context", "pago"]).stdout, /agent_model: economico/);
+  assert.match(cli(home, ["models"]).stdout, /el que trae cada agente[\s\S]*no se comprueba ninguno/);
+  assert.match(cli(home, ["models", "economico"]).stdout, /AVISO: claude-code solo acepta un alias/);
+  assert.doesNotMatch(cli(home, ["models", "sonnet"]).stdout, /AVISO/);
+  assert.match(cli(home, ["context", "pago"]).stdout, /agent_model: sonnet/);
   cli(home, ["models", "inherit"]);
   assert.doesNotMatch(cli(home, ["context", "pago"]).stdout, /agent_model/);
 });
