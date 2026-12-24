@@ -14430,7 +14430,6 @@ import { join as join5 } from "node:path";
 // src/code/azure-devops.ts
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-var exec = promisify(execFile);
 var api = "api-version=7.1";
 var resource = "499b84ac-1321-427f-aa17-267ca6975798";
 var azureDevopsAccess = {
@@ -14438,7 +14437,7 @@ var azureDevopsAccess = {
   ready: ({ tenant }) => ["az", "account", "get-access-token", "--resource", resource, "--tenant", tenant, "--query", "expiresOn", "-o", "tsv"],
   login: ({ tenant }) => ["az", "login", "--tenant", tenant, "--allow-no-subscriptions"]
 };
-function azureDevops(config) {
+function azureDevops(config, exec = promisify(execFile)) {
   let token;
   async function login() {
     try {
@@ -14655,7 +14654,6 @@ function cached(inner, dir, now2 = Date.now) {
 // src/telemetry/dynatrace.ts
 import { execFile as execFile2 } from "node:child_process";
 import { promisify as promisify2 } from "node:util";
-var exec2 = promisify2(execFile2);
 var text = (value) => JSON.stringify(value);
 var list = (values) => `array(${values.map(text).join(", ")})`;
 var field = (name2) => `\`${name2.replaceAll("`", "")}\``;
@@ -14923,7 +14921,7 @@ var dynatraceAccess = {
   prepare: ({ context: context2 }) => ["dtctl", "config", "set-context", context2, "--safety-level", "readonly"]
 };
 var needsClient = ["endpoints", "routes", "clients", "probing", "ip-concentration", "legit-impact", "trail", "enumeration"];
-function dynatrace(config, security) {
+function dynatrace(config, security, exec = promisify2(execFile2)) {
   const known = queries(config);
   const supports = (operation) => {
     if (!known[operation]) return false;
@@ -14935,7 +14933,7 @@ function dynatrace(config, security) {
     const args = ["query", dql, "--context", config.context, "--plain", "--no-agent", "--typed", "-o", "json", "--metadata=scannedBytes,notifications", "--default-scan-limit-gbytes", String(gb), "--max-result-records", String(rows)];
     if (window2) args.push("--default-timeframe-start", window2.from, "--default-timeframe-end", window2.to);
     try {
-      const { stdout } = await exec2("dtctl", args, { maxBuffer: 1 << 28 });
+      const { stdout } = await exec("dtctl", args, { maxBuffer: 1 << 28 });
       const { records, metadata = {} } = JSON.parse(stdout);
       const incomplete = (metadata.notifications ?? []).some((n2) => n2.notificationType === "SCAN_LIMIT_GBYTES");
       return { rows: records ?? [], scanned_gb: Number(metadata.scannedBytes ?? 0) / 1e9, incomplete };

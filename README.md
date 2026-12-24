@@ -125,7 +125,7 @@ Abre Claude Code y ejecuta `/ops:setup`.
 
 4. Abre Claude Code y ejecuta `/ops:setup`.
 
-El soporte de Windows todavía no se ha probado en un equipo real.
+Todas las pruebas corren también en Windows, y el plugin ya se usa en un equipo real con ese sistema.
 
 ### Actualizar
 
