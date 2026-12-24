@@ -3,8 +3,10 @@ import { join } from "node:path";
 import { claudeCode } from "./cost/claude-code.ts";
 import { home } from "./home.ts";
 import type { Code } from "./code/port.ts";
+import type { Network } from "./network/port.ts";
 import type { Telemetry } from "./telemetry/port.ts";
 
+export const networkSource = "red";
 export type Call = { at: number; source: string; operation: string; ms: number; cached?: boolean; bytes?: number; failed?: boolean };
 
 const root = join(home, "usage");
@@ -44,3 +46,9 @@ export const meteredTelemetry = (inner: Telemetry): Telemetry => ({
 });
 
 export const meteredCode = (inner: Code): Code => Object.fromEntries(Object.entries(inner).map(([name, call]) => [name, (...args: never[]) => metered("código", name, () => (call as (...a: never[]) => Promise<unknown>)(...args))])) as Code;
+
+export const meteredNetwork = (inner: Network): Network => ({
+  ...inner,
+  run: (operation, query) => metered(networkSource, operation, () => inner.run(operation, query), (r) => ({ cached: r.cached })),
+  explore: (text, window) => metered(networkSource, "exploración", () => inner.explore(text, window)),
+});

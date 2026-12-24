@@ -1,0 +1,28 @@
+{
+  "$id": "cloudflare",
+  "title": "Módulo Cloudflare",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["zones"],
+  "properties": {
+    "zones": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Zonas que se consultan. Sin tokens: cada persona guarda el suyo en el llavero de su equipo.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "id"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Nombre corto para los reportes." },
+          "id": { "type": "string", "pattern": "^[0-9a-f]{32}$", "description": "Id de la zona, en su página de resumen." },
+          "hosts": { "type": "array", "items": { "type": "string" }, "x-recommended": true, "description": "Hosts públicos de la zona." },
+          "services": { "type": "array", "items": { "type": "string" }, "x-recommended": true, "description": "Servicios de entrada que reciben ese tráfico. Permite cruzar con la telemetría." }
+        }
+      }
+    },
+    "max_queries": { "type": "integer", "minimum": 1, "default": 30, "description": "Consultas por diagnóstico, sin contar la caché. Provisional." },
+    "max_queries_attack": { "type": "integer", "minimum": 1, "default": 60, "description": "Consultas si la evidencia ya midió un ataque. Provisional." },
+    "max_explorations": { "type": "integer", "minimum": 0, "default": 3, "description": "Consultas nuevas por diagnóstico. Provisional." }
+  }
+}

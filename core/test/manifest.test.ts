@@ -63,7 +63,7 @@ test("manifiestos completos son válidos", () => {
 test("nombra el campo exacto que falta o sobra", () => {
   const o = org();
   delete o.timezone;
-  delete (o.modules.telemetry.config as Record<string, string>).context;
+  delete (o.modules.telemetry!.config as Record<string, string>).context;
   (o as Record<string, unknown>).tymezone = "x";
   assert.deepEqual(orgErrors(o), ["Falta el campo obligatorio timezone", "Campo desconocido tymezone", "Falta el campo obligatorio modules.telemetry.config.context"]);
 });
@@ -82,7 +82,7 @@ test("el módulo de código solo es obligatorio para bugs", () => {
 test("rechaza valores que podrían inyectar comandos", () => {
   const o = org();
   o.modules.code!.config.organization = "acme & calc";
-  o.modules.telemetry.config.context = "a;b";
+  o.modules.telemetry!.config.context = "a;b";
   assert.equal(orgErrors(o).length, 2);
 });
 

@@ -1,0 +1,47 @@
+{
+  "reviewed": "2026-12-23",
+  "docs": "https://developers.cloudflare.com/analytics/graphql-api/",
+  "queries": {
+    "traffic": {
+      "dataset": "httpRequestsAdaptiveGroups", "plan": "todos", "cost": "bajo", "order": "datetimeFiveMinutes_ASC", "limit": 1000, "eyeball": true,
+      "select": { "time": "dimensions.datetimeFiveMinutes", "total": "count", "sample": "avg.sampleInterval" },
+      "undocumented": ["dimensions.datetimeFiveMinutes"]
+    },
+    "outcomes": {
+      "dataset": "httpRequestsAdaptiveGroups", "plan": "todos", "cost": "bajo", "order": "count_DESC", "limit": 100, "eyeball": true,
+      "select": { "action": "dimensions.securityAction", "source": "dimensions.securitySource", "total": "count", "sample": "avg.sampleInterval" },
+      "undocumented": []
+    },
+    "statuses": {
+      "dataset": "httpRequestsAdaptiveGroups", "plan": "todos", "cost": "bajo", "order": "count_DESC", "limit": 100, "eyeball": true,
+      "select": { "edge": "dimensions.edgeResponseStatus", "origin": "dimensions.originResponseStatus", "total": "count", "sample": "avg.sampleInterval" },
+      "optional": ["origin"],
+      "undocumented": ["dimensions.originResponseStatus"]
+    },
+    "top": {
+      "dataset": "httpRequestsAdaptiveGroups", "plan": "todos", "cost": "medio", "order": "count_DESC", "limit": 15, "eyeball": true,
+      "select": { "value": "dimensions.$by", "total": "count", "sample": "avg.sampleInterval" },
+      "undocumented": ["dimensions.clientAsn", "dimensions.userAgent"]
+    },
+    "events-summary": {
+      "dataset": "firewallEventsAdaptiveGroups", "plan": "de pago", "cost": "medio", "order": "count_DESC", "limit": 50, "fallback": "events",
+      "select": { "action": "dimensions.action", "source": "dimensions.source", "rule": "dimensions.ruleId", "total": "count", "sample": "avg.sampleInterval" },
+      "optional": ["rule"],
+      "undocumented": ["dimensions.action", "dimensions.source", "dimensions.ruleId"]
+    },
+    "events": {
+      "dataset": "firewallEventsAdaptive", "plan": "todos", "cost": "medio", "order": "datetime_DESC", "limit": 100,
+      "select": { "time": "datetime", "action": "action", "source": "source", "rule": "ruleId", "ip": "clientIP", "asn": "clientAsn", "country": "clientCountryName", "host": "clientRequestHTTPHost", "route": "clientRequestPath", "client": "userAgent", "ray": "rayName" },
+      "optional": ["rule", "ray"],
+      "undocumented": ["ruleId", "rayName"]
+    },
+    "ray": {
+      "dataset": "firewallEventsAdaptive", "plan": "todos", "cost": "bajo", "order": "datetime_DESC", "limit": 10,
+      "select": { "time": "datetime", "action": "action", "source": "source", "rule": "ruleId", "ip": "clientIP", "host": "clientRequestHTTPHost", "route": "clientRequestPath", "client": "userAgent", "ray": "rayName" },
+      "optional": ["rule"],
+      "undocumented": ["ruleId", "rayName"]
+    }
+  },
+  "filters": { "host": "clientRequestHTTPHost", "route": "clientRequestPath", "ip": "clientIP", "client": "userAgent", "ray": "rayName", "action": { "httpRequestsAdaptiveGroups": "securityAction", "default": "action" } },
+  "by": { "ip": "clientIP", "asn": "clientAsn", "country": "clientCountryName", "host": "clientRequestHTTPHost", "route": "clientRequestPath", "client": "userAgent" }
+}

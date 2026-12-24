@@ -14,7 +14,7 @@ function note(schema: Schema, required: boolean): string {
 function render(schema: Schema, values: Values, indent: string, picks: Record<string, string>): string[] {
   return Object.entries(schema.properties ?? {}).flatMap(([key, raw]) => {
     const child = deref(raw);
-    const isModule = Boolean(schema.properties?.telemetry) && key in moduleSchemas;
+    const isModule = Boolean(schema.properties?.telemetry && schema.properties.code) && key in moduleSchemas;
     if (isModule && !picks[key]) return [];
     const lines = [`${indent}# ${note(child, schema.required?.includes(key) ?? false)}`];
     const module = child["x-module"];

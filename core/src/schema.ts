@@ -2,6 +2,7 @@ import org from "./schemas/org.json" with { type: "json" };
 import team from "./schemas/team.json" with { type: "json" };
 import dynatrace from "./schemas/dynatrace.json" with { type: "json" };
 import azureDevops from "./schemas/azure-devops.json" with { type: "json" };
+import cloudflare from "./schemas/cloudflare.json" with { type: "json" };
 import diagnosis from "./schemas/diagnosis.json" with { type: "json" };
 import caseFile from "./schemas/case.json" with { type: "json" };
 import postmortem from "./schemas/postmortem.json" with { type: "json" };
@@ -35,6 +36,7 @@ export const pricesSchema = prices as Schema;
 export const moduleSchemas: Record<string, Record<string, Schema>> = {
   telemetry: { dynatrace: dynatrace as Schema },
   code: { "azure-devops": azureDevops as Schema },
+  network: { cloudflare: cloudflare as Schema },
 };
 
 export function deref(schema: Schema): Schema {

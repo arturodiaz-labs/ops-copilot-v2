@@ -317,8 +317,8 @@ var require_directives = __commonJS({
               if (parts.length < 2)
                 return false;
             }
-            const [handle, prefix] = parts;
-            this.tags[handle] = prefix;
+            const [handle, prefix2] = parts;
+            this.tags[handle] = prefix2;
             return true;
           }
           case "%YAML": {
@@ -368,10 +368,10 @@ var require_directives = __commonJS({
         const [, handle, suffix] = source.match(/^(.*!)([^!]*)$/s);
         if (!suffix)
           onError(`The ${source} tag has no suffix`);
-        const prefix = this.tags[handle];
-        if (prefix) {
+        const prefix2 = this.tags[handle];
+        if (prefix2) {
           try {
-            return prefix + decodeURIComponent(suffix);
+            return prefix2 + decodeURIComponent(suffix);
           } catch (error) {
             onError(String(error));
             return null;
@@ -387,9 +387,9 @@ var require_directives = __commonJS({
        * taking into account current tag prefixes and defaults.
        */
       tagString(tag) {
-        for (const [handle, prefix] of Object.entries(this.tags)) {
-          if (tag.startsWith(prefix))
-            return handle + escapeTagName(tag.substring(prefix.length));
+        for (const [handle, prefix2] of Object.entries(this.tags)) {
+          if (tag.startsWith(prefix2))
+            return handle + escapeTagName(tag.substring(prefix2.length));
         }
         return tag[0] === "!" ? tag : `!<${tag}>`;
       }
@@ -406,11 +406,11 @@ var require_directives = __commonJS({
           tagNames = Object.keys(tags);
         } else
           tagNames = [];
-        for (const [handle, prefix] of tagEntries) {
-          if (handle === "!!" && prefix === "tag:yaml.org,2002:")
+        for (const [handle, prefix2] of tagEntries) {
+          if (handle === "!!" && prefix2 === "tag:yaml.org,2002:")
             continue;
-          if (!doc || tagNames.some((tn) => tn.startsWith(prefix)))
-            lines2.push(`%TAG ${handle} ${prefix}`);
+          if (!doc || tagNames.some((tn) => tn.startsWith(prefix2)))
+            lines2.push(`%TAG ${handle} ${prefix2}`);
         }
         return lines2.join("\n");
       }
@@ -435,9 +435,9 @@ var require_anchors = __commonJS({
       }
       return true;
     }
-    function anchorNames(root4) {
+    function anchorNames(root5) {
       const anchors = /* @__PURE__ */ new Set();
-      visit.visit(root4, {
+      visit.visit(root5, {
         Value(_key, node) {
           if (node.anchor)
             anchors.add(node.anchor);
@@ -445,14 +445,14 @@ var require_anchors = __commonJS({
       });
       return anchors;
     }
-    function findNewAnchor(prefix, exclude) {
+    function findNewAnchor(prefix2, exclude) {
       for (let i = 1; true; ++i) {
-        const name2 = `${prefix}${i}`;
+        const name2 = `${prefix2}${i}`;
         if (!exclude.has(name2))
           return name2;
       }
     }
-    function createNodeAnchors(doc, prefix) {
+    function createNodeAnchors(doc, prefix2) {
       const aliasObjects = [];
       const sourceObjects = /* @__PURE__ */ new Map();
       let prevAnchors = null;
@@ -460,7 +460,7 @@ var require_anchors = __commonJS({
         onAnchor: (source) => {
           aliasObjects.push(source);
           prevAnchors ?? (prevAnchors = anchorNames(doc));
-          const anchor = findNewAnchor(prefix, prevAnchors);
+          const anchor = findNewAnchor(prefix2, prevAnchors);
           prevAnchors.add(anchor);
           return anchor;
         },
@@ -1002,14 +1002,14 @@ var require_foldFlowLines = __commonJS({
     var FOLD_FLOW = "flow";
     var FOLD_BLOCK = "block";
     var FOLD_QUOTED = "quoted";
-    function foldFlowLines(text2, indent, mode = "flow", { indentAtStart, lineWidth = 80, minContentWidth = 20, onFold, onOverflow } = {}) {
+    function foldFlowLines(text3, indent, mode = "flow", { indentAtStart, lineWidth = 80, minContentWidth = 20, onFold, onOverflow } = {}) {
       if (!lineWidth || lineWidth < 0)
-        return text2;
+        return text3;
       if (lineWidth < minContentWidth)
         minContentWidth = 0;
       const endStep = Math.max(1 + minContentWidth, 1 + lineWidth - indent.length);
-      if (text2.length <= endStep)
-        return text2;
+      if (text3.length <= endStep)
+        return text3;
       const folds = [];
       const escapedFolds = {};
       let end = lineWidth - indent.length;
@@ -1026,14 +1026,14 @@ var require_foldFlowLines = __commonJS({
       let escStart = -1;
       let escEnd = -1;
       if (mode === FOLD_BLOCK) {
-        i = consumeMoreIndentedLines(text2, i, indent.length);
+        i = consumeMoreIndentedLines(text3, i, indent.length);
         if (i !== -1)
           end = i + endStep;
       }
-      for (let ch; ch = text2[i += 1]; ) {
+      for (let ch; ch = text3[i += 1]; ) {
         if (mode === FOLD_QUOTED && ch === "\\") {
           escStart = i;
-          switch (text2[i + 1]) {
+          switch (text3[i + 1]) {
             case "x":
               i += 3;
               break;
@@ -1050,12 +1050,12 @@ var require_foldFlowLines = __commonJS({
         }
         if (ch === "\n") {
           if (mode === FOLD_BLOCK)
-            i = consumeMoreIndentedLines(text2, i, indent.length);
+            i = consumeMoreIndentedLines(text3, i, indent.length);
           end = i + indent.length + endStep;
           split = void 0;
         } else {
           if (ch === " " && prev && prev !== " " && prev !== "\n" && prev !== "	") {
-            const next = text2[i + 1];
+            const next = text3[i + 1];
             if (next && next !== " " && next !== "\n" && next !== "	")
               split = i;
           }
@@ -1067,12 +1067,12 @@ var require_foldFlowLines = __commonJS({
             } else if (mode === FOLD_QUOTED) {
               while (prev === " " || prev === "	") {
                 prev = ch;
-                ch = text2[i += 1];
+                ch = text3[i += 1];
                 overflow = true;
               }
               const j = i > escEnd + 1 ? i - 2 : escStart - 1;
               if (escapedFolds[j])
-                return text2;
+                return text3;
               folds.push(j);
               escapedFolds[j] = true;
               end = j + endStep;
@@ -1087,39 +1087,39 @@ var require_foldFlowLines = __commonJS({
       if (overflow && onOverflow)
         onOverflow();
       if (folds.length === 0)
-        return text2;
+        return text3;
       if (onFold)
         onFold();
-      let res = text2.slice(0, folds[0]);
+      let res = text3.slice(0, folds[0]);
       for (let i2 = 0; i2 < folds.length; ++i2) {
         const fold2 = folds[i2];
-        const end2 = folds[i2 + 1] || text2.length;
+        const end2 = folds[i2 + 1] || text3.length;
         if (fold2 === 0)
           res = `
-${indent}${text2.slice(0, end2)}`;
+${indent}${text3.slice(0, end2)}`;
         else {
           if (mode === FOLD_QUOTED && escapedFolds[fold2])
-            res += `${text2[fold2]}\\`;
+            res += `${text3[fold2]}\\`;
           res += `
-${indent}${text2.slice(fold2 + 1, end2)}`;
+${indent}${text3.slice(fold2 + 1, end2)}`;
         }
       }
       return res;
     }
-    function consumeMoreIndentedLines(text2, i, indent) {
+    function consumeMoreIndentedLines(text3, i, indent) {
       let end = i;
       let start = i + 1;
-      let ch = text2[start];
+      let ch = text3[start];
       while (ch === " " || ch === "	") {
         if (i < start + indent) {
-          ch = text2[++i];
+          ch = text3[++i];
         } else {
           do {
-            ch = text2[++i];
+            ch = text3[++i];
           } while (ch && ch !== "\n");
           end = i;
           start = i + 1;
-          ch = text2[start];
+          ch = text3[start];
         }
       }
       return end;
@@ -2453,10 +2453,10 @@ var require_int = __commonJS({
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
     var intResolve = (str, offset, radix, { intAsBigInt }) => intAsBigInt ? BigInt(str) : parseInt(str.substring(offset), radix);
-    function intStringify(node, radix, prefix) {
+    function intStringify(node, radix, prefix2) {
       const { value } = node;
       if (intIdentify(value) && value >= 0)
-        return prefix + value.toString(radix);
+        return prefix2 + value.toString(radix);
       return stringifyNumber.stringifyNumber(node);
     }
     var intOct = {
@@ -2918,11 +2918,11 @@ var require_int2 = __commonJS({
       const n2 = parseInt(str, radix);
       return sign === "-" ? -1 * n2 : n2;
     }
-    function intStringify(node, radix, prefix) {
+    function intStringify(node, radix, prefix2) {
       const { value } = node;
       if (intIdentify(value)) {
         const str = value.toString(radix);
-        return value < 0 ? "-" + prefix + str.substr(1) : prefix + str;
+        return value < 0 ? "-" + prefix2 + str.substr(1) : prefix2 + str;
       }
       return stringifyNumber.stringifyNumber(node);
     }
@@ -3125,9 +3125,9 @@ var require_timestamp = __commonJS({
         const match = str.match(timestamp.test);
         if (!match)
           throw new Error("!!timestamp expects a date, starting with yyyy-mm-dd");
-        const [, year, month, day2, hour2, minute, second] = match.map(Number);
+        const [, year, month, day2, hour3, minute, second] = match.map(Number);
         const millisec = match[7] ? Number((match[7] + "00").substr(1, 3)) : 0;
-        let date = Date.UTC(year, month - 1, day2, hour2 || 0, minute || 0, second || 0, millisec);
+        let date = Date.UTC(year, month - 1, day2, hour3 || 0, minute || 0, second || 0, millisec);
         const tz = match[8];
         if (tz && tz !== "Z") {
           let d = parseSexagesimal(tz, false);
@@ -7551,26 +7551,26 @@ var require_scope = __commonJS({
       toName(nameOrPrefix) {
         return nameOrPrefix instanceof code_1.Name ? nameOrPrefix : this.name(nameOrPrefix);
       }
-      name(prefix) {
-        return new code_1.Name(this._newName(prefix));
+      name(prefix2) {
+        return new code_1.Name(this._newName(prefix2));
       }
-      _newName(prefix) {
-        const ng = this._names[prefix] || this._nameGroup(prefix);
-        return `${prefix}${ng.index++}`;
+      _newName(prefix2) {
+        const ng = this._names[prefix2] || this._nameGroup(prefix2);
+        return `${prefix2}${ng.index++}`;
       }
-      _nameGroup(prefix) {
+      _nameGroup(prefix2) {
         var _a, _b;
-        if (((_b = (_a = this._parent) === null || _a === void 0 ? void 0 : _a._prefixes) === null || _b === void 0 ? void 0 : _b.has(prefix)) || this._prefixes && !this._prefixes.has(prefix)) {
-          throw new Error(`CodeGen: prefix "${prefix}" is not allowed in this scope`);
+        if (((_b = (_a = this._parent) === null || _a === void 0 ? void 0 : _a._prefixes) === null || _b === void 0 ? void 0 : _b.has(prefix2)) || this._prefixes && !this._prefixes.has(prefix2)) {
+          throw new Error(`CodeGen: prefix "${prefix2}" is not allowed in this scope`);
         }
-        return this._names[prefix] = { prefix, index: 0 };
+        return this._names[prefix2] = { prefix: prefix2, index: 0 };
       }
     };
     exports.Scope = Scope;
     var ValueScopeName = class extends code_1.Name {
-      constructor(prefix, nameStr) {
+      constructor(prefix2, nameStr) {
         super(nameStr);
-        this.prefix = prefix;
+        this.prefix = prefix2;
       }
       setValue(value, { property, itemIndex }) {
         this.value = value;
@@ -7589,33 +7589,33 @@ var require_scope = __commonJS({
       get() {
         return this._scope;
       }
-      name(prefix) {
-        return new ValueScopeName(prefix, this._newName(prefix));
+      name(prefix2) {
+        return new ValueScopeName(prefix2, this._newName(prefix2));
       }
       value(nameOrPrefix, value) {
         var _a;
         if (value.ref === void 0)
           throw new Error("CodeGen: ref must be passed in value");
         const name2 = this.toName(nameOrPrefix);
-        const { prefix } = name2;
+        const { prefix: prefix2 } = name2;
         const valueKey = (_a = value.key) !== null && _a !== void 0 ? _a : value.ref;
-        let vs = this._values[prefix];
+        let vs = this._values[prefix2];
         if (vs) {
           const _name = vs.get(valueKey);
           if (_name)
             return _name;
         } else {
-          vs = this._values[prefix] = /* @__PURE__ */ new Map();
+          vs = this._values[prefix2] = /* @__PURE__ */ new Map();
         }
         vs.set(valueKey, name2);
-        const s = this._scope[prefix] || (this._scope[prefix] = []);
+        const s = this._scope[prefix2] || (this._scope[prefix2] = []);
         const itemIndex = s.length;
         s[itemIndex] = value.ref;
-        name2.setValue(value, { property: prefix, itemIndex });
+        name2.setValue(value, { property: prefix2, itemIndex });
         return name2;
       }
-      getValue(prefix, keyOrRef) {
-        const vs = this._values[prefix];
+      getValue(prefix2, keyOrRef) {
+        const vs = this._values[prefix2];
         if (!vs)
           return;
         return vs.get(keyOrRef);
@@ -7636,11 +7636,11 @@ var require_scope = __commonJS({
       }
       _reduceValues(values, valueCode, usedValues = {}, getCode) {
         let code2 = code_1.nil;
-        for (const prefix in values) {
-          const vs = values[prefix];
+        for (const prefix2 in values) {
+          const vs = values[prefix2];
           if (!vs)
             continue;
-          const nameSet = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
+          const nameSet = usedValues[prefix2] = usedValues[prefix2] || /* @__PURE__ */ new Map();
           vs.forEach((name2) => {
             if (nameSet.has(name2))
               return;
@@ -8073,12 +8073,12 @@ var require_codegen = __commonJS({
         return this._root.render(this.opts);
       }
       // returns unique name in the internal scope
-      name(prefix) {
-        return this._scope.name(prefix);
+      name(prefix2) {
+        return this._scope.name(prefix2);
       }
       // reserves unique name in the external scope
-      scopeName(prefix) {
-        return this._extScope.name(prefix);
+      scopeName(prefix2) {
+        return this._extScope.name(prefix2);
       }
       // reserves unique name in the external scope and assigns value to it
       scopeValue(prefixOrName, value) {
@@ -8087,8 +8087,8 @@ var require_codegen = __commonJS({
         vs.add(name2);
         return name2;
       }
-      getScopeValue(prefix, keyOrRef) {
-        return this._extScope.getValue(prefix, keyOrRef);
+      getScopeValue(prefix2, keyOrRef) {
+        return this._extScope.getValue(prefix2, keyOrRef);
       }
       // return code that assigns values in the external scope to the names that are used internally
       // (same names that were returned by gen.scopeName or gen.scopeValue)
@@ -8414,18 +8414,18 @@ var require_util = __commonJS({
         return;
       if (typeof schema === "boolean")
         return;
-      const rules = self.RULES.keywords;
+      const rules2 = self.RULES.keywords;
       for (const key in schema) {
-        if (!rules[key])
+        if (!rules2[key])
           checkStrictMode(it, `unknown keyword: "${key}"`);
       }
     }
     exports.checkUnknownRules = checkUnknownRules;
-    function schemaHasRules(schema, rules) {
+    function schemaHasRules(schema, rules2) {
       if (typeof schema == "boolean")
         return !schema;
       for (const key in schema)
-        if (rules[key])
+        if (rules2[key])
           return true;
       return false;
     }
@@ -8696,10 +8696,10 @@ var require_errors2 = __commonJS({
       }
       return [E.schemaPath, schPath];
     }
-    function extraErrorProps(cxt, { params: params2, message }, keyValues) {
+    function extraErrorProps(cxt, { params: params3, message }, keyValues) {
       const { keyword, data, schemaValue, it } = cxt;
       const { opts, propertyName, topSchemaRef, schemaPath } = it;
-      keyValues.push([E.keyword, keyword], [E.params, typeof params2 == "function" ? params2(cxt) : params2 || (0, codegen_1._)`{}`]);
+      keyValues.push([E.keyword, keyword], [E.params, typeof params3 == "function" ? params3(cxt) : params3 || (0, codegen_1._)`{}`]);
       if (opts.messages) {
         keyValues.push([E.message, typeof message == "function" ? message(cxt) : message]);
       }
@@ -9898,9 +9898,9 @@ var require_validate = __commonJS({
       }
     }
     function checkKeywordTypes(it, ts) {
-      const rules = it.self.RULES.all;
-      for (const keyword in rules) {
-        const rule = rules[keyword];
+      const rules2 = it.self.RULES.all;
+      for (const keyword in rules2) {
+        const rule = rules2[keyword];
         if (typeof rule == "object" && (0, applicability_1.shouldUseRule)(it.schema, rule)) {
           const { type } = rule.definition;
           if (type.length && !type.some((t) => hasApplicableType(ts, t))) {
@@ -10310,22 +10310,22 @@ var require_compile = __commonJS({
       }
     }
     exports.compileSchema = compileSchema;
-    function resolveRef(root4, baseId, ref) {
+    function resolveRef(root5, baseId, ref) {
       var _a;
       ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, ref);
-      const schOrFunc = root4.refs[ref];
+      const schOrFunc = root5.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve4.call(this, root4, ref);
+      let _sch = resolve4.call(this, root5, ref);
       if (_sch === void 0) {
-        const schema = (_a = root4.localRefs) === null || _a === void 0 ? void 0 : _a[ref];
+        const schema = (_a = root5.localRefs) === null || _a === void 0 ? void 0 : _a[ref];
         const { schemaId } = this.opts;
         if (schema)
-          _sch = new SchemaEnv({ schema, schemaId, root: root4, baseId });
+          _sch = new SchemaEnv({ schema, schemaId, root: root5, baseId });
       }
       if (_sch === void 0)
         return;
-      return root4.refs[ref] = inlineOrCompile.call(this, _sch);
+      return root5.refs[ref] = inlineOrCompile.call(this, _sch);
     }
     exports.resolveRef = resolveRef;
     function inlineOrCompile(sch) {
@@ -10343,23 +10343,23 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve4(root4, ref) {
+    function resolve4(root5, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
-      return sch || this.schemas[ref] || resolveSchema.call(this, root4, ref);
+      return sch || this.schemas[ref] || resolveSchema.call(this, root5, ref);
     }
-    function resolveSchema(root4, ref) {
+    function resolveSchema(root5, ref) {
       const p = this.opts.uriResolver.parse(ref);
       const refPath = (0, resolve_1._getFullPath)(this.opts.uriResolver, p);
-      let baseId = (0, resolve_1.getFullPath)(this.opts.uriResolver, root4.baseId, void 0);
-      if (Object.keys(root4.schema).length > 0 && refPath === baseId) {
-        return getJsonPointer.call(this, p, root4);
+      let baseId = (0, resolve_1.getFullPath)(this.opts.uriResolver, root5.baseId, void 0);
+      if (Object.keys(root5.schema).length > 0 && refPath === baseId) {
+        return getJsonPointer.call(this, p, root5);
       }
       const id = (0, resolve_1.normalizeId)(refPath);
       const schOrRef = this.refs[id] || this.schemas[id];
       if (typeof schOrRef == "string") {
-        const sch = resolveSchema.call(this, root4, schOrRef);
+        const sch = resolveSchema.call(this, root5, schOrRef);
         if (typeof (sch === null || sch === void 0 ? void 0 : sch.schema) !== "object")
           return;
         return getJsonPointer.call(this, p, sch);
@@ -10374,7 +10374,7 @@ var require_compile = __commonJS({
         const schId = schema[schemaId];
         if (schId)
           baseId = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schId);
-        return new SchemaEnv({ schema, schemaId, root: root4, baseId });
+        return new SchemaEnv({ schema, schemaId, root: root5, baseId });
       }
       return getJsonPointer.call(this, p, schOrRef);
     }
@@ -10386,7 +10386,7 @@ var require_compile = __commonJS({
       "dependencies",
       "definitions"
     ]);
-    function getJsonPointer(parsedRef, { baseId, schema, root: root4 }) {
+    function getJsonPointer(parsedRef, { baseId, schema, root: root5 }) {
       var _a;
       if (((_a = parsedRef.fragment) === null || _a === void 0 ? void 0 : _a[0]) !== "/")
         return;
@@ -10405,10 +10405,10 @@ var require_compile = __commonJS({
       let env;
       if (typeof schema != "boolean" && schema.$ref && !(0, util_1.schemaHasRulesButRef)(schema, this.RULES)) {
         const $ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schema.$ref);
-        env = resolveSchema.call(this, root4, $ref);
+        env = resolveSchema.call(this, root5, $ref);
       }
       const { schemaId } = this.opts;
-      env = env || new SchemaEnv({ schema, schemaId, root: root4, baseId });
+      env = env || new SchemaEnv({ schema, schemaId, root: root5, baseId });
       if (env.schema !== env.root.schema)
         return env;
       return void 0;
@@ -11903,8 +11903,8 @@ var require_core = __commonJS({
           keyRef = sch;
         if (sch === void 0) {
           const { schemaId } = this.opts;
-          const root4 = new compile_1.SchemaEnv({ schema: {}, schemaId });
-          sch = compile_1.resolveSchema.call(this, root4, keyRef);
+          const root5 = new compile_1.SchemaEnv({ schema: {}, schemaId });
+          sch = compile_1.resolveSchema.call(this, root5, keyRef);
           if (!sch)
             return;
           this.refs[keyRef] = sch;
@@ -12013,18 +12013,18 @@ var require_core = __commonJS({
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
         if (!errors || errors.length === 0)
           return "No errors";
-        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text2, msg) => text2 + separator + msg);
+        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text3, msg) => text3 + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
-        const rules = this.RULES.all;
+        const rules2 = this.RULES.all;
         metaSchema = JSON.parse(JSON.stringify(metaSchema));
         for (const jsonPointer of keywordsJsonPointers) {
           const segments2 = jsonPointer.split("/").slice(1);
           let keywords = metaSchema;
           for (const seg of segments2)
             keywords = keywords[seg];
-          for (const key in rules) {
-            const rule = rules[key];
+          for (const key in rules2) {
+            const rule = rules2[key];
             if (typeof rule != "object")
               continue;
             const { $data } = rule.definition;
@@ -12265,20 +12265,20 @@ var require_ref = __commonJS({
       code(cxt) {
         const { gen, schema: $ref, it } = cxt;
         const { baseId, schemaEnv: env, validateName, opts, self } = it;
-        const { root: root4 } = env;
-        if (($ref === "#" || $ref === "#/") && baseId === root4.baseId)
+        const { root: root5 } = env;
+        if (($ref === "#" || $ref === "#/") && baseId === root5.baseId)
           return callRootRef();
-        const schOrEnv = compile_1.resolveRef.call(self, root4, baseId, $ref);
+        const schOrEnv = compile_1.resolveRef.call(self, root5, baseId, $ref);
         if (schOrEnv === void 0)
           throw new ref_error_1.default(it.opts.uriResolver, baseId, $ref);
         if (schOrEnv instanceof compile_1.SchemaEnv)
           return callValidate(schOrEnv);
         return inlineRefSchema(schOrEnv);
         function callRootRef() {
-          if (env === root4)
+          if (env === root5)
             return callRef(cxt, validateName, env, env.$async);
-          const rootName = gen.scopeValue("root", { ref: root4 });
-          return callRef(cxt, (0, codegen_1._)`${rootName}.validate`, root4, root4.$async);
+          const rootName = gen.scopeValue("root", { ref: root5 });
+          return callRef(cxt, (0, codegen_1._)`${rootName}.validate`, root5, root5.$async);
         }
         function callValidate(sch) {
           const v = getValidate(cxt, sch);
@@ -13238,7 +13238,7 @@ var require_propertyNames = __commonJS({
     var util_1 = require_util();
     var error = {
       message: "property name must be valid",
-      params: ({ params: params2 }) => (0, codegen_1._)`{propertyName: ${params2.propertyName}}`
+      params: ({ params: params3 }) => (0, codegen_1._)`{propertyName: ${params3.propertyName}}`
     };
     var def = {
       keyword: "propertyNames",
@@ -13283,7 +13283,7 @@ var require_additionalProperties = __commonJS({
     var util_1 = require_util();
     var error = {
       message: "must NOT have additional properties",
-      params: ({ params: params2 }) => (0, codegen_1._)`{additionalProperty: ${params2.additionalProperty}}`
+      params: ({ params: params3 }) => (0, codegen_1._)`{additionalProperty: ${params3.additionalProperty}}`
     };
     var def = {
       keyword: "additionalProperties",
@@ -13567,7 +13567,7 @@ var require_oneOf = __commonJS({
     var util_1 = require_util();
     var error = {
       message: "must match exactly one schema in oneOf",
-      params: ({ params: params2 }) => (0, codegen_1._)`{passingSchemas: ${params2.passing}}`
+      params: ({ params: params3 }) => (0, codegen_1._)`{passingSchemas: ${params3.passing}}`
     };
     var def = {
       keyword: "oneOf",
@@ -13651,8 +13651,8 @@ var require_if = __commonJS({
     var codegen_1 = require_codegen();
     var util_1 = require_util();
     var error = {
-      message: ({ params: params2 }) => (0, codegen_1.str)`must match "${params2.ifClause}" schema`,
-      params: ({ params: params2 }) => (0, codegen_1._)`{failingKeyword: ${params2.ifClause}}`
+      message: ({ params: params3 }) => (0, codegen_1.str)`must match "${params3.ifClause}" schema`,
+      params: ({ params: params3 }) => (0, codegen_1._)`{failingKeyword: ${params3.ifClause}}`
     };
     var def = {
       keyword: "if",
@@ -14272,10 +14272,10 @@ var require_ajv = __commonJS({
 
 // src/cli.ts
 var import_yaml10 = __toESM(require_dist(), 1);
-import { execFileSync as execFileSync3 } from "node:child_process";
-import { existsSync as existsSync15, mkdirSync as mkdirSync10, mkdtempSync, renameSync, rmSync as rmSync4, writeFileSync as writeFileSync12, readFileSync as readFileSync16 } from "node:fs";
-import { join as join18, resolve as resolve3 } from "node:path";
-import { parseArgs as parseArgs10 } from "node:util";
+import { execFileSync as execFileSync5 } from "node:child_process";
+import { existsSync as existsSync19, mkdirSync as mkdirSync14, mkdtempSync, renameSync, rmSync as rmSync5, writeFileSync as writeFileSync15, readFileSync as readFileSync20 } from "node:fs";
+import { join as join22, resolve as resolve3 } from "node:path";
+import { parseArgs as parseArgs11 } from "node:util";
 
 // src/agents.ts
 import { existsSync as existsSync2, readFileSync as readFileSync2, writeFileSync as writeFileSync2 } from "node:fs";
@@ -14340,11 +14340,11 @@ function teamFile(name2 = readConfig().team, dir = orgDir()) {
 // src/agents.ts
 var agentContracts = agents_default.agents;
 var commonLabels = agents_default.common;
-var plain = (text2) => text2.replace(/\*\*/g, "").replace(/^\s*[-#>]+\s*/, "").trim();
-function readReport(text2, labels) {
+var plain = (text3) => text3.replace(/\*\*/g, "").replace(/^\s*[-#>]+\s*/, "").trim();
+function readReport(text3, labels) {
   const found = {};
   let current = "";
-  for (const line2 of text2.split("\n")) {
+  for (const line2 of text3.split("\n")) {
     const clean = plain(line2);
     const label = labels.find((l) => new RegExp(`(^|\\| )${l.replace(/[/()]/g, "\\$&")}( \\([^)]*\\))?:`).test(clean));
     if (label) {
@@ -14354,11 +14354,11 @@ function readReport(text2, labels) {
   }
   return found;
 }
-function checkReport(agent, text2) {
+function checkReport(agent, text3) {
   const own = agentContracts[agent];
   if (!own) throw new UserError(`No hay un contrato para '${agent}'. Agentes: ${Object.keys(agentContracts).join(", ")}`);
   const labels = [...own, ...commonLabels];
-  const report = readReport(text2, labels);
+  const report = readReport(text3, labels);
   const errors = labels.filter((l) => !report[l]).map((l) => `Falta la l\xEDnea "${l}: ..."`);
   const { Revisi\u00F3n: reviewed2, Confianza: confidence, Falt\u00F3: missing } = report;
   if (reviewed2 && !/^(completa|parcial|no disponible)/i.test(reviewed2)) errors.push("Revisi\xF3n: usa completa, parcial o no disponible");
@@ -14370,12 +14370,12 @@ function checkReport(agent, text2) {
 function agentHook(event) {
   const agent = event.agent_type?.split(":").at(-1) ?? "";
   const handed = event.tool_input?.message;
-  const text2 = handed ?? event.last_assistant_message ?? "";
-  if (!agentContracts[agent] || !event.agent_id || !text2) return "";
+  const text3 = handed ?? event.last_assistant_message ?? "";
+  if (!agentContracts[agent] || !event.agent_id || !text3) return "";
   const transcript = event.agent_transcript_path;
   if (!handed && transcript && existsSync2(transcript) && readFileSync2(transcript, "utf8").includes('"SubagentHandback"')) return "";
   const retried = join2(tmpdir(), `ops-agente-${event.agent_id.replace(/\W/g, "")}`);
-  const errors = checkReport(agent, text2);
+  const errors = checkReport(agent, text3);
   if (!errors.length || existsSync2(retried)) return "";
   writeFileSync2(retried, "", { mode: 384 });
   const reason = `Tu respuesta no cumple el formato. Entr\xE9gala completa otra vez, sin repetir consultas:
@@ -14385,14 +14385,14 @@ ${errors.map((e) => `- ${e}`).join("\n")}`;
 
 // src/cases.ts
 var import_yaml4 = __toESM(require_dist(), 1);
-import { copyFileSync, cpSync, existsSync as existsSync10, mkdirSync as mkdirSync7, readdirSync as readdirSync8, readFileSync as readFileSync11, writeFileSync as writeFileSync8 } from "node:fs";
+import { copyFileSync, cpSync, existsSync as existsSync13, mkdirSync as mkdirSync10, readdirSync as readdirSync11, readFileSync as readFileSync14, writeFileSync as writeFileSync10 } from "node:fs";
 import { userInfo } from "node:os";
-import { extname, join as join13 } from "node:path";
+import { extname, join as join16 } from "node:path";
 import { parseArgs as parseArgs3 } from "node:util";
 
 // src/ask.ts
-import { mkdirSync as mkdirSync5, writeFileSync as writeFileSync5 } from "node:fs";
-import { join as join10 } from "node:path";
+import { mkdirSync as mkdirSync8, writeFileSync as writeFileSync7 } from "node:fs";
+import { join as join13 } from "node:path";
 import { parseArgs } from "node:util";
 
 // src/manifest.ts
@@ -14419,24 +14419,24 @@ function load(file3) {
 }
 var loadOrg = (dir = orgDir()) => load(join3(dir, "org.yaml"));
 var loadTeam = (name2, dir = orgDir()) => load(teamFile(name2, dir));
-function resolveService(service, team2, org2) {
-  const pattern = org2.modules.telemetry.config.service_pattern;
+function resolveService(service2, team2, org2) {
+  const pattern = org2.modules.telemetry?.config.service_pattern;
   return {
-    ...service,
-    stack: service.stack ?? team2.default_stack ?? org2.default_stack,
-    repo: service.repo ?? service.name,
-    code_project: service.code_project ?? team2.code_project,
-    workload: service.workload ?? `${service.name}${org2.naming?.workload_suffix ?? ""}`,
-    telemetry_service: service.telemetry_service ?? pattern?.replace("{service}", service.name)
+    ...service2,
+    stack: service2.stack ?? team2.default_stack ?? org2.default_stack,
+    repo: service2.repo ?? service2.name,
+    code_project: service2.code_project ?? team2.code_project,
+    workload: service2.workload ?? `${service2.name}${org2.naming?.workload_suffix ?? ""}`,
+    telemetry_service: service2.telemetry_service ?? pattern?.replace("{service}", service2.name)
   };
 }
 function target(name2, team2, org2) {
   const suffix = org2.naming?.workload_suffix ?? "";
   const plain2 = suffix && name2.endsWith(suffix) ? name2.slice(0, -suffix.length) : name2;
   const own = team2.services.find((s) => s.name === plain2 || s.workload === name2);
-  const service = resolveService(own ?? { name: plain2 }, team2, org2);
-  const { workload, telemetry_service } = service;
-  return { ...service, workloads: own ? [workload] : [.../* @__PURE__ */ new Set([name2, workload])], targets: own ? [telemetry_service ?? workload] : [.../* @__PURE__ */ new Set([name2, telemetry_service ?? workload])] };
+  const service2 = resolveService(own ?? { name: plain2 }, team2, org2);
+  const { workload, telemetry_service } = service2;
+  return { ...service2, workloads: own ? [workload] : [.../* @__PURE__ */ new Set([name2, workload])], targets: own ? [telemetry_service ?? workload] : [.../* @__PURE__ */ new Set([name2, telemetry_service ?? workload])] };
 }
 function context(org2, team2, flowName) {
   const { services, flows, external_deps, known_issues, budgets, data_policy, ...rest } = team2;
@@ -14464,6 +14464,7 @@ function context(org2, team2, flowName) {
 import { createHash } from "node:crypto";
 var tail = (digits) => `***${digits.replace(/\D/g, "").slice(-2)}`;
 var secrets = [
+  [/\bcf[a-z]{1,3}_[\w-]{20,}/g, "[token]"],
   [/eyJ[\w-]+\.[\w-]+(\.[\w-]*)?/g, "[token]"],
   [/\b(bearer|basic)\s+[\w.+/=-]{8,}/gi, "$1 [token]"],
   [/((?:password|passwd|secret|token|api[-_]?key|contraseña|clave)["']?\s*[:=]\s*["']?)(?!\$\{|\[token\])[^\s"',;&}()]{4,}(?![\w.]*\()/gi, "$1[oculto]"]
@@ -14476,9 +14477,9 @@ var personal = [
   [/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|(?<!\w)\d{7,}(?!\w)/gi, (match) => match.includes("-") ? match : tail(match)],
   [/(?<![\w/.])(?!10\.|127\.|169\.254\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}(?![\w.])/g, "$1.x"]
 ];
-var apply = (rules, text2) => rules.reduce((out, [pattern, by]) => out.replace(pattern, by), text2);
-var maskSecrets = (text2) => apply(secrets, text2);
-var mask = (text2) => apply(personal, maskSecrets(text2));
+var apply = (rules2, text3) => rules2.reduce((out, [pattern, by]) => out.replace(pattern, by), text3);
+var maskSecrets = (text3) => apply(secrets, text3);
+var mask = (text3) => apply(personal, maskSecrets(text3));
 function deep(value) {
   if (typeof value === "string") return mask(value);
   if (Array.isArray(value)) return value.map(deep);
@@ -14490,7 +14491,7 @@ function maskRows(rows, columns2) {
 }
 
 // src/modules.ts
-import { join as join8 } from "node:path";
+import { join as join11 } from "node:path";
 
 // src/code/azure-devops.ts
 import { execFile } from "node:child_process";
@@ -14504,7 +14505,7 @@ var azureDevopsAccess = {
 };
 function azureDevops(config, exec = promisify(execFile)) {
   let token;
-  async function login() {
+  async function login2() {
     try {
       const { stdout } = await exec("az", ["account", "get-access-token", "--resource", resource, "--tenant", config.tenant, "--query", "accessToken", "-o", "tsv"], { shell: process.platform === "win32" });
       return stdout.trim();
@@ -14515,15 +14516,15 @@ function azureDevops(config, exec = promisify(execFile)) {
   async function call(url, body2) {
     const response = await fetch(url, {
       method: body2 ? "POST" : "GET",
-      headers: { authorization: `Bearer ${await (token ??= login())}`, accept: "application/json", "content-type": "application/json" },
+      headers: { authorization: `Bearer ${await (token ??= login2())}`, accept: "application/json", "content-type": "application/json" },
       body: body2 ? JSON.stringify(body2) : void 0,
       signal: AbortSignal.timeout(3e4)
     });
     if (response.ok && response.headers.get("content-type")?.includes("json")) return response.json();
     throw new UserError(`El repositorio de c\xF3digo respondi\xF3 ${response.status}: ${response.status === 404 ? "no existe" : "sin acceso o con error"}`);
   }
-  const root4 = (project) => `https://dev.azure.com/${config.organization}/${encodeURIComponent(project)}/_apis`;
-  const git2 = (project, repo) => `${root4(project)}/git/repositories/${encodeURIComponent(repo)}`;
+  const root5 = (project) => `https://dev.azure.com/${config.organization}/${encodeURIComponent(project)}/_apis`;
+  const git2 = (project, repo) => `${root5(project)}/git/repositories/${encodeURIComponent(repo)}`;
   const at3 = (commit) => commit ? `&versionDescriptor.versionType=commit&versionDescriptor.version=${encodeURIComponent(commit)}` : "";
   const buildId = (image) => {
     const id = new RegExp(config.build_id_pattern ?? "^(\\d+)$").exec(image)?.[1];
@@ -14531,16 +14532,16 @@ function azureDevops(config, exec = promisify(execFile)) {
     return id;
   };
   return {
-    repos: async (project) => (await call(`${root4(project)}/git/repositories?${api}`)).value.map((r) => r.name),
+    repos: async (project) => (await call(`${root5(project)}/git/repositories?${api}`)).value.map((r) => r.name),
     async version(project, image) {
-      const build = await call(`${root4(project)}/build/builds/${buildId(image)}?${api}`);
+      const build = await call(`${root5(project)}/build/builds/${buildId(image)}?${api}`);
       return { build: String(build.id), commit: build.sourceVersion, branch: build.sourceBranch, finished: build.finishTime };
     },
     files: async (project, repo, commit) => (await call(`${git2(project, repo)}/items?recursionLevel=full&${api}${at3(commit)}`)).value.filter((f) => !f.isFolder).map((f) => f.path.slice(1)),
     read: async (project, repo, path, commit) => (await call(`${git2(project, repo)}/items?path=${encodeURIComponent(`/${path}`)}&includeContent=true&${api}${at3(commit)}`)).content,
-    async search(project, repo, text2) {
+    async search(project, repo, text3) {
       const { results } = await call(`https://almsearch.dev.azure.com/${config.organization}/${encodeURIComponent(project)}/_apis/search/codesearchresults?${api}`, {
-        searchText: text2,
+        searchText: text3,
         $top: 25,
         $skip: 0,
         filters: { Project: [project], ...repo && { Repository: [repo] } }
@@ -14552,7 +14553,7 @@ function azureDevops(config, exec = promisify(execFile)) {
       return value.map((c) => ({ commit: c.commitId, author: c.author.name, date: c.author.date, message: c.comment }));
     },
     async changes(project, build) {
-      const { value } = await call(`${root4(project)}/build/builds/${buildId(build)}/changes?${api}`);
+      const { value } = await call(`${root5(project)}/build/builds/${buildId(build)}/changes?${api}`);
       return value.map((c) => ({ commit: c.id, author: c.author?.displayName, date: c.timestamp, message: c.message }));
     }
   };
@@ -14569,7 +14570,7 @@ var foreign = /node_modules|site-packages|dist-packages|node:|\/usr\/|\/go\/pkg\
 var generic = {
   name: "generico",
   confidence: "baja",
-  frames: (text2) => formats.flatMap(({ pattern, path, line: line2, symbol }) => [...text2.matchAll(pattern)].map((m) => ({ symbol: m[symbol] ?? m[path], path: m[path].replace(/^file:\/\//, "").replace(/^\/(app|usr\/src\/app|src|workspace)\//, ""), line: Number(m[line2]) }))).filter((f) => !foreign.test(f.path)).slice(0, 8),
+  frames: (text3) => formats.flatMap(({ pattern, path, line: line2, symbol }) => [...text3.matchAll(pattern)].map((m) => ({ symbol: m[symbol] ?? m[path], path: m[path].replace(/^file:\/\//, "").replace(/^\/(app|usr\/src\/app|src|workspace)\//, ""), line: Number(m[line2]) }))).filter((f) => !foreign.test(f.path)).slice(0, 8),
   config: /^(?!.*(test|node_modules)).*(config|settings|application|appsettings)[^/]*\.(ya?ml|json|toml|properties|ini|py|ts|js)$/i,
   injection: { "errores de sintaxis SQL": "inyecci\xF3n SQL", "errores al leer XML": "XXE", "errores de plantilla": "inyecci\xF3n de plantillas", "errores de deserializaci\xF3n": "deserializaci\xF3n insegura" },
   failures: [
@@ -14585,10 +14586,10 @@ var foreign2 = /^(java|javax|jakarta|jdk|sun|com\.sun|kotlin|org\.springframewor
 var javaSpring = {
   name: "java-spring",
   confidence: "alta",
-  frames(text2) {
-    const calls2 = [...text2.matchAll(/\bat (?:[\w.$@-]+\/{1,2})*([\w.$]+)\.([\w$<>]+)\((\w+\.(?:java|kt)):(\d+)\)/g)].filter(([, type]) => !foreign2.test(type)).map(([, type, method, file3, line2]) => ({ symbol: `${type}.${method}`, path: [...type.split(".").slice(0, -1), file3].join("/"), line: Number(line2) }));
+  frames(text3) {
+    const calls2 = [...text3.matchAll(/\bat (?:[\w.$@-]+\/{1,2})*([\w.$]+)\.([\w$<>]+)\((\w+\.(?:java|kt)):(\d+)\)/g)].filter(([, type]) => !foreign2.test(type)).map(([, type, method, file3, line2]) => ({ symbol: `${type}.${method}`, path: [...type.split(".").slice(0, -1), file3].join("/"), line: Number(line2) }));
     if (calls2.length) return calls2.slice(0, 8);
-    return [...text2.matchAll(/\[((?:[a-z]\w*\.)+)([A-Z]\w+):(\d+)\]/g)].filter(([, pkg]) => !/^(o\.s|o\.a|o\.h|org\.springframework|org\.apache)\./.test(pkg)).map(([, pkg, type, line2]) => ({ symbol: pkg + type, path: `${type}.java`, line: Number(line2) }));
+    return [...text3.matchAll(/\[((?:[a-z]\w*\.)+)([A-Z]\w+):(\d+)\]/g)].filter(([, pkg]) => !/^(o\.s|o\.a|o\.h|org\.springframework|org\.apache)\./.test(pkg)).map(([, pkg, type, line2]) => ({ symbol: pkg + type, path: `${type}.java`, line: Number(line2) }));
   },
   config: /src\/main\/resources\/(application|bootstrap)(-(prod|production))?\.(properties|ya?ml)$/,
   injection: {
@@ -14672,8 +14673,8 @@ function segments(rows) {
   const after = (time, last) => Boolean(time) && Date.parse(String(time)) > Date.parse(String(last));
   return rows.map((r) => ({ ...r, state: !r.person ? "sin identificar" : after(r.done, r.last) ? "recuperado" : after(r.later, r.last) ? "volvi\xF3 sin ese error" : "no volvi\xF3" }));
 }
-function signature(text2) {
-  return text2.replace(/[0-9a-f]{8}-[0-9a-f-]{27}|\b(?=[a-f]*\d)[0-9a-f]{12,}\b/gi, "#").replace(/\d+/g, "#").trim().slice(0, 120);
+function signature(text3) {
+  return text3.replace(/[0-9a-f]{8}-[0-9a-f-]{27}|\b(?=[a-f]*\d)[0-9a-f]{12,}\b/gi, "#").replace(/\d+/g, "#").trim().slice(0, 120);
 }
 function groupSignatures(rows) {
   const groups2 = Object.values(Object.groupBy(rows, (r) => JSON.stringify([r.service, r.logger, signature(String(r.signature))])));
@@ -14709,9 +14710,9 @@ function cached(inner, dir, now2 = Date.now) {
       if (result.incomplete) return result;
       mkdirSync2(dir, { recursive: true, mode: 448 });
       for (const old of readdirSync2(dir).map((f) => join4(dir, f))) if (now2() - statSync(old).mtimeMs > lifetime) rmSync(old, { force: true });
-      const safe = { ...result, rows: maskRows(result.rows, columns2) };
-      writeFileSync3(file3, JSON.stringify(safe), { mode: 384 });
-      return safe;
+      const safe2 = { ...result, rows: maskRows(result.rows, columns2) };
+      writeFileSync3(file3, JSON.stringify(safe2), { mode: 384 });
+      return safe2;
     }
   };
 }
@@ -14758,7 +14759,7 @@ function queries(config) {
   const byClient = (q) => `contains(${agent}, ${text(q.client)})`;
   const owners = (q) => `fetch events, ${back(q.to, 14)}
 | filter event.kind == "DAVIS_EVENT"`;
-  const prefix = config.owner_tag_prefix;
+  const prefix2 = config.owner_tag_prefix;
   return {
     endpoints: (q) => `${both("spans", ", samplingRatio:10", `request.is_root_span == true and isNotNull(${ip})`, q)}
 | fieldsAdd ip=${ip}, ua=${agent}, code=http.response.status_code
@@ -14875,13 +14876,13 @@ ${weigh}
 | filter ${inServices(q)} and request.is_root_span == true
 | summarize first=min(start_time), last=max(start_time), by:{service=k8s.workload.name, version=container.image.version}
 | sort first desc`,
-    ...prefix && {
+    ...prefix2 && {
       owner: (q) => `${owners(q)} and in(dt.service.name, ${list(q.targets)})
-| expand entity_tags | filter startsWith(entity_tags, ${text(prefix)})
-| summarize c=count(), by:{service=dt.service.name, owner=substring(entity_tags, from:${prefix.length})}`,
+| expand entity_tags | filter startsWith(entity_tags, ${text(prefix2)})
+| summarize c=count(), by:{service=dt.service.name, owner=substring(entity_tags, from:${prefix2.length})}`,
       owned: (q) => `${owners(q)}
-| expand entity_tags | filter ${q.owner ? `entity_tags == ${text(prefix + q.owner)}` : `startsWith(entity_tags, ${text(prefix)})`}
-| summarize services=countDistinct(dt.service.name), by:{owner=substring(entity_tags, from:${prefix.length})${q.owner ? ", service=dt.service.name" : ""}}
+| expand entity_tags | filter ${q.owner ? `entity_tags == ${text(prefix2 + q.owner)}` : `startsWith(entity_tags, ${text(prefix2)})`}
+| summarize services=countDistinct(dt.service.name), by:{owner=substring(entity_tags, from:${prefix2.length})${q.owner ? ", service=dt.service.name" : ""}}
 | sort services desc | limit 300`
     },
     find: (q) => `${deployed} | filter contains(name, ${text(q.text)}) | summarize c=count(), by:{service=name} | sort service asc | limit 200`,
@@ -14962,17 +14963,17 @@ ${weighSample}
   };
 }
 function podState({ object, ...row }) {
-  const { status: status2 = {} } = JSON.parse(String(object));
-  const containers = status2.containerStatuses ?? [];
+  const { status: status3 = {} } = JSON.parse(String(object));
+  const containers = status3.containerStatuses ?? [];
   const waiting = containers.map((c) => c.state?.waiting?.reason).find(Boolean);
   const ended = containers.map((c) => c.lastState?.terminated).find(Boolean);
   const reason = ended?.exitCode === 137 && ended.reason !== "OOMKilled" ? "terminado a la fuerza, no por memoria" : ended?.reason;
   return {
     ...row,
-    phase: waiting ?? status2.phase,
+    phase: waiting ?? status3.phase,
     restarts: containers.reduce((n2, c) => n2 + c.restartCount, 0),
     last_exit: ended && `${reason} (c\xF3digo ${ended.exitCode}) ${ended.finishedAt}`,
-    started: status2.startTime
+    started: status3.startTime
   };
 }
 var shape = {
@@ -14987,9 +14988,9 @@ var dynatraceAccess = {
 };
 var needsClient = ["endpoints", "routes", "clients", "probing", "ip-concentration", "legit-impact", "trail", "enumeration"];
 function dynatrace(config, security, exec = promisify2(execFile2)) {
-  const known = queries(config);
+  const known2 = queries(config);
   const supports = (operation) => {
-    if (!known[operation]) return false;
+    if (!known2[operation]) return false;
     if (needsClient.includes(operation)) return Boolean(config.client_ip_field && config.user_agent_field);
     if (operation === "auth-errors") return Boolean(security.auth_workload && authErrors[security.auth_system ?? ""]);
     return operation !== "images" || Boolean(security.trusted_images?.length);
@@ -15011,7 +15012,7 @@ function dynatrace(config, security, exec = promisify2(execFile2)) {
     language: 'DQL. Ejemplo: fetch logs | filter k8s.workload.name == "x" | summarize total=count(), by:{loglevel}',
     supports,
     async run(operation, query) {
-      const result = await run(known[operation](query), query.gb, operation === "affected" ? 1e5 : 5e3);
+      const result = await run(known2[operation](query), query.gb, operation === "affected" ? 1e5 : 5e3);
       return { ...result, rows: shape[operation]?.(result.rows) ?? result.rows };
     },
     raw(dql, window2, gb, rows) {
@@ -15025,64 +15026,350 @@ function dynatrace(config, security, exec = promisify2(execFile2)) {
   };
 }
 
-// src/telemetry/recorded.ts
+// src/network/cloudflare.ts
 import { createHash as createHash3 } from "node:crypto";
-import { existsSync as existsSync4, mkdirSync as mkdirSync3, readdirSync as readdirSync3, readFileSync as readFileSync5, writeFileSync as writeFileSync4 } from "node:fs";
+import { existsSync as existsSync4, mkdirSync as mkdirSync3, readdirSync as readdirSync3, readFileSync as readFileSync5, rmSync as rmSync2, statSync as statSync2, writeFileSync as writeFileSync4 } from "node:fs";
 import { join as join5 } from "node:path";
-var params = ["route", "client", "text", "trace", "endpoint", "owner", "filter", "success"];
-var span = (w) => Date.parse(w.to) - Date.parse(w.from);
-var overlap = (a, b) => Math.min(Date.parse(a.to), Date.parse(b.to)) - Math.max(Date.parse(a.from), Date.parse(b.from));
-var daysBack = (q) => Math.round((Date.parse(q.from) - Date.parse(q.base.from)) / 864e5);
-var keyOf = (operation, q) => JSON.parse(JSON.stringify({ ...Object.fromEntries(params.map((p) => [p, q[p]])), days: "compares" in operations[operation] ? daysBack(q) : void 0 }));
-var window = ({ from, to }) => ({ from, to });
-function recorder(inner, dir) {
-  const save = (recording) => {
-    mkdirSync3(dir, { recursive: true });
-    const id = createHash3("sha256").update(JSON.stringify([recording.operation, recording.key, recording.window, recording.workloads])).digest("hex").slice(0, 10);
-    writeFileSync4(join5(dir, `${recording.operation}-${id}.json`), JSON.stringify(recording, null, 1), { mode: 384 });
-    return recording.result;
-  };
-  return {
-    ...inner,
-    async run(operation, query) {
-      const result = await inner.run(operation, query);
-      return save({ operation, key: keyOf(operation, query), window: window(query), workloads: query.workloads, result: { ...result, rows: maskRows(result.rows, operations[operation].columns) } });
+
+// src/network/cloudflare.json
+var cloudflare_default = {
+  reviewed: "2026-12-23",
+  docs: "https://developers.cloudflare.com/analytics/graphql-api/",
+  queries: {
+    traffic: {
+      dataset: "httpRequestsAdaptiveGroups",
+      plan: "todos",
+      cost: "bajo",
+      order: "datetimeFiveMinutes_ASC",
+      limit: 1e3,
+      eyeball: true,
+      select: { time: "dimensions.datetimeFiveMinutes", total: "count", sample: "avg.sampleInterval" },
+      undocumented: ["dimensions.datetimeFiveMinutes"]
     },
-    async raw(text2, period, gb, rows) {
-      const result = await inner.raw(text2, period, gb, rows);
-      return save({ operation: "raw", key: { text: text2 }, window: window(period), result: { ...result, rows: maskRows(result.rows) } });
+    outcomes: {
+      dataset: "httpRequestsAdaptiveGroups",
+      plan: "todos",
+      cost: "bajo",
+      order: "count_DESC",
+      limit: 100,
+      eyeball: true,
+      select: { action: "dimensions.securityAction", source: "dimensions.securitySource", total: "count", sample: "avg.sampleInterval" },
+      undocumented: []
+    },
+    statuses: {
+      dataset: "httpRequestsAdaptiveGroups",
+      plan: "todos",
+      cost: "bajo",
+      order: "count_DESC",
+      limit: 100,
+      eyeball: true,
+      select: { edge: "dimensions.edgeResponseStatus", origin: "dimensions.originResponseStatus", total: "count", sample: "avg.sampleInterval" },
+      optional: ["origin"],
+      undocumented: ["dimensions.originResponseStatus"]
+    },
+    top: {
+      dataset: "httpRequestsAdaptiveGroups",
+      plan: "todos",
+      cost: "medio",
+      order: "count_DESC",
+      limit: 15,
+      eyeball: true,
+      select: { value: "dimensions.$by", total: "count", sample: "avg.sampleInterval" },
+      undocumented: ["dimensions.clientAsn", "dimensions.userAgent"]
+    },
+    "events-summary": {
+      dataset: "firewallEventsAdaptiveGroups",
+      plan: "de pago",
+      cost: "medio",
+      order: "count_DESC",
+      limit: 50,
+      fallback: "events",
+      select: { action: "dimensions.action", source: "dimensions.source", rule: "dimensions.ruleId", total: "count", sample: "avg.sampleInterval" },
+      optional: ["rule"],
+      undocumented: ["dimensions.action", "dimensions.source", "dimensions.ruleId"]
+    },
+    events: {
+      dataset: "firewallEventsAdaptive",
+      plan: "todos",
+      cost: "medio",
+      order: "datetime_DESC",
+      limit: 100,
+      select: { time: "datetime", action: "action", source: "source", rule: "ruleId", ip: "clientIP", asn: "clientAsn", country: "clientCountryName", host: "clientRequestHTTPHost", route: "clientRequestPath", client: "userAgent", ray: "rayName" },
+      optional: ["rule", "ray"],
+      undocumented: ["ruleId", "rayName"]
+    },
+    ray: {
+      dataset: "firewallEventsAdaptive",
+      plan: "todos",
+      cost: "bajo",
+      order: "datetime_DESC",
+      limit: 10,
+      select: { time: "datetime", action: "action", source: "source", rule: "ruleId", ip: "clientIP", host: "clientRequestHTTPHost", route: "clientRequestPath", client: "userAgent", ray: "rayName" },
+      optional: ["rule"],
+      undocumented: ["ruleId", "rayName"]
+    }
+  },
+  filters: { host: "clientRequestHTTPHost", route: "clientRequestPath", ip: "clientIP", client: "userAgent", ray: "rayName", action: { httpRequestsAdaptiveGroups: "securityAction", default: "action" } },
+  by: { ip: "clientIP", asn: "clientAsn", country: "clientCountryName", host: "clientRequestHTTPHost", route: "clientRequestPath", client: "userAgent" }
+};
+
+// src/network/port.ts
+var NetworkError = class extends UserError {
+  why;
+  constructor(why, message) {
+    super(message);
+    this.why = why;
+  }
+};
+var define2 = (operations2) => operations2;
+var networkOperations = define2({
+  traffic: { about: "Peticiones de clientes en el borde, cada 5 minutos, frente a la l\xEDnea base.", read: "Un pico frente a la base es una anomal\xEDa; no dice si se bloque\xF3.", limits: "Es una estimaci\xF3n si hay muestreo.", accepts: ["host", "route"], compares: true, columns: { zone: "exact", time: "time", total: "number", base: "number", sample: "number" } },
+  outcomes: { about: "Qu\xE9 hizo el borde con las peticiones: acci\xF3n y producto de seguridad. Sin acci\xF3n, sigui\xF3 su camino.", read: "Compara lo bloqueado con lo que pas\xF3. Lo bloqueado no aparece en la telemetr\xEDa de los servicios.", limits: "Solo cuenta la regla que termin\xF3 la petici\xF3n.", accepts: ["host", "route", "ip", "client"], compares: true, columns: { zone: "exact", action: "exact", source: "exact", total: "number", base: "number", sample: "number" } },
+  statuses: { about: "C\xF3digos que respondi\xF3 el borde y, si est\xE1 disponible, los del origen.", read: "Un c\xF3digo del origen indica que la petici\xF3n lleg\xF3. 0 o vac\xEDo no lo prueba: puede ser cach\xE9 o bloqueo.", limits: "El c\xF3digo del origen puede no estar disponible.", accepts: ["host", "route", "ip", "client"], compares: true, columns: { zone: "exact", edge: "exact", origin: "exact", total: "number", base: "number", sample: "number" } },
+  top: { about: "Los valores con m\xE1s peticiones. --by lleva ip, asn, country, host, route o client.", read: "Pocos valores con mucho volumen se\xF1alan al atacante; muchos con poco, un ataque repartido.", limits: "Un NAT puede juntar a muchas personas en una IP.", needs: ["by"], accepts: ["host", "route", "ip", "client", "action"], compares: true, columns: { zone: "exact", value: "text", total: "number", base: "number", sample: "number" } },
+  "events-summary": { about: "Eventos de seguridad por acci\xF3n, producto y regla. Si la zona no lo ofrece, usa una muestra.", read: "Bloqueos en rutas leg\xEDtimas apuntan a un falso positivo.", limits: "Un evento no es una petici\xF3n: una sola puede generar varios.", accepts: ["host", "route", "ip", "client", "action"], columns: { zone: "exact", action: "exact", source: "exact", rule: "exact", total: "number", sample: "number" } },
+  events: { about: "Muestra de los \xFAltimos eventos de seguridad.", read: "Sirve para ver ejemplos y Ray ID, no para dar vol\xFAmenes.", limits: "Es una muestra de hasta 100. La ruta y el cliente los escribe quien ataca.", accepts: ["host", "route", "ip", "client", "action"], columns: { zone: "exact", time: "time", action: "exact", source: "exact", rule: "exact", ip: "text", asn: "exact", country: "exact", host: "exact", route: "text", client: "text", ray: "exact" } },
+  ray: { about: "Eventos de seguridad de una petici\xF3n, por su Ray ID.", read: "Si aparece, dice qu\xE9 hizo el borde con ella.", limits: "No encontrarlo no prueba nada: puede haber muestreo. Un Ray ID puede repetirse.", needs: ["ray"], columns: { zone: "exact", time: "time", action: "exact", source: "exact", rule: "exact", ip: "text", host: "exact", route: "text", client: "text", ray: "exact" } }
+});
+
+// src/network/cloudflare.ts
+var endpoint = "https://api.cloudflare.com/client/v4/graphql";
+var specs = cloudflare_default.queries;
+var dayMs = 864e5;
+var text2 = (value) => JSON.stringify(value);
+var known = [...new Set(Object.values(specs).map((s) => s.dataset))];
+var settled2 = 10 * 6e4;
+var rules = [
+  [/does not have access to the path/i, "plan o permiso", "la zona no ofrece ese dato, o el token no alcanza"],
+  [/not authorized|authentication|permission/i, "permiso", "el token no tiene acceso a esa zona"],
+  [/older than/i, "retenci\xF3n", "la ventana es m\xE1s antigua de lo que guarda la zona"],
+  [/time range is too large|number of fields|limit must be/i, "l\xEDmite de la fuente", "la consulta supera los l\xEDmites de la zona"],
+  [/unknown (field|arg|enum)|error parsing|scalar field|object field|contains error/i, "cambio de esquema", "un campo ya no existe o cambi\xF3: marca la consulta para revisi\xF3n"],
+  [/rate limit|budget|too many|excessive resources/i, "error temporal", "se agot\xF3 la cuota de la API: espera 5 minutos o reduce la consulta"]
+];
+function explain(status3, message) {
+  if (status3 === 401) return new NetworkError("permiso", "El token falta, venci\xF3 o no es v\xE1lido. Renu\xE9valo con network login");
+  const rule = rules.find(([pattern]) => pattern.test(message));
+  if (rule) return new NetworkError(rule[1], `${rule[2]} (${status3}: ${message.slice(0, 160)})`);
+  if (status3 === 403) return new NetworkError("plan o permiso", `acceso denegado, sin distinguir la causa (403: ${message.slice(0, 160)})`);
+  if (status3 === 429) return new NetworkError("error temporal", "se agot\xF3 la cuota de la API: espera 5 minutos o reduce la consulta");
+  return new NetworkError("error temporal", `la API respondi\xF3 ${status3}: ${message.slice(0, 160)}`);
+}
+function readOnly(query) {
+  const bare = query.replace(/"(?:\\.|[^"\\])*"/g, '""').replace(/#[^\n]*/g, "");
+  if (/\b(mutation|subscription)\b/i.test(bare)) throw new UserError("Solo se permiten consultas de lectura");
+}
+var unwrap = (type) => type?.ofType ? unwrap(type.ofType) : type?.name;
+function condense(schema) {
+  const types = new Map(schema.types.map((t) => [t.name, t]));
+  const child = (type, field2) => unwrap(types.get(type)?.fields?.find((f) => f.name === field2)?.type);
+  const zone = types.get(child(child(schema.queryType.name, "viewer"), "zones"));
+  return Object.fromEntries((zone?.fields ?? []).filter((f) => f.name !== "settings" && !f.isDeprecated).map((f) => {
+    const fields2 = types.get(unwrap(f.type))?.fields ?? [];
+    const nested = Object.fromEntries(fields2.flatMap((s) => types.get(unwrap(s.type))?.fields ? [[s.name, types.get(unwrap(s.type)).fields.map((x) => x.name)]] : []));
+    const filter = types.get(unwrap(f.args?.find((a) => a.name === "filter")?.type))?.inputFields?.map((i) => i.name) ?? [];
+    return [f.name, { about: String(f.description ?? "").slice(0, 200), fields: fields2.map((s) => s.name), nested, filter }];
+  }));
+}
+var typeRef = "name ofType { name ofType { name ofType { name ofType { name } } } }";
+var introspection = `{ __schema { queryType { name } types { name fields { name description isDeprecated type { ${typeRef} } args { name type { ${typeRef} } } } inputFields { name } } } }`;
+function cloudflare(config, deps) {
+  const { fetch: send = fetch, wait = (ms) => new Promise((done) => setTimeout(done, ms)), now: now2 = Date.now } = deps;
+  function stored(key, lifetime4) {
+    const file3 = join5(deps.dir, `${createHash3("sha256").update(JSON.stringify(key)).digest("hex").slice(0, 24)}.json`);
+    if (existsSync4(file3) && now2() - statSync2(file3).mtimeMs < lifetime4) return JSON.parse(readFileSync5(file3, "utf8"));
+  }
+  function store(key, value) {
+    mkdirSync3(deps.dir, { recursive: true, mode: 448 });
+    for (const old of readdirSync3(deps.dir).map((f) => join5(deps.dir, f))) if (now2() - statSync2(old).mtimeMs > 7 * dayMs) rmSync2(old, { force: true });
+    writeFileSync4(join5(deps.dir, `${createHash3("sha256").update(JSON.stringify(key)).digest("hex").slice(0, 24)}.json`), JSON.stringify(value), { mode: 384 });
+  }
+  async function once(query, token) {
+    const clean = (message2) => message2.replaceAll(token, "[token]");
+    let response;
+    try {
+      response = await send(endpoint, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json", accept: "application/json" }, body: JSON.stringify({ query }), signal: AbortSignal.timeout(2e4) });
+    } catch (error) {
+      return { failed: new NetworkError("error temporal", `no se pudo conectar con la API: ${clean(error.message)}`) };
+    }
+    const body2 = await response.json().catch(() => ({}));
+    const message = body2.errors?.map((e) => e.message).join("; ") ?? "";
+    if (response.ok && !message) return { data: body2.data };
+    const failed = explain(response.status, clean(message));
+    if (response.status === 500 || response.status === 503) return { failed };
+    throw failed;
+  }
+  async function call(query, kind = "consulta") {
+    readOnly(query);
+    const token = deps.token();
+    for (let attempt4 = 0; ; attempt4++) {
+      deps.spend?.(kind);
+      const { data, failed } = await once(query, token);
+      if (!failed) return data;
+      if (attempt4 === 2) throw failed;
+      await wait(500 * 4 ** attempt4);
+    }
+  }
+  let shape2;
+  const datasets = () => shape2 ??= (async () => {
+    const saved = stored("schema", dayMs);
+    if (saved) return saved;
+    try {
+      const found = condense((await call(introspection)).__schema);
+      if (!Object.keys(found).length) return void 0;
+      store("schema", found);
+      return found;
+    } catch (error) {
+      if (error instanceof NetworkError && error.why === "permiso") throw error;
+      return void 0;
+    }
+  })();
+  const limitsOf = /* @__PURE__ */ new Map();
+  function limits2(zone) {
+    if (!limitsOf.has(zone.id)) limitsOf.set(zone.id, (async () => {
+      const key = ["settings", zone.id];
+      const saved = stored(key, dayMs);
+      if (saved) return saved;
+      const wanted = "enabled maxDuration maxNumberOfFields maxPageSize notOlderThan";
+      const data = await call(`{ viewer { zones(filter: { zoneTag: ${text2(zone.id)} }) { settings { ${known.map((d) => `${d} { ${wanted} }`).join(" ")} } } } }`);
+      const found = data?.viewer?.zones?.[0]?.settings;
+      if (!found) throw new NetworkError("permiso", "el token no ve esa zona, o el id no existe");
+      store(key, found);
+      return found;
+    })());
+    return limitsOf.get(zone.id);
+  }
+  function has(dataset, path, undocumented) {
+    if (!dataset) return !undocumented.includes(path);
+    const [head, leaf] = path.split(".");
+    return leaf ? Boolean(dataset.nested[head]?.includes(leaf)) : dataset.fields.includes(head);
+  }
+  const filterField = (param, dataset) => {
+    const field2 = cloudflare_default.filters[param];
+    return typeof field2 === "string" ? field2 : field2[dataset] ?? field2.default;
+  };
+  function node(alias, spec, select, query, window2, page) {
+    const groups2 = Object.groupBy([...new Set(Object.values(select))], (p) => p.includes(".") ? p.split(".")[0] : "");
+    const body2 = Object.entries(groups2).map(([head, paths]) => head ? `${head} { ${paths.map((p) => p.split(".")[1]).join(" ")} }` : paths.join(" ")).join(" ");
+    const filters = [`datetime_geq: ${text2(window2.from)}`, `datetime_lt: ${text2(window2.to)}`, ...spec.eyeball ? ['requestSource: "eyeball"'] : [], ...["host", "route", "ip", "client", "action", "ray"].filter((p) => query[p]).map((p) => `${filterField(p, spec.dataset)}: ${text2(p === "ray" ? query[p].replace(/-[A-Z]{3}$/i, "") : query[p])}`)];
+    return `${alias}: ${spec.dataset}(limit: ${Math.min(spec.limit, page)}, orderBy: [${spec.order}], filter: { ${filters.join(", ")} }) { ${body2} }`;
+  }
+  const pick2 = (row, path) => path.split(".").reduce((value, key) => value?.[key], row);
+  async function one(operation, query, zone) {
+    const { columns: columns2, compares } = networkOperations[operation];
+    const key = [operation, zone.id, query];
+    const saved = stored(key, Date.parse(query.to) > now2() - settled2 ? 6e4 : 7 * dayMs);
+    if (saved) return { ...saved, cached: true };
+    const spec = specs[operation];
+    const gaps = [];
+    const [shapes, allowed] = await Promise.all([datasets(), limits2(zone)]);
+    const cap = allowed[spec.dataset];
+    const what = `${operation} en ${zone.name}`;
+    if (cap && !cap.enabled) {
+      if (spec.fallback) {
+        const sample = await one(spec.fallback, query, zone);
+        const counted = Object.values(Object.groupBy(sample.rows, (r) => JSON.stringify([r.action, r.source, r.rule]))).map((g) => ({ zone: zone.name, action: g[0].action, source: g[0].source, rule: g[0].rule, total: g.length }));
+        return { rows: counted, gaps: [...sample.gaps, { what, why: "plan", detail: `la zona no tiene habilitado ${spec.dataset}`, alternative: `una muestra de ${sample.rows.length} eventos: sirve para ver acciones y reglas, no el volumen` }], sampled: 0, cached: false };
+      }
+      throw new NetworkError("plan", `la zona ${zone.name} no tiene habilitado ${spec.dataset}`);
+    }
+    if (cap && now2() - Date.parse(query.from) > cap.notOlderThan * 1e3) throw new NetworkError("retenci\xF3n", `la zona ${zone.name} guarda ${Math.floor(cap.notOlderThan / 86400)} d\xEDas de este dato`);
+    if (cap && Date.parse(query.to) - Date.parse(query.from) > cap.maxDuration * 1e3) throw new NetworkError("l\xEDmite de la fuente", `la zona ${zone.name} permite ventanas de hasta ${Math.floor(cap.maxDuration / 3600)} horas`);
+    const dataset = shapes?.[spec.dataset];
+    if (shapes && !dataset) throw new NetworkError("cambio de esquema", `la API ya no ofrece ${spec.dataset}`);
+    const select = {};
+    for (const [name2, raw] of Object.entries(spec.select)) {
+      const path = raw.replace("$by", cloudflare_default.by[query.by ?? ""] ?? "");
+      if (has(dataset, path, spec.undocumented)) select[name2] = path;
+      else if (spec.optional?.includes(name2) || name2 === "sample") gaps.push({ what: `${name2} de ${what}`, why: "cambio de esquema", detail: dataset ? `la API no ofrece ${path}` : `no se pudo comprobar que exista ${path}` });
+      else if (dataset || !spec.undocumented.includes(path)) throw new NetworkError("cambio de esquema", `la API no ofrece ${path} en ${spec.dataset}`);
+      else select[name2] = path;
+    }
+    const lost = ["host", "route", "ip", "client", "action", "ray"].filter((p) => query[p] && dataset?.filter.length && !dataset.filter.includes(filterField(p, spec.dataset)));
+    if (lost.length) throw new NetworkError("cambio de esquema", `la API no permite filtrar por ${lost.join(", ")} en ${spec.dataset}`);
+    const page = cap?.maxPageSize ?? spec.limit;
+    const inRange = compares && query.base && (!cap || now2() - Date.parse(query.base.from) <= cap.notOlderThan * 1e3);
+    if (compares && query.base && !inRange) gaps.push({ what: `l\xEDnea base de ${what}`, why: "retenci\xF3n", detail: "la l\xEDnea base es m\xE1s antigua de lo que guarda la zona" });
+    const data = await call(`{ viewer { zones(filter: { zoneTag: ${text2(zone.id)} }) { ${node("now", spec, select, query, query, page)} ${inRange ? node("base", spec, select, query, query.base, page) : ""} } } }`);
+    const found = data?.viewer?.zones?.[0];
+    if (!found) throw new NetworkError("permiso", `el token no ve la zona ${zone.name}`);
+    const read2 = (rows2 = []) => rows2.map((r) => Object.fromEntries([["zone", zone.name], ...Object.entries(select).map(([name2, path]) => [name2, pick2(r, path)])]));
+    const gap2 = query.base ? Date.parse(query.from) - Date.parse(query.base.from) : 0;
+    const id = (r, moved = 0) => JSON.stringify(Object.keys(select).filter((k) => !["total", "sample"].includes(k)).map((k) => k === "time" ? Date.parse(String(r[k])) + moved : r[k]));
+    const usual = new Map(read2(found.base).map((r) => [id(r, gap2), r]));
+    const rows = read2(found.now).map((r) => inRange ? { ...r, base: usual.get(id(r))?.total ?? 0 } : r);
+    const sampled = Math.max(0, ...rows.map((r) => Number(r.sample ?? 0)));
+    if (sampled > 1.5) gaps.push({ what, why: "muestreo", detail: `1 de cada ${Math.round(sampled)} peticiones, el total es una estimaci\xF3n` });
+    const result = { rows: maskRows(rows, columns2), gaps, sampled, cached: false };
+    store(key, result);
+    return result;
+  }
+  function zonesFor({ host, services }) {
+    if (host) {
+      const own = config.zones.filter((z) => z.hosts?.some((h) => host === h || host.endsWith(`.${h}`)));
+      if (own.length) return own;
+    }
+    const linked2 = services?.length ? config.zones.filter((z) => z.services?.some((s) => services.includes(s))) : [];
+    return linked2.length ? linked2 : config.zones;
+  }
+  return {
+    name: "cloudflare",
+    async run(operation, query) {
+      if (query.by && !(query.by in cloudflare_default.by)) throw new UserError(`--by lleva ${Object.keys(cloudflare_default.by).join(", ")}`);
+      const zones = zonesFor(query);
+      const all = await Promise.all(zones.map((zone) => one(operation, query, zone).catch((error) => {
+        if (!(error instanceof NetworkError)) throw error;
+        return { rows: [], gaps: [{ what: `${operation} en ${zone.name}`, why: error.why, detail: error.message }], sampled: 0, cached: false };
+      })));
+      return { rows: all.flatMap((r) => r.rows), gaps: all.flatMap((r) => r.gaps), sampled: Math.max(...all.map((r) => r.sampled)), cached: all.every((r) => r.cached) };
+    },
+    async capabilities() {
+      const gaps = [];
+      const rows = await Promise.all(config.zones.map(async (zone) => {
+        try {
+          const found = await limits2(zone);
+          return known.map((dataset) => ({ zone: zone.name, dataset, enabled: Boolean(found[dataset]?.enabled), days: Math.floor((found[dataset]?.notOlderThan ?? 0) / 86400), hours: Math.floor((found[dataset]?.maxDuration ?? 0) / 3600), page: found[dataset]?.maxPageSize ?? 0 }));
+        } catch (error) {
+          if (!(error instanceof NetworkError)) throw error;
+          gaps.push({ what: `l\xEDmites de ${zone.name}`, why: error.why, detail: error.message });
+          return [];
+        }
+      }));
+      return { rows: rows.flat(), gaps };
+    },
+    verify: () => Promise.all(config.zones.map(async (zone) => {
+      try {
+        const data = await call(`{ viewer { zones(filter: { zoneTag: ${text2(zone.id)} }) { settings { ${known[0]} { enabled } } } } }`);
+        return data?.viewer?.zones?.length ? { zone: zone.name, ok: true, detail: "responde" } : { zone: zone.name, ok: false, why: "permiso", detail: "el token es v\xE1lido, pero no ve esta zona. Agr\xE9gala al token o revisa el id" };
+      } catch (error) {
+        if (!(error instanceof NetworkError)) throw error;
+        return { zone: zone.name, ok: false, why: error.why, detail: error.message };
+      }
+    })),
+    async explore() {
+      throw new UserError("La exploraci\xF3n llega con el siguiente hito");
+    },
+    async schema() {
+      throw new UserError("La exploraci\xF3n llega con el siguiente hito");
     }
   };
 }
-function recorded(dir) {
-  if (!existsSync4(dir)) throw new UserError(`No hay grabaciones en ${dir}`);
-  const all = readdirSync3(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync5(join5(dir, f), "utf8")));
-  const find = (operation, key, wanted, workloads = []) => {
-    const [best] = all.filter((r) => r.operation === operation && JSON.stringify(r.key) === JSON.stringify(key) && (!r.workloads?.length || workloads.every((w) => r.workloads.includes(w)))).map((r) => ({ ...r, shared: overlap(r.window, wanted) })).filter((r) => r.shared >= span(wanted) / 2).sort((a, b) => b.shared - a.shared || span(a.window) - span(b.window));
-    if (!best) throw new UserError(`Este caso no tiene grabado '${operation}' con esos datos. Decl\xE1ralo como no medido`);
-    const only = workloads.length ? best.result.rows.filter((r) => r.service === void 0 || workloads.some((w) => String(r.service).startsWith(w))) : best.result.rows;
-    return { ...best.result, rows: only, scanned_gb: 0, window: best.window };
-  };
-  return {
-    language: "sin consulta libre: solo responde lo grabado",
-    supports: (operation) => all.some((r) => r.operation === operation),
-    run: async (operation, query) => find(operation, keyOf(operation, query), query, query.workloads),
-    raw: async (text2, period) => find("raw", { text: text2 }, period),
-    workloads: async () => [...new Set(all.flatMap((r) => r.workloads ?? []))]
-  };
-}
+
+// src/network/budget.ts
+import { appendFileSync as appendFileSync2, existsSync as existsSync7, mkdirSync as mkdirSync5, readdirSync as readdirSync6, readFileSync as readFileSync8 } from "node:fs";
+import { join as join8 } from "node:path";
 
 // src/usage.ts
-import { appendFileSync, existsSync as existsSync6, mkdirSync as mkdirSync4, readdirSync as readdirSync5, readFileSync as readFileSync7, rmSync as rmSync2, statSync as statSync2 } from "node:fs";
+import { appendFileSync, existsSync as existsSync6, mkdirSync as mkdirSync4, readdirSync as readdirSync5, readFileSync as readFileSync7, rmSync as rmSync3, statSync as statSync3 } from "node:fs";
 import { join as join7 } from "node:path";
 
 // src/cost/claude-code.ts
 import { existsSync as existsSync5, readdirSync as readdirSync4, readFileSync as readFileSync6 } from "node:fs";
 import { join as join6 } from "node:path";
 function lines(file3) {
-  return readFileSync6(file3, "utf8").split("\n").flatMap((text2) => {
+  return readFileSync6(file3, "utf8").split("\n").flatMap((text3) => {
     try {
-      return text2 ? [JSON.parse(text2)] : [];
+      return text3 ? [JSON.parse(text3)] : [];
     } catch {
       return [];
     }
@@ -15096,7 +15383,7 @@ function uses(all, agent) {
     const u = message?.usage;
     if (type !== "assistant" || !u || !message.id || !message.model || message.model === "<synthetic>") continue;
     const written = u.cache_creation ?? {};
-    const hour2 = written.ephemeral_1h_input_tokens ?? 0;
+    const hour3 = written.ephemeral_1h_input_tokens ?? 0;
     seen2.set(message.id, {
       id: message.id,
       model: message.model,
@@ -15106,8 +15393,8 @@ function uses(all, agent) {
       output: u.output_tokens ?? 0,
       reasoning: u.output_tokens_details?.thinking_tokens ?? 0,
       cache_read: u.cache_read_input_tokens ?? 0,
-      cache_write_1h: hour2,
-      cache_write_5m: written.ephemeral_5m_input_tokens ?? (u.cache_creation_input_tokens ?? 0) - hour2
+      cache_write_1h: hour3,
+      cache_write_5m: written.ephemeral_5m_input_tokens ?? (u.cache_creation_input_tokens ?? 0) - hour3
     });
   }
   return [...seen2.values()];
@@ -15138,6 +15425,7 @@ var claudeCode = {
 };
 
 // src/usage.ts
+var networkSource = "red";
 var root = join7(home, "usage");
 var lifetime2 = 30 * 864e5;
 var session = (env = process.env) => env.OPS_COPILOT_SESSION ?? claudeCode.session(env) ?? "sin-sesion";
@@ -15145,7 +15433,7 @@ var fileOf = (id) => join7(root, `${id.replace(/[^\w-]/g, "")}.jsonl`);
 function note(call) {
   try {
     mkdirSync4(root, { recursive: true, mode: 448 });
-    for (const old of readdirSync5(root).map((f) => join7(root, f))) if (Date.now() - statSync2(old).mtimeMs > lifetime2) rmSync2(old, { force: true });
+    for (const old of readdirSync5(root).map((f) => join7(root, f))) if (Date.now() - statSync3(old).mtimeMs > lifetime2) rmSync3(old, { force: true });
     appendFileSync(fileOf(session()), `${JSON.stringify(call)}
 `, { mode: 384 });
   } catch {
@@ -15172,19 +15460,200 @@ var meteredTelemetry = (inner) => ({
   raw: (...args) => metered("telemetr\xEDa", "raw", () => inner.raw(...args), (r) => ({ bytes: r.scanned_gb * 1e9 }))
 });
 var meteredCode = (inner) => Object.fromEntries(Object.entries(inner).map(([name2, call]) => [name2, (...args) => metered("c\xF3digo", name2, () => call(...args))]));
+var meteredNetwork = (inner) => ({
+  ...inner,
+  run: (operation, query) => metered(networkSource, operation, () => inner.run(operation, query), (r) => ({ cached: r.cached })),
+  explore: (text3, window2) => metered(networkSource, "exploraci\xF3n", () => inner.explore(text3, window2))
+});
+
+// src/network/budget.ts
+var root2 = join8(home, "usage");
+var hour = 36e5;
+function diagnosis() {
+  const dir = join8(home, "evidence");
+  const own = (existsSync7(dir) ? readdirSync6(dir) : []).map((id) => join8(dir, id, "meta.json")).filter((f) => existsSync7(f)).map((f) => JSON.parse(readFileSync8(f, "utf8"))).filter((m) => m.session === session() && m.at);
+  const last = own.sort((a, b) => b.at - a.at)[0];
+  return last ? { at: last.at, attack: Boolean(last.attack) } : { at: Date.now() - hour, attack: false };
+}
+function budget(config, extra) {
+  const { at: at3, attack } = diagnosis();
+  const file3 = join8(root2, `red-${session().replace(/[^\w-]/g, "")}.txt`);
+  const spent = existsSync7(file3) ? readFileSync8(file3, "utf8").split("\n").filter(Boolean).map((l) => l.split(" ")).filter(([time]) => Number(time) >= at3) : [];
+  const used = { consulta: spent.filter(([, kind]) => kind === "consulta").length, exploraci\u00F3n: spent.filter(([, kind]) => kind === "exploraci\xF3n").length };
+  const base3 = { consulta: (attack ? config.max_queries_attack : void 0) ?? (attack ? 60 : config.max_queries ?? 30), exploraci\u00F3n: config.max_explorations ?? 3 };
+  return (kind) => {
+    const max = base3[kind] * (extra ? 2 : 1);
+    if (used[kind] >= max) throw new NetworkError("presupuesto", `se alcanz\xF3 el presupuesto de ${max} (${kind}) de este diagn\xF3stico. Entrega lo que hay, di qu\xE9 falt\xF3 y pide autorizaci\xF3n a la persona para seguir con --extra`);
+    used[kind]++;
+    mkdirSync5(root2, { recursive: true, mode: 448 });
+    appendFileSync2(file3, `${Date.now()} ${kind}
+`, { mode: 384 });
+  };
+}
+
+// src/network/recorded.ts
+import { existsSync as existsSync8, mkdirSync as mkdirSync6, readdirSync as readdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync5 } from "node:fs";
+import { join as join9 } from "node:path";
+var prefix = "network-";
+var keyOf = ({ from, to, base: base3, services, ...rest }) => JSON.stringify(Object.entries(rest).filter(([, v]) => v).sort());
+function recordedNetwork(dir) {
+  const all = (existsSync8(dir) ? readdirSync7(dir) : []).filter((f) => f.startsWith(prefix)).map((f) => JSON.parse(readFileSync9(join9(dir, f), "utf8")));
+  if (!all.length) return;
+  const never = () => Promise.reject(new UserError("Un caso grabado no consulta la red"));
+  return {
+    name: "caso grabado",
+    async run(operation, query) {
+      const shared = (r) => Math.min(Date.parse(r.window.to), Date.parse(query.to)) - Math.max(Date.parse(r.window.from), Date.parse(query.from));
+      const best = all.filter((r) => r.operation === prefix + operation && r.key === keyOf(query)).sort((a, b) => shared(b) - shared(a))[0];
+      if (!best || shared(best) < (Date.parse(query.to) - Date.parse(query.from)) / 2) return { rows: [], gaps: [{ what: operation, why: "sin dato", detail: "el caso no lo tiene grabado" }], sampled: 0, cached: true };
+      return { ...best.result, cached: true };
+    },
+    capabilities: async () => ({ rows: [], gaps: [] }),
+    verify: async () => [],
+    explore: never,
+    schema: never
+  };
+}
+
+// src/secrets.ts
+import { execFileSync } from "node:child_process";
+var service = "ops-copilot.cloudflare";
+var variable = "CLOUDFLARE_API_TOKEN";
+var execute = (command2, args, input) => execFileSync(command2, args, { input: input ?? "", encoding: "utf8", stdio: ["pipe", "pipe", "ignore"], timeout: 6e4 });
+var safe = (value, what) => {
+  if (!/^[\w.-]+$/.test(value)) throw new UserError(`${what} tiene caracteres que no se esperaban`);
+  return value;
+};
+var attempt = (action2) => {
+  try {
+    return action2();
+  } catch {
+    return void 0;
+  }
+};
+var keychain = (run) => ({
+  name: "Llavero de macOS",
+  get: (account) => attempt(() => run("security", ["find-generic-password", "-a", safe(account, "La organizaci\xF3n"), "-s", service, "-w"]).trim()) || void 0,
+  set: (account, secret) => void run("security", ["-i"], `add-generic-password -U -a ${safe(account, "La organizaci\xF3n")} -s ${service} -w ${safe(secret, "El token")}
+`),
+  remove: (account) => attempt(() => run("security", ["delete-generic-password", "-a", safe(account, "La organizaci\xF3n"), "-s", service])) !== void 0
+});
+var load2 = "$ErrorActionPreference='Stop';[void][Windows.Security.Credentials.PasswordVault,Windows.Security.Credentials,ContentType=WindowsRuntime];$v=New-Object Windows.Security.Credentials.PasswordVault;";
+var credentials = (run) => {
+  const shell = (script, input) => run("powershell", ["-NoProfile", "-NonInteractive", "-Command", load2 + script], input);
+  const at3 = (account) => `'${service}','${safe(account, "La organizaci\xF3n")}'`;
+  return {
+    name: "Administrador de credenciales de Windows",
+    get: (account) => attempt(() => shell(`$c=$v.Retrieve(${at3(account)});$c.RetrievePassword();[Console]::Out.Write($c.Password)`).trim()) || void 0,
+    set: (account, secret) => void shell(`$s=[Console]::In.ReadLine();$v.Add((New-Object Windows.Security.Credentials.PasswordCredential(${at3(account)},$s)))`, `${safe(secret, "El token")}
+`),
+    remove: (account) => attempt(() => shell(`$v.Remove($v.Retrieve(${at3(account)}))`)) !== void 0
+  };
+};
+function vault(platform = process.platform, run = execute) {
+  if (run === execute && process.env.OPS_COPILOT_KEYCHAIN === "off") return void 0;
+  if (platform === "darwin") return keychain(run);
+  if (platform === "win32") return credentials(run);
+  return void 0;
+}
+function readToken(account, env, store) {
+  const fixed = env[variable]?.trim();
+  if (fixed) return { token: fixed, from: `la variable ${variable}` };
+  const kept = store();
+  const token = kept?.get(account);
+  return token ? { token, from: kept.name } : void 0;
+}
+var currentToken = (account) => readToken(account, process.env, vault);
+function saveToken(account, secret, store) {
+  if (!store) throw new UserError(`Este sistema no tiene un llavero compatible. Usa la variable de entorno ${variable}: no se guarda en texto plano`);
+  try {
+    store.set(account, secret);
+  } catch (error) {
+    if (error instanceof UserError) throw error;
+    throw new UserError(`No se pudo escribir en ${store.name}. Usa la variable de entorno ${variable}: no se guarda en texto plano`);
+  }
+  if (store.get(account) !== secret) throw new UserError(`${store.name} no devolvi\xF3 el token guardado. Usa la variable de entorno ${variable}`);
+  return store.name;
+}
+
+// src/telemetry/recorded.ts
+import { createHash as createHash4 } from "node:crypto";
+import { existsSync as existsSync9, mkdirSync as mkdirSync7, readdirSync as readdirSync8, readFileSync as readFileSync10, writeFileSync as writeFileSync6 } from "node:fs";
+import { join as join10 } from "node:path";
+var params = ["route", "client", "text", "trace", "endpoint", "owner", "filter", "success"];
+var span = (w) => Date.parse(w.to) - Date.parse(w.from);
+var overlap = (a, b) => Math.min(Date.parse(a.to), Date.parse(b.to)) - Math.max(Date.parse(a.from), Date.parse(b.from));
+var daysBack = (q) => Math.round((Date.parse(q.from) - Date.parse(q.base.from)) / 864e5);
+var keyOf2 = (operation, q) => JSON.parse(JSON.stringify({ ...Object.fromEntries(params.map((p) => [p, q[p]])), days: "compares" in operations[operation] ? daysBack(q) : void 0 }));
+var window = ({ from, to }) => ({ from, to });
+function recorder(inner, dir) {
+  const save = (recording) => {
+    mkdirSync7(dir, { recursive: true });
+    const id = createHash4("sha256").update(JSON.stringify([recording.operation, recording.key, recording.window, recording.workloads])).digest("hex").slice(0, 10);
+    writeFileSync6(join10(dir, `${recording.operation}-${id}.json`), JSON.stringify(recording, null, 1), { mode: 384 });
+    return recording.result;
+  };
+  return {
+    ...inner,
+    async run(operation, query) {
+      const result = await inner.run(operation, query);
+      return save({ operation, key: keyOf2(operation, query), window: window(query), workloads: query.workloads, result: { ...result, rows: maskRows(result.rows, operations[operation].columns) } });
+    },
+    async raw(text3, period, gb, rows) {
+      const result = await inner.raw(text3, period, gb, rows);
+      return save({ operation: "raw", key: { text: text3 }, window: window(period), result: { ...result, rows: maskRows(result.rows) } });
+    }
+  };
+}
+function recorded(dir) {
+  if (!existsSync9(dir)) throw new UserError(`No hay grabaciones en ${dir}`);
+  const all = readdirSync8(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync10(join10(dir, f), "utf8")));
+  const find = (operation, key, wanted, workloads = []) => {
+    const [best] = all.filter((r) => r.operation === operation && JSON.stringify(r.key) === JSON.stringify(key) && (!r.workloads?.length || workloads.every((w) => r.workloads.includes(w)))).map((r) => ({ ...r, shared: overlap(r.window, wanted) })).filter((r) => r.shared >= span(wanted) / 2).sort((a, b) => b.shared - a.shared || span(a.window) - span(b.window));
+    if (!best) throw new UserError(`Este caso no tiene grabado '${operation}' con esos datos. Decl\xE1ralo como no medido`);
+    const only = workloads.length ? best.result.rows.filter((r) => r.service === void 0 || workloads.some((w) => String(r.service).startsWith(w))) : best.result.rows;
+    return { ...best.result, rows: only, scanned_gb: 0, window: best.window };
+  };
+  return {
+    language: "sin consulta libre: solo responde lo grabado",
+    supports: (operation) => all.some((r) => r.operation === operation),
+    run: async (operation, query) => find(operation, keyOf2(operation, query), query, query.workloads),
+    raw: async (text3, period) => find("raw", { text: text3 }, period),
+    workloads: async () => [...new Set(all.flatMap((r) => r.workloads ?? []))]
+  };
+}
 
 // src/modules.ts
 var telemetryModules = { dynatrace };
 var codeModules = { "azure-devops": azureDevops };
+var absent = {
+  language: "ninguno",
+  supports: () => false,
+  run: () => Promise.reject(new UserError("telemetr\xEDa: no disponible en esta organizaci\xF3n")),
+  raw: () => Promise.reject(new UserError("No hay telemetr\xEDa en este equipo: solo se puede consultar la red")),
+  workloads: () => Promise.reject(new UserError("No hay telemetr\xEDa en este equipo"))
+};
+var edgeOnly = (org2) => !org2.modules.telemetry || readConfig().ready?.length === 1 && readConfig().ready[0] === "network";
 var access = { dynatrace: dynatraceAccess, "azure-devops": azureDevopsAccess };
 var languages = { "java-spring": javaSpring };
-var caseDir = (name2) => join8(orgDir(), "cases", slug(name2, "el caso"), "operations");
+var caseDir = (name2) => join11(orgDir(), "cases", slug(name2, "el caso"), "operations");
 function telemetry(org2) {
   const { OPS_COPILOT_CASE: replay, OPS_COPILOT_RECORD: record2 } = process.env;
   if (replay) return recorded(caseDir(replay));
+  if (edgeOnly(org2)) return absent;
   const { name: name2, config } = org2.modules.telemetry;
   const live = telemetryModules[name2](config, org2.security ?? {});
-  return meteredTelemetry(record2 ? recorder(live, caseDir(record2)) : cached(live, join8(home, "cache", org2.org)));
+  return meteredTelemetry(record2 ? recorder(live, caseDir(record2)) : cached(live, join11(home, "cache", org2.org)));
+}
+function network(org2, extra = false) {
+  const { OPS_COPILOT_CASE: replay } = process.env;
+  if (replay) return recordedNetwork(caseDir(replay));
+  const module = org2.modules.network;
+  if (!module || !readConfig().network?.[org2.org]?.enabled) return;
+  const token = () => currentToken(org2.org)?.token ?? (() => {
+    throw new UserError(`No hay un token de red guardado. Ejecuta network login en tu terminal, o define ${variable}`);
+  })();
+  return meteredNetwork(cloudflare(module.config, { token, dir: join11(home, "cache", `${org2.org}-red`), spend: budget(module.config, extra) }));
 }
 function code(org2) {
   if (!org2.modules.code) throw new UserError("La organizaci\xF3n no tiene m\xF3dulo de c\xF3digo. Declara que no se pudo revisar el c\xF3digo");
@@ -15194,7 +15663,7 @@ var language = (stack) => languages[stack ?? ""] ?? generic;
 
 // src/validate.ts
 var import_ajv = __toESM(require_ajv(), 1);
-import { existsSync as existsSync7, readdirSync as readdirSync6, readFileSync as readFileSync8 } from "node:fs";
+import { existsSync as existsSync10, readdirSync as readdirSync9, readFileSync as readFileSync11 } from "node:fs";
 import { basename as basename2, resolve as resolve2 } from "node:path";
 var import_yaml2 = __toESM(require_dist(), 1);
 
@@ -15214,13 +15683,13 @@ var org_default = {
     modules: {
       type: "object",
       additionalProperties: false,
-      required: ["telemetry"],
-      description: "Herramientas que usa la organizaci\xF3n.",
+      description: "Herramientas que usa la organizaci\xF3n. Al menos telemetr\xEDa o red.",
       properties: {
         telemetry: {
           type: "object",
           additionalProperties: false,
           required: ["name", "config"],
+          "x-required-for": ["bugs"],
           description: "De d\xF3nde salen logs, trazas y m\xE9tricas.",
           properties: {
             name: { enum: ["dynatrace"], description: "M\xF3dulo de telemetr\xEDa." },
@@ -15236,6 +15705,16 @@ var org_default = {
           properties: {
             name: { enum: ["azure-devops"], description: "M\xF3dulo de repositorios." },
             config: { type: "object", "x-module": "code", description: "Datos propios del m\xF3dulo." }
+          }
+        },
+        network: {
+          type: "object",
+          additionalProperties: false,
+          required: ["name", "config"],
+          description: "Opcional. Qu\xE9 se bloque\xF3 en el borde y qu\xE9 lleg\xF3 al origen. Cada persona lo activa en su equipo.",
+          properties: {
+            name: { enum: ["cloudflare"], description: "M\xF3dulo de red." },
+            config: { type: "object", "x-module": "network", description: "Datos propios del m\xF3dulo." }
           }
         }
       }
@@ -15434,6 +15913,36 @@ var azure_devops_default = {
   }
 };
 
+// src/schemas/cloudflare.json
+var cloudflare_default2 = {
+  $id: "cloudflare",
+  title: "M\xF3dulo Cloudflare",
+  type: "object",
+  additionalProperties: false,
+  required: ["zones"],
+  properties: {
+    zones: {
+      type: "array",
+      minItems: 1,
+      description: "Zonas que se consultan. Sin tokens: cada persona guarda el suyo en el llavero de su equipo.",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name", "id"],
+        properties: {
+          name: { type: "string", pattern: "^[a-z0-9][a-z0-9-]*$", description: "Nombre corto para los reportes." },
+          id: { type: "string", pattern: "^[0-9a-f]{32}$", description: "Id de la zona, en su p\xE1gina de resumen." },
+          hosts: { type: "array", items: { type: "string" }, "x-recommended": true, description: "Hosts p\xFAblicos de la zona." },
+          services: { type: "array", items: { type: "string" }, "x-recommended": true, description: "Servicios de entrada que reciben ese tr\xE1fico. Permite cruzar con la telemetr\xEDa." }
+        }
+      }
+    },
+    max_queries: { type: "integer", minimum: 1, default: 30, description: "Consultas por diagn\xF3stico, sin contar la cach\xE9. Provisional." },
+    max_queries_attack: { type: "integer", minimum: 1, default: 60, description: "Consultas si la evidencia ya midi\xF3 un ataque. Provisional." },
+    max_explorations: { type: "integer", minimum: 0, default: 3, description: "Consultas nuevas por diagn\xF3stico. Provisional." }
+  }
+};
+
 // src/schemas/diagnosis.json
 var diagnosis_default = {
   $id: "diagnosis",
@@ -15500,7 +16009,7 @@ var diagnosis_default = {
         required: ["what", "why"],
         properties: {
           what: { type: "string", minLength: 1, description: "Dato u operaci\xF3n que falt\xF3." },
-          why: { enum: ["plan", "permiso", "plan o permiso", "muestreo", "retenci\xF3n", "error temporal", "presupuesto", "header ausente", "sin m\xF3dulo", "sin dato"], description: "Causa comprobada. Si no se distingue, plan o permiso." },
+          why: { enum: ["plan", "permiso", "plan o permiso", "muestreo", "retenci\xF3n", "error temporal", "presupuesto", "header ausente", "cambio de esquema", "l\xEDmite de la fuente", "sin m\xF3dulo", "sin dato"], description: "Causa comprobada. Si no se distingue, plan o permiso." },
           affects: { type: "string", description: "Conclusi\xF3n que afecta. Vac\xEDo si no cambia ninguna." },
           alternative: { type: "string", description: "Qu\xE9 se us\xF3 en su lugar." },
           fix: { type: "string", description: "C\xF3mo conseguirlo. Primero lo que no cuesta." }
@@ -15694,7 +16203,8 @@ var postmortemSchema = postmortem_default;
 var pricesSchema = prices_default;
 var moduleSchemas = {
   telemetry: { dynatrace: dynatrace_default },
-  code: { "azure-devops": azure_devops_default }
+  code: { "azure-devops": azure_devops_default },
+  network: { cloudflare: cloudflare_default2 }
 };
 function deref(schema) {
   if (!schema.$ref) return schema;
@@ -15715,41 +16225,41 @@ ajv.addFormat("timezone", (zone) => {
 for (const schema of [orgSchema, teamSchema, diagnosisSchema, caseSchema, postmortemSchema, pricesSchema]) ajv.addSchema(schema);
 for (const schema of Object.values(moduleSchemas).flatMap(Object.values)) ajv.addSchema(schema);
 var at2 = (path) => path.replace(/^\//, "").replaceAll("/", ".") || "ra\xEDz";
-var join9 = (path, key) => `${path}/${key}`;
-function explain(error, prefix) {
-  const path = at2(prefix + error.instancePath);
-  const { params: params2 } = error;
+var join12 = (path, key) => `${path}/${key}`;
+function explain2(error, prefix2) {
+  const path = at2(prefix2 + error.instancePath);
+  const { params: params3 } = error;
   switch (error.keyword) {
     case "required":
-      return `Falta el campo obligatorio ${at2(join9(prefix + error.instancePath, params2.missingProperty))}`;
+      return `Falta el campo obligatorio ${at2(join12(prefix2 + error.instancePath, params3.missingProperty))}`;
     case "additionalProperties":
-      return `Campo desconocido ${at2(join9(prefix + error.instancePath, params2.additionalProperty))}`;
+      return `Campo desconocido ${at2(join12(prefix2 + error.instancePath, params3.additionalProperty))}`;
     case "enum":
-      return `${path}: usa una de estas opciones: ${params2.allowedValues.join(", ")}`;
+      return `${path}: usa una de estas opciones: ${params3.allowedValues.join(", ")}`;
     case "const":
-      return `${path}: debe ser ${params2.allowedValue}`;
+      return `${path}: debe ser ${params3.allowedValue}`;
     case "type":
-      return `${path}: debe ser de tipo ${params2.type}`;
+      return `${path}: debe ser de tipo ${params3.type}`;
     case "format":
       return `${path}: no es una zona horaria IANA`;
     case "pattern":
-      return `${path}: formato no v\xE1lido, debe cumplir ${params2.pattern}`;
+      return `${path}: formato no v\xE1lido, debe cumplir ${params3.pattern}`;
     default:
       return `${path}: ${error.message}`;
   }
 }
-function check(id, data, prefix = "") {
+function check(id, data, prefix2 = "") {
   const validate2 = ajv.getSchema(id);
-  return validate2(data) ? [] : validate2.errors.filter((e) => e.keyword !== "propertyNames").map((e) => explain(e, prefix));
+  return validate2(data) ? [] : validate2.errors.filter((e) => e.keyword !== "propertyNames").map((e) => explain2(e, prefix2));
 }
 function completeness(raw, data, uses2, path, report) {
   const schema = deref(raw);
-  if (Array.isArray(data)) return data.forEach((item, i) => schema.items && completeness(schema.items, item, uses2, join9(path, item?.name ?? item?.id ?? String(i)), report));
+  if (Array.isArray(data)) return data.forEach((item, i) => schema.items && completeness(schema.items, item, uses2, join12(path, item?.name ?? item?.id ?? String(i)), report));
   if (!data || typeof data !== "object") return;
   const values = data;
   for (const [key, rawChild] of Object.entries(schema.properties ?? {})) {
     const child = deref(rawChild);
-    const where = join9(path, key);
+    const where = join12(path, key);
     if (values[key] !== void 0) {
       completeness(child, values[key], uses2, where, report);
       continue;
@@ -15760,7 +16270,7 @@ function completeness(raw, data, uses2, path, report) {
     else if (child["x-recommended"]) report.warnings.push(`Falta ${at2(where)}: ${child.description}`);
   }
   if (schema["x-key"] && typeof schema.additionalProperties === "object") {
-    for (const [key, value] of Object.entries(values)) completeness(schema.additionalProperties, value, uses2, join9(path, key), report);
+    for (const [key, value] of Object.entries(values)) completeness(schema.additionalProperties, value, uses2, join12(path, key), report);
   }
 }
 function validateOrg(org2, uses2) {
@@ -15770,10 +16280,14 @@ function validateOrg(org2, uses2) {
     const module = org2.modules?.[kind];
     if (!module || !schemas[module.name]) continue;
     const config = module.config ?? {};
-    const prefix = `/modules/${kind}/config`;
-    report.errors.push(...check(module.name, config, prefix));
-    completeness(schemas[module.name], config, uses2, prefix, report);
+    const prefix2 = `/modules/${kind}/config`;
+    report.errors.push(...check(module.name, config, prefix2));
+    completeness(schemas[module.name], config, uses2, prefix2, report);
   }
+  if (org2.modules && !org2.modules.telemetry && !org2.modules.network) report.errors.push("modules: declara telemetry o network");
+  else if (org2.modules && !org2.modules.telemetry && uses2.includes("attacks")) report.warnings.push("Sin modules.telemetry: en un ataque no se mide el impacto en los servicios");
+  const zones = org2.modules?.network?.config?.zones ?? [];
+  for (const { name: name2 } of zones.filter((z, i) => zones.findIndex((o) => o.name === z.name) !== i)) report.errors.push(`modules.network.config.zones: '${name2}' est\xE1 repetida`);
   if (org2.data_policy && !org2.data_policy.allowed_models) report.warnings.push("Falta data_policy.allowed_models: sin esa lista no hay modelos aprobados para datos de producci\xF3n");
   for (const layer of org2.entry_layers ?? []) {
     if (!org2.layers?.includes(layer)) report.errors.push(`entry_layers: la capa '${layer}' no est\xE1 en layers`);
@@ -15786,14 +16300,14 @@ function validateTeam(team2, org2, uses2) {
   completeness(teamSchema, team2, uses2, "", report);
   if (report.errors.length) return report;
   const names = team2.services.map((s) => s.name);
-  const known = /* @__PURE__ */ new Set([...names, ...Object.keys(team2.external_deps ?? {})]);
+  const known2 = /* @__PURE__ */ new Set([...names, ...Object.keys(team2.external_deps ?? {})]);
   for (const name2 of new Set(names.filter((n2, i) => names.indexOf(n2) !== i))) report.errors.push(`services: '${name2}' est\xE1 repetido`);
-  for (const service of team2.services) {
-    if (service.layer && org2.layers && !org2.layers.includes(service.layer)) report.errors.push(`services.${service.name}.layer: '${service.layer}' no est\xE1 en las capas de la organizaci\xF3n`);
+  for (const service2 of team2.services) {
+    if (service2.layer && org2.layers && !org2.layers.includes(service2.layer)) report.errors.push(`services.${service2.name}.layer: '${service2.layer}' no est\xE1 en las capas de la organizaci\xF3n`);
   }
   for (const [name2, flow] of Object.entries(team2.flows)) {
     for (const hop of flow.hops) if (!names.includes(hop)) report.errors.push(`flows.${name2}.hops: '${hop}' no est\xE1 en services`);
-    for (const dep of flow.side_deps ?? []) if (!known.has(dep)) report.warnings.push(`flows.${name2}.side_deps: '${dep}' no est\xE1 en services ni en external_deps`);
+    for (const dep of flow.side_deps ?? []) if (!known2.has(dep)) report.warnings.push(`flows.${name2}.side_deps: '${dep}' no est\xE1 en services ni en external_deps`);
   }
   for (const [name2, owner] of Object.entries(team2.external_deps ?? {})) {
     if (owner === team2.team) report.errors.push(`external_deps.${name2}: es de este equipo, decl\xE1ralo en services`);
@@ -15816,7 +16330,7 @@ function validateTeam(team2, org2, uses2) {
 function validateStructure(dir) {
   const report = { errors: [], warnings: [] };
   const teams = resolve2(dir, "teams");
-  for (const file3 of existsSync7(teams) ? readdirSync6(teams, { recursive: true }).filter((f) => /\.ya?ml$/i.test(f)).sort() : []) {
+  for (const file3 of existsSync10(teams) ? readdirSync9(teams, { recursive: true }).filter((f) => /\.ya?ml$/i.test(f)).sort() : []) {
     if (basename2(file3) !== file3 || !file3.endsWith(".yaml")) {
       report.warnings.push(`teams/${file3.replaceAll("\\", "/")}: se ignora. Los equipos van directo en teams/, con extensi\xF3n .yaml`);
       continue;
@@ -15825,25 +16339,25 @@ function validateStructure(dir) {
     const { team: team2 } = load(resolve2(teams, file3)) ?? {};
     if (team2 && team2 !== name2) report.errors.push(`teams/${file3}: el campo team dice '${team2}'. El archivo debe llamarse ${team2}.yaml, o el campo debe decir '${name2}'`);
   }
-  if (existsSync7(resolve2(dir, "prices.yaml"))) report.errors.push(...check("prices", load(resolve2(dir, "prices.yaml"))).map((e) => `prices.yaml: ${e}`));
+  if (existsSync10(resolve2(dir, "prices.yaml"))) report.errors.push(...check("prices", load(resolve2(dir, "prices.yaml"))).map((e) => `prices.yaml: ${e}`));
   const cases2 = resolve2(dir, "cases");
-  for (const entry of existsSync7(cases2) ? readdirSync6(cases2, { withFileTypes: true }) : []) {
+  for (const entry of existsSync10(cases2) ? readdirSync9(cases2, { withFileTypes: true }) : []) {
     if (!entry.isDirectory()) continue;
-    if (!existsSync7(resolve2(cases2, entry.name, "case.yaml"))) report.warnings.push(`cases/${entry.name}: se ignora, porque no tiene case.yaml`);
+    if (!existsSync10(resolve2(cases2, entry.name, "case.yaml"))) report.warnings.push(`cases/${entry.name}: se ignora, porque no tiene case.yaml`);
     else if (!/^[a-z0-9][a-z0-9-]*$/.test(entry.name)) report.warnings.push(`cases/${entry.name}: no se puede abrir. Usa min\xFAsculas, n\xFAmeros y guiones`);
   }
   return report;
 }
 function validateCases(dir) {
   const report = { errors: [], warnings: [] };
-  const root4 = resolve2(dir, "cases");
-  for (const name2 of existsSync7(root4) ? readdirSync6(root4).filter((f) => existsSync7(resolve2(root4, f, "case.yaml"))).sort() : []) {
+  const root5 = resolve2(dir, "cases");
+  for (const name2 of existsSync10(root5) ? readdirSync9(root5).filter((f) => existsSync10(resolve2(root5, f, "case.yaml"))).sort() : []) {
     const read2 = (file3) => {
-      const path = resolve2(root4, name2, file3);
-      if (!existsSync7(path)) return;
-      const text2 = readFileSync8(path, "utf8");
+      const path = resolve2(root5, name2, file3);
+      if (!existsSync10(path)) return;
+      const text3 = readFileSync11(path, "utf8");
       try {
-        return (0, import_yaml2.parse)(file3.endsWith(".md") ? /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/.exec(text2)?.[1] ?? "" : text2) ?? {};
+        return (0, import_yaml2.parse)(file3.endsWith(".md") ? /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/.exec(text3)?.[1] ?? "" : text3) ?? {};
       } catch (error) {
         report.errors.push(`cases/${name2}/${file3}: no es YAML v\xE1lido: ${error.message.split("\n")[0]}`);
       }
@@ -15851,8 +16365,8 @@ function validateCases(dir) {
     const add2 = (file3, errors) => report.errors.push(...errors.map((e) => `cases/${name2}/${file3}: ${e}`));
     const found = read2("case.yaml");
     if (found) add2("case.yaml", [...check("case", found), ...found.id && found.id !== name2 ? [`id: dice '${found.id}' y la carpeta se llama '${name2}'`] : []]);
-    const diagnosis = read2("diagnostico.yaml");
-    if (diagnosis && found?.validated !== false) add2("diagnostico.yaml", check("diagnosis", diagnosis));
+    const diagnosis2 = read2("diagnostico.yaml");
+    if (diagnosis2 && found?.validated !== false) add2("diagnostico.yaml", check("diagnosis", diagnosis2));
     const header = read2("postmortem.md");
     if (header && found?.closed) add2("postmortem.md", check("postmortem", Object.fromEntries(Object.entries(header).filter(([, v]) => v !== null && v !== ""))));
     else if (header) report.warnings.push(`cases/${name2}/postmortem.md: est\xE1 sin cargar`);
@@ -15880,9 +16394,9 @@ function validateCatalog(teams) {
 
 // src/ask.ts
 var day = 864e5;
-function hours(text2) {
-  const [, amount, unit] = /^(\d+)([mhd])$/.exec(text2) ?? [];
-  if (!amount) throw new UserError(`Duraci\xF3n no v\xE1lida: ${text2}`);
+function hours(text3) {
+  const [, amount, unit] = /^(\d+)([mhd])$/.exec(text3) ?? [];
+  if (!amount) throw new UserError(`Duraci\xF3n no v\xE1lida: ${text3}`);
   return Number(amount) * { m: 1 / 60, h: 1, d: 24 }[unit];
 }
 function readWindow(from, to, max) {
@@ -15905,8 +16419,8 @@ function csv(rows, columns2) {
   const cell = (value) => {
     if (value === null || value === void 0) return "";
     if (typeof value === "number") return String(Math.round(value * 100) / 100);
-    const text2 = typeof value === "object" ? JSON.stringify(value) : String(value);
-    return /[",\n\r]/.test(text2) ? `"${text2.replaceAll('"', '""')}"` : text2;
+    const text3 = typeof value === "object" ? JSON.stringify(value) : String(value);
+    return /[",\n\r]/.test(text3) ? `"${text3.replaceAll('"', '""')}"` : text3;
   };
   return [columns2, ...rows.map((r) => columns2.map((c) => r[c]))].map((line2) => line2.map(cell).join(",")).join("\n");
 }
@@ -15929,12 +16443,12 @@ function help(org2) {
 ${lines2.join("\n")}
 raw --query <consulta> [--out archivo.csv]: Consulta libre de solo lectura, en ${source.language}. La ventana y el tope los pone el sistema. \xDAsala solo si ninguna operaci\xF3n sirve. Con --out guarda los datos sin enmascarar en ese archivo local y solo muestra el n\xFAmero de filas.`;
 }
-async function measure(source, { org: org2, team: team2, budgets }, operation, { services, ...params2 }, window2, days = 1) {
+async function measure(source, { org: org2, team: team2, budgets }, operation, { services, ...params3 }, window2, days = 1) {
   const { columns: columns2 } = operations[operation];
   const targets = (services ?? "").split(",").filter(Boolean).map((name2) => target(name2.trim(), team2, org2));
   const query = {
     ...window2,
-    ...params2,
+    ...params3,
     base: shift(window2, days),
     gb: budgets.scan_limit_gb,
     workloads: targets.flatMap((t) => t.workloads),
@@ -15964,7 +16478,7 @@ async function ask(args) {
     const columns3 = [...new Set(result2.rows.flatMap(Object.keys))];
     if (!values.out) return `${head(result2, result2.rows.length, result2.window ?? window3)}
 ${csv(maskRows(result2.rows), columns3)}`;
-    writeFileSync5(values.out, `${csv(result2.rows, columns3)}
+    writeFileSync7(values.out, `${csv(result2.rows, columns3)}
 `, { mode: 384, flag: "wx" });
     return `${head(result2, result2.rows.length, result2.window ?? window3)}
 guardado en ${values.out}`;
@@ -15975,15 +16489,15 @@ guardado en ${values.out}`;
   if (missing?.length) throw new UserError(`Falta ${missing.map((p) => `--${p}`).join(", ")}`);
   const extra = ["services", "route", "client", "text", "trace", "endpoint", "owner", "filter", "success"].filter((p) => values[p] && !spec.needs?.includes(p) && !spec.accepts?.includes(p));
   if (extra.length) throw new UserError(`${operation} no usa ${extra.map((p) => `--${p}`).join(", ")}`);
-  const { route, client, text: text2, trace, endpoint, owner, filter, success } = values;
-  if (success && text2?.includes(success)) throw new UserError("--success y --text no pueden ser el mismo texto: elige uno que solo salga en el error");
+  const { route, client, text: text3, trace, endpoint: endpoint2, owner, filter, success } = values;
+  if (success && text3?.includes(success)) throw new UserError("--success y --text no pueden ser el mismo texto: elige uno que solo salga en el error");
   if (values.out && operation !== "affected") throw new UserError("--out solo sirve con raw y affected");
   if (!source.supports(operation)) throw new UserError(`La telemetr\xEDa de esta organizaci\xF3n no ofrece '${operation}'. Declara que no se pudo medir`);
   if (!/^[1-9]\d?$/.test(values.days)) throw new UserError("--days debe ser un n\xFAmero de d\xEDas");
   const recent = spec.current && !values.from && !values.to;
   const window2 = recent ? { from: new Date(Date.now() - day / 24).toISOString(), to: (/* @__PURE__ */ new Date()).toISOString() } : readWindow(values.from, values.to, spec.free ? void 0 : budgets.max_window);
-  const params2 = { services: values.services, route, client, text: text2, trace, endpoint, owner, filter, success };
-  const { rows, result, targets, window: measured } = await measure(source, { org: org2, team: team2, budgets }, operation, params2, window2, Number(values.days));
+  const params3 = { services: values.services, route, client, text: text3, trace, endpoint: endpoint2, owner, filter, success };
+  const { rows, result, targets, window: measured } = await measure(source, { org: org2, team: team2, budgets }, operation, params3, window2, Number(values.days));
   if (operation === "affected") return people(segments(cast(result.rows, spec.columns)), org2.timezone, (count) => head(result, count, measured), values.out);
   const columns2 = Object.keys(spec.columns);
   const summary = head(result, rows.length, measured);
@@ -16004,10 +16518,10 @@ function people(rows, zone, head, out) {
   const lines2 = [head(rows.length), csv(tally(rows), ["state", "people", "attempts"])];
   if (out) {
     const columns2 = { ...operations.affected.columns, state: "exact" };
-    mkdirSync5(out, { mode: 448 });
+    mkdirSync8(out, { mode: 448 });
     for (const [state, group] of states) {
-      const file3 = join10(out, `${state.replaceAll(" ", "_").replace("\xF3", "o")}.csv`);
-      writeFileSync5(file3, `${csv(group.map((r) => present(r, columns2, zone)), ["person", "state", "total", "first", "last", "later", "done"])}
+      const file3 = join13(out, `${state.replaceAll(" ", "_").replace("\xF3", "o")}.csv`);
+      writeFileSync7(file3, `${csv(group.map((r) => present(r, columns2, zone)), ["person", "state", "total", "first", "last", "later", "done"])}
 `, { mode: 384, flag: "wx" });
       lines2.push(`guardado en ${file3}`);
     }
@@ -16028,9 +16542,9 @@ var looks = {
   afectado: { fill: "#ffffff", stroke: ink, text: ink, label: "Afectado" },
   sano: { fill: "rgba(45,49,66,0.03)", stroke: "rgba(45,49,66,0.30)", text: muted, label: "Sin falla" }
 };
-var escape2 = (text2) => text2.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-function wrap(text2, size, max) {
-  const lines2 = text2.split(/(?<=[\s\-_/])|(?<=\.)(?=[a-z])|(?<=[a-z])(?=[A-Z])/).flatMap((part) => part.match(new RegExp(`.{1,${size}}`, "g")) ?? []).reduce((all, part) => {
+var escape2 = (text3) => text3.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+function wrap(text3, size, max) {
+  const lines2 = text3.split(/(?<=[\s\-_/])|(?<=\.)(?=[a-z])|(?<=[a-z])(?=[A-Z])/).flatMap((part) => part.match(new RegExp(`.{1,${size}}`, "g")) ?? []).reduce((all, part) => {
     if (all.length && (all.at(-1) + part).trimEnd().length <= size) all[all.length - 1] += part;
     else all.push(part);
     return all;
@@ -16038,8 +16552,8 @@ function wrap(text2, size, max) {
   if (lines2.length <= max) return lines2;
   return [...lines2.slice(0, max - 1), `${lines2[max - 1].slice(0, size - 1).trimEnd()}\u2026`];
 }
-function readSpec(text2) {
-  const lines2 = text2.split("\n").map((l) => l.trim()).filter(Boolean);
+function readSpec(text3) {
+  const lines2 = text3.split("\n").map((l) => l.trim()).filter(Boolean);
   const field2 = (name2) => lines2.find((l) => l.startsWith(`${name2}:`))?.slice(name2.length + 1).trim().replace(/^"(.*)"$/, "$1") || (() => {
     throw new UserError(`Falta ${name2}`);
   })();
@@ -16187,8 +16701,8 @@ ${legend.join("\n")}
 // src/evidence.ts
 var import_yaml3 = __toESM(require_dist(), 1);
 import { randomBytes } from "node:crypto";
-import { existsSync as existsSync8, mkdirSync as mkdirSync6, readdirSync as readdirSync7, readFileSync as readFileSync9, rmSync as rmSync3, statSync as statSync3, writeFileSync as writeFileSync6 } from "node:fs";
-import { join as join11 } from "node:path";
+import { existsSync as existsSync11, mkdirSync as mkdirSync9, readdirSync as readdirSync10, readFileSync as readFileSync12, rmSync as rmSync4, statSync as statSync4, writeFileSync as writeFileSync8 } from "node:fs";
+import { join as join14 } from "node:path";
 import { parseArgs as parseArgs2 } from "node:util";
 
 // src/triage.ts
@@ -16221,7 +16735,7 @@ function slowDependencies(usage2) {
       instance: group[0].instance,
       ms: Math.round(weighted(rows, "total", "ms") * 10) / 10,
       base_ms: Math.round(weighted(rows, "base", "base_ms") * 10) / 10,
-      loaded_by: loaded.map(({ service, total, base: base3 }) => ({ service, total, base: base3 })),
+      loaded_by: loaded.map(({ service: service2, total, base: base3 }) => ({ service: service2, total, base: base3 })),
       victims: rows.filter((r) => !loaded.includes(r) && r.ms > r.base_ms * 3).map((r) => r.service)
     };
   }).filter((d) => d.ms >= 5 && d.base_ms > 0 && d.ms > d.base_ms * 3);
@@ -16361,21 +16875,21 @@ var knob = /time-?out|pool|retr(?:y|ies)|circuit|rate-?limit|threads?\b|max-?(?:
 function excerpt(content, line2, around) {
   const all = content.split("\n");
   const from = Math.max(1, line2 - around);
-  return all.slice(from - 1, line2 + around).map((text2, i) => `${from + i}	${text2}`).join("\n");
+  return all.slice(from - 1, line2 + around).map((text3, i) => `${from + i}	${text3}`).join("\n");
 }
-var knobs = (content) => content.split("\n").flatMap((text2, i) => knob.test(text2) && !/^\s*(#|\/\/)/.test(text2) ? [`${i + 1}	${text2}`] : []).slice(0, 40).join("\n");
+var knobs = (content) => content.split("\n").flatMap((text3, i) => knob.test(text3) && !/^\s*(#|\/\/)/.test(text3) ? [`${i + 1}	${text3}`] : []).slice(0, 40).join("\n");
 function linked(content, files) {
   const names = new Set([...content.matchAll(/\b([A-Za-z]\w{3,})\b/g)].map(([, name2]) => name2[0].toUpperCase() + name2.slice(1)));
   const stem = (file3) => file3.split("/").at(-1).replace(/\.\w+$/, "");
   const rank = (file3) => /(response|dto|result)$/i.test(stem(file3)) ? 0 : /impl$/i.test(stem(file3)) ? 1 : /service$/i.test(stem(file3)) ? 2 : 3;
   return files.filter((f) => /\.\w+$/.test(f) && !/test/i.test(f) && names.has(stem(f).replace(/Impl$/, ""))).sort((a, b) => rank(a) - rank(b)).slice(0, 5);
 }
-var body = (content) => content.split("\n").map((text2, i) => `${i + 1}	${text2}`).filter((l) => !/^\d+\t\s*(import\b|package\b|from\b|using\b|$)/.test(l)).slice(0, 60).join("\n");
+var body = (content) => content.split("\n").map((text3, i) => `${i + 1}	${text3}`).filter((l) => !/^\d+\t\s*(import\b|package\b|from\b|using\b|$)/.test(l)).slice(0, 60).join("\n");
 async function facts(org2, team2, suspects) {
   const missing = [];
   const source = code(org2);
-  async function one({ service, version, samples, route }) {
-    const { repo, code_project: project, stack } = target(service, team2, org2);
+  async function one({ service: service2, version, samples, route }) {
+    const { repo, code_project: project, stack } = target(service2, team2, org2);
     if (!project) throw new UserError("no se conoce su proyecto de c\xF3digo");
     const spoken = language(stack);
     const built = version ? await source.version(project, version).catch(() => void 0) : void 0;
@@ -16393,7 +16907,7 @@ async function facts(org2, team2, suspects) {
     const parts = await Promise.all([
       ...files.filter((f) => spoken.config.test(f)).slice(0, 5).map(async (f) => [`${f}: tiempos, pools, reintentos y l\xEDmites`, knobs(await read3(f))]),
       ...flagged.map(async ({ file: file3, line: line2 }) => [`${file3}, l\xEDnea ${line2} se\xF1alada por el error`, excerpt(await read3(file3), line2, 14)]),
-      ...handled.map(({ file: file3, text: text2 }) => [`${file3}, atiende la ruta atacada`, text2]),
+      ...handled.map(({ file: file3, text: text3 }) => [`${file3}, atiende la ruta atacada`, text3]),
       ...behind.map(async (file3) => [`${file3}, usado por la ruta atacada`, body(await read3(file3))])
     ]);
     return [`# ${repo} | versi\xF3n ${version ?? "desconocida"} | commit ${built?.commit ?? "no resuelto: es la rama por defecto"}`, ...parts.filter(([, body2]) => body2).map(([title, body2]) => `## ${title}
@@ -16408,7 +16922,7 @@ ${body2}`)].join("\n");
 }
 
 // src/similar.ts
-var steady = (text2) => text2.replace(/\d{3,}/g, "#").replace(/\s+/g, " ").trim();
+var steady = (text3) => text3.replace(/\d{3,}/g, "#").replace(/\s+/g, " ").trim();
 var fingerprint = (candidates, errors) => [...new Set([...candidates.filter((c) => c.role === "origen posible").slice(0, 5).map((c) => `${c.type} @ ${c.where}`), ...errors.map((e) => `error @ ${e.service}: ${e.text}`)].map(steady))];
 var reviewed = ["aprobado", "corregido", "rechazado"];
 function mistake(c) {
@@ -16417,24 +16931,24 @@ function mistake(c) {
 }
 var words = (signals) => [...new Set(signals.flatMap((s) => s.split(/[\s@,|;:"'()[\]{}=]+/)).filter((w) => w.length >= 6 && /[a-z]/i.test(w)))].slice(0, 60);
 async function similar(signals, cases2) {
-  const known = cases2.filter((c) => reviewed.includes(c.status));
-  if (!known.length || !signals.length) return [];
+  const known2 = cases2.filter((c) => reviewed.includes(c.status));
+  if (!known2.length || !signals.length) return [];
   process.removeAllListeners("warning");
   const { DatabaseSync } = await import("node:sqlite");
   const db = new DatabaseSync(":memory:");
   db.exec("create table mark (id text, value text); create virtual table story using fts5(id unindexed, body, tokenize = 'unicode61 remove_diacritics 2')");
   const [mark, story] = [db.prepare("insert into mark values (?, ?)"), db.prepare("insert into story values (?, ?)")];
-  for (const c of known) {
+  for (const c of known2) {
     for (const value of c.fingerprint ?? []) mark.run(c.id, value);
     story.run(c.id, [c.title, c.origin, c.root_cause, c.signature, ...c.fingerprint ?? [], c.story].filter(Boolean).join("\n"));
   }
-  const hits = new Map(known.map((c) => [c.id, { cause: [], errors: [], loose: [] }]));
+  const hits = new Map(known2.map((c) => [c.id, { cause: [], errors: [], loose: [] }]));
   const same2 = db.prepare("select distinct id from mark where value = ?");
   const near = db.prepare("select id from story where story match ?");
   for (const s of signals) for (const { id } of same2.all(s)) hits.get(String(id))[s.startsWith("error @") ? "errors" : "cause"].push(s);
   for (const w of words(signals)) for (const { id } of near.all(`"${w}"`)) hits.get(String(id)).loose.push(w);
   db.close();
-  return known.map((c) => ({ c, ...hits.get(c.id) })).filter(({ cause, errors, loose }) => cause.length || errors.length || loose.length >= 2).sort((a, b) => b.cause.length - a.cause.length || b.errors.length - a.errors.length || b.loose.length - a.loose.length).slice(0, 3).map(({ c, cause, errors, loose }) => ({
+  return known2.map((c) => ({ c, ...hits.get(c.id) })).filter(({ cause, errors, loose }) => cause.length || errors.length || loose.length >= 2).sort((a, b) => b.cause.length - a.cause.length || b.errors.length - a.errors.length || b.loose.length - a.loose.length).slice(0, 3).map(({ c, cause, errors, loose }) => ({
     case: c.id,
     status: c.closed ? `${c.status}, con post-mortem` : c.status,
     type: c.type,
@@ -16445,10 +16959,10 @@ async function similar(signals, cases2) {
 }
 
 // src/evidence.ts
-var root2 = join11(home, "evidence");
+var root3 = join14(home, "evidence");
 var number = (value) => Number(value ?? 0);
 var quarter = 15 * 6e4;
-var hour = 36e5;
+var hour2 = 36e5;
 var lifetime3 = 7 * 864e5;
 function onsets(timeline) {
   return Object.values(Object.groupBy(timeline, (r) => String(r.service))).flatMap((rows) => {
@@ -16476,39 +16990,39 @@ var digest = {
   trail: (rows) => rows.slice(0, 15),
   "legit-impact": (rows) => rows.slice(0, 12)
 };
-var sectionsOf = (dir) => readdirSync7(dir).filter((f) => f.endsWith(".txt")).map((f) => f.replace(/\.txt$/, "")).filter((f) => f !== "resumen").join(", ");
+var sectionsOf = (dir) => readdirSync10(dir).filter((f) => f.endsWith(".txt")).map((f) => f.replace(/\.txt$/, "")).filter((f) => f !== "resumen").join(", ");
 function evidenceDir(id) {
-  const dir = join11(root2, slug(id, "el id de la evidencia"));
-  if (!existsSync8(dir)) throw new UserError(`No existe la evidencia '${id}'. Se guarda 7 d\xEDas`);
+  const dir = join14(root3, slug(id, "el id de la evidencia"));
+  if (!existsSync11(dir)) throw new UserError(`No existe la evidencia '${id}'. Se guarda 7 d\xEDas`);
   return dir;
 }
-var evidences = () => (existsSync8(root2) ? readdirSync7(root2) : []).filter((id) => existsSync8(join11(root2, id, "meta.json"))).map((id) => ({ id, meta: JSON.parse(readFileSync9(join11(root2, id, "meta.json"), "utf8")) }));
+var evidences = () => (existsSync11(root3) ? readdirSync10(root3) : []).filter((id) => existsSync11(join14(root3, id, "meta.json"))).map((id) => ({ id, meta: JSON.parse(readFileSync12(join14(root3, id, "meta.json"), "utf8")) }));
 function show(id, section) {
   const dir = evidenceDir(id);
-  const file3 = join11(dir, `${section ? slug(section, "la secci\xF3n") : "resumen"}.txt`);
-  if (!existsSync8(file3)) throw new UserError(`Esa evidencia no tiene la secci\xF3n '${section}'. Tiene: ${sectionsOf(dir)}`);
-  return readFileSync9(file3, "utf8").trimEnd();
+  const file3 = join14(dir, `${section ? slug(section, "la secci\xF3n") : "resumen"}.txt`);
+  if (!existsSync11(file3)) throw new UserError(`Esa evidencia no tiene la secci\xF3n '${section}'. Tiene: ${sectionsOf(dir)}`);
+  return readFileSync12(file3, "utf8").trimEnd();
 }
 var seen = (past) => past.length ? [`## casos parecidos ya revisados. Son hip\xF3tesis: compru\xE9balas con los datos de esta ventana. wrong_before es una causa que se propuso y no era
 ${csv(past, Object.keys(past[0]))}`] : [];
 function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
   const id = `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace(/\D/g, "")}-${randomBytes(2).toString("hex")}`;
-  const dir = join11(root2, id);
-  mkdirSync6(dir, { recursive: true, mode: 448 });
-  const source = recorder(inner, join11(dir, "operations"));
-  for (const old of readdirSync7(root2).map((f) => join11(root2, f))) if (Date.now() - statSync3(old).mtimeMs > lifetime3) rmSync3(old, { recursive: true, force: true });
-  const save = (name2, text2) => writeFileSync6(join11(dir, `${name2}.txt`), `${text2}
+  const dir = join14(root3, id);
+  mkdirSync9(dir, { recursive: true, mode: 448 });
+  const source = recorder(inner, join14(dir, "operations"));
+  for (const old of readdirSync10(root3).map((f) => join14(root3, f))) if (Date.now() - statSync4(old).mtimeMs > lifetime3) rmSync4(old, { recursive: true, force: true });
+  const save = (name2, text3) => writeFileSync8(join14(dir, `${name2}.txt`), `${text3}
 `, { mode: 384 });
   const missing = [];
   const cost = { gb: 0 };
   const at3 = Date.now();
-  const take = async (operation, params2, period = window2, name2 = operation, days = 1) => {
+  const take = async (operation, params3, period = window2, name2 = operation, days = 1) => {
     if (!source.supports(operation)) {
       missing.push(`${name2}: no disponible en esta organizaci\xF3n`);
       return [];
     }
     try {
-      const { rows, scanned_gb, incomplete } = await measure(source, context2, operation, params2, period, days);
+      const { rows, scanned_gb, incomplete } = await measure(source, context2, operation, params3, period, days);
       cost.gb += scanned_gb;
       if (incomplete) missing.push(`${name2}: incompleta, lleg\xF3 al tope de escaneo`);
       save(name2, csv(rows, Object.keys(operations[operation].columns)));
@@ -16519,11 +17033,11 @@ function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
       return [];
     }
   };
-  const finish = (text2, marks, started) => {
-    const meta = { ...window2, team: context2.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)], org: context2.org.org, session: session(), at: at3, kind };
-    writeFileSync6(join11(dir, "meta.json"), JSON.stringify(meta), { mode: 384 });
-    save("resumen", text2);
-    return text2;
+  const finish = (text3, marks, started) => {
+    const meta = { ...window2, team: context2.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)], org: context2.org.org, session: session(), at: at3, kind, attack: marks.some((m) => m.startsWith("ataque @")) };
+    writeFileSync8(join14(dir, "meta.json"), JSON.stringify(meta), { mode: 384 });
+    save("resumen", text3);
+    return text3;
   };
   const alike = (marks) => similar(marks, allCases()).catch((error) => {
     missing.push(`casos parecidos: ${error.message.slice(0, 160)}`);
@@ -16552,8 +17066,8 @@ async function follow(attack, i, take, window2, attacked2, zone) {
   const [client] = await take("clients", { services: attacked2 }, window2, `clients-${i + 1}`);
   if (!client) return [[`cliente nuevo en ${attacked2}`, []]];
   const marker = String(client.client);
-  const from = new Date(Date.parse(window2.from) - 3 * hour).toISOString();
-  const to = new Date(Math.min(Date.now(), Date.parse(window2.to) + 3 * hour)).toISOString();
+  const from = new Date(Date.parse(window2.from) - 3 * hour2).toISOString();
+  const to = new Date(Math.min(Date.now(), Date.parse(window2.to) + 3 * hour2)).toISOString();
   const [impact, ...spans] = await Promise.all([
     take("legit-impact", { services: attacked2, client: marker }, window2, `legit-impact-${i + 1}`),
     take("timeline", { services: attacked2, client: marker }, { from, to: window2.from }, `actividad-antes-${i + 1}`),
@@ -16647,25 +17161,25 @@ async function evidence(args) {
   sections2.push(...followed);
   const incident = Boolean(started.length || attacks.length || candidates.some((c) => c.role === "origen posible"));
   const callers = attacks.length ? [] : slowProviders(measured.get("outbound")).filter((r) => String(r.destination).includes(".")).slice(0, 1).map((r) => plain2(r.service));
-  const suspects = [.../* @__PURE__ */ new Set([...attacks.map((a) => plain2(a.service)), ...callers, ...started.map((r) => plain2(r.service))])].slice(0, 3).map((service) => ({
-    service,
-    version: measured.get("deployments").filter((r) => plain2(r.service) === service).map((r) => String(r.version)).at(-1),
-    samples: samples.flat().filter((r) => plain2(r.service) === service).map((r) => String(r.content)),
-    route: attacks.find((a) => plain2(a.service) === service)?.endpoint
+  const suspects = [.../* @__PURE__ */ new Set([...attacks.map((a) => plain2(a.service)), ...callers, ...started.map((r) => plain2(r.service))])].slice(0, 3).map((service2) => ({
+    service: service2,
+    version: measured.get("deployments").filter((r) => plain2(r.service) === service2).map((r) => String(r.version)).at(-1),
+    samples: samples.flat().filter((r) => plain2(r.service) === service2).map((r) => String(r.content)),
+    route: attacks.find((a) => plain2(a.service) === service2)?.endpoint
   }));
   if (process.env.OPS_COPILOT_CASE) missing.push("c\xF3digo: no se lee al repetir un caso");
   else if (incident && org2.modules.code && suspects.length) {
-    const { text: text3, missing: unread } = await facts(org2, team2, suspects);
+    const { text: text4, missing: unread } = await facts(org2, team2, suspects);
     missing.push(...unread);
-    if (text3) save("codigo", text3);
+    if (text4) save("codigo", text4);
   }
   const marks = fingerprint(candidates, fresh.map((r) => ({ service: plain2(r.service), text: fragment(r.signature) })));
   const past = incident ? await alike(marks) : [];
-  const known = new Set(team2.services.map((s) => s.name));
-  const strangers = discovered.filter((name2) => !known.has(name2));
+  const known2 = new Set(team2.services.map((s) => s.name));
+  const strangers = discovered.filter((name2) => !known2.has(name2));
   if (strangers.length) sections2.push(["due\xF1o de servicios fuera del equipo", await take("owner", { services: strangers.join(",") })]);
   const drift = { discovered_outside_flow: discovered.filter((name2) => !named.includes(name2)), hops_without_traffic: found.length ? (flow?.hops ?? []).filter((h) => !discovered.includes(h)) : void 0 };
-  const text2 = [
+  const text3 = [
     `evidencia ${id} | ${local(window2.from, zone)} a ${local(window2.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
     `incidente medido: ${incident ? "s\xED" : "no. Ning\xFAn servicio se degrad\xF3 y ninguna regla encontr\xF3 una causa en esta ventana"}`,
     ...status(followed),
@@ -16686,18 +17200,18 @@ ${missing.join("\n") || "nada"}`,
     `Solo aparece lo an\xF3malo. Tabla completa: evidence --id ${id} --section <secci\xF3n>. Secciones: ${sectionsOf(dir)}`,
     ...incident ? [] : [stop]
   ].join("\n\n");
-  return finish(text2, marks, started[0] && local(String(started[0].since), zone));
+  return finish(text3, marks, started[0] && local(String(started[0].since), zone));
 }
 
 // src/repo.ts
-import { execFileSync } from "node:child_process";
-import { existsSync as existsSync9, readFileSync as readFileSync10, writeFileSync as writeFileSync7 } from "node:fs";
-import { join as join12 } from "node:path";
+import { execFileSync as execFileSync2 } from "node:child_process";
+import { existsSync as existsSync12, readFileSync as readFileSync13, writeFileSync as writeFileSync9 } from "node:fs";
+import { join as join15 } from "node:path";
 var ignored = [".DS_Store"];
 var limits = { push: 3e5, pull: 8e3 };
 var quiet = { ...process.env, GIT_TERMINAL_PROMPT: "0" };
-var git = (dir, ...args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", timeout: limits[args[0]] ?? 15e3, stdio: ["ignore", "pipe", "ignore"], env: quiet }).trim();
-var attempt = (action2) => {
+var git = (dir, ...args) => execFileSync2("git", ["-C", dir, ...args], { encoding: "utf8", timeout: limits[args[0]] ?? 15e3, stdio: ["ignore", "pipe", "ignore"], env: quiet }).trim();
+var attempt2 = (action2) => {
   try {
     action2();
     return true;
@@ -16706,7 +17220,7 @@ var attempt = (action2) => {
   }
 };
 var remoteOf = (dir) => {
-  if (!existsSync9(join12(dir, ".git"))) return void 0;
+  if (!existsSync12(join15(dir, ".git"))) return void 0;
   try {
     return git(dir, "remote", "get-url", "origin").replace(/\/\/[^/@]*@/, "//");
   } catch {
@@ -16714,15 +17228,15 @@ var remoteOf = (dir) => {
   }
 };
 function protect(dir) {
-  const file3 = join12(dir, ".gitignore");
-  const lines2 = existsSync9(file3) ? readFileSync10(file3, "utf8").split("\n").filter(Boolean) : [];
+  const file3 = join15(dir, ".gitignore");
+  const lines2 = existsSync12(file3) ? readFileSync13(file3, "utf8").split("\n").filter(Boolean) : [];
   const missing = ignored.filter((l) => !lines2.includes(l));
-  if (missing.length) writeFileSync7(file3, `${[...lines2, ...missing].join("\n")}
+  if (missing.length) writeFileSync9(file3, `${[...lines2, ...missing].join("\n")}
 `);
 }
 function pull(dir) {
-  if (attempt(() => git(dir, "pull", "--rebase", "--autostash", "--quiet"))) return true;
-  if (existsSync9(join12(dir, ".git", "rebase-merge")) || existsSync9(join12(dir, ".git", "rebase-apply"))) attempt(() => git(dir, "rebase", "--abort"));
+  if (attempt2(() => git(dir, "pull", "--rebase", "--autostash", "--quiet"))) return true;
+  if (existsSync12(join15(dir, ".git", "rebase-merge")) || existsSync12(join15(dir, ".git", "rebase-apply"))) attempt2(() => git(dir, "rebase", "--abort"));
   return false;
 }
 function publish(dir, paths, message) {
@@ -16730,7 +17244,7 @@ function publish(dir, paths, message) {
   if (!remote) return "guardado solo en esta m\xE1quina: la organizaci\xF3n no tiene repositorio remoto";
   protect(dir);
   const pending = `guardado en esta m\xE1quina, pero no se pudo subir a ${remote}. Se sube con el pr\xF3ximo caso o con org push`;
-  const committed = attempt(() => {
+  const committed = attempt2(() => {
     git(dir, "add", "--", ".gitignore", ...paths);
     if (git(dir, "status", "--porcelain", "--", ".gitignore", ...paths)) git(dir, "commit", "--quiet", "-m", message, "--", ".gitignore", ...paths);
   });
@@ -16738,11 +17252,11 @@ function publish(dir, paths, message) {
   return push(dir) ? `subido a ${remote}` : pending;
 }
 var push = (dir) => {
-  const send = () => attempt(() => git(dir, "push", "--quiet", "-u", "origin", "HEAD"));
+  const send = () => attempt2(() => git(dir, "push", "--quiet", "-u", "origin", "HEAD"));
   return send() || pull(dir) && send();
 };
 var webUrl = (url) => url.replace(/^(?:ssh:\/\/)?git@([^:/]+)[:/]/, "https://$1/").replace(/\/\/[^/@]*@/, "//");
-var isPublic = (url) => /^https?:/.test(webUrl(url)) && attempt(() => execFileSync("git", ["-c", "credential.helper=", "ls-remote", "--heads", "--", webUrl(url)], { timeout: 15e3, stdio: "ignore", env: { ...quiet, GIT_ASKPASS: "true" } }));
+var isPublic = (url) => /^https?:/.test(webUrl(url)) && attempt2(() => execFileSync2("git", ["-c", "credential.helper=", "ls-remote", "--heads", "--", webUrl(url)], { timeout: 15e3, stdio: "ignore", env: { ...quiet, GIT_ASKPASS: "true" } }));
 function link(dir, url, org2) {
   if (!url) throw new UserError("Indica la url del repositorio privado");
   if (remoteOf(dir)) throw new UserError(`La organizaci\xF3n ya usa ${remoteOf(dir)}`);
@@ -16754,50 +17268,50 @@ function link(dir, url, org2) {
     throw new UserError("No se pudo leer ese repositorio. Revisa la url y tu acceso");
   }
   if (heads) throw new UserError("Ese repositorio ya tiene contenido. Si es el de tu organizaci\xF3n, \xFAnete con org add <url>");
-  if (!existsSync9(join12(dir, ".git"))) git(dir, "init", "--quiet", "-b", "main");
+  if (!existsSync12(join15(dir, ".git"))) git(dir, "init", "--quiet", "-b", "main");
   protect(dir);
   git(dir, "remote", "add", "origin", url);
-  git(dir, "add", "--", ...[".gitignore", "org.yaml", "teams", "cases"].filter((p) => existsSync9(join12(dir, p))));
+  git(dir, "add", "--", ...[".gitignore", "org.yaml", "teams", "cases"].filter((p) => existsSync12(join15(dir, p))));
   if (git(dir, "status", "--porcelain", "--untracked-files=no")) git(dir, "commit", "--quiet", "-m", `Organizaci\xF3n ${org2}`);
   if (!push(dir)) throw new UserError(`Qued\xF3 enlazado, pero no se pudo subir. Revisa tu permiso de escritura y ejecuta org push`);
   return `subido a ${remoteOf(dir)}`;
 }
 
 // src/cases.ts
-var root3 = () => join13(orgDir(), "cases");
-var caseDir2 = (id) => join13(root3(), id);
+var root4 = () => join16(orgDir(), "cases");
+var caseDir2 = (id) => join16(root4(), id);
 function readCase(id) {
-  const file3 = join13(caseDir2(slug(id, "el caso")), "case.yaml");
-  if (!existsSync10(file3)) throw new UserError(`No existe el caso '${id}'. M\xEDralos con case list`);
+  const file3 = join16(caseDir2(slug(id, "el caso")), "case.yaml");
+  if (!existsSync13(file3)) throw new UserError(`No existe el caso '${id}'. M\xEDralos con case list`);
   return load(file3);
 }
-var writeCase = (c) => writeFileSync8(join13(caseDir2(c.id), "case.yaml"), (0, import_yaml4.stringify)(c, { lineWidth: 0 }));
-var publishCase = (id) => publish(orgDir(), [join13("cases", id)], `caso ${id}`);
+var writeCase = (c) => writeFileSync10(join16(caseDir2(c.id), "case.yaml"), (0, import_yaml4.stringify)(c, { lineWidth: 0 }));
+var publishCase = (id) => publish(orgDir(), [join16("cases", id)], `caso ${id}`);
 function allCases() {
-  if (!existsSync10(root3())) return [];
-  return readdirSync8(root3()).filter((f) => existsSync10(join13(caseDir2(f), "case.yaml"))).sort().map((f) => {
-    const text2 = join13(caseDir2(f), "postmortem.md");
-    return { ...load(join13(caseDir2(f), "case.yaml")), id: f, story: existsSync10(text2) ? readFileSync11(text2, "utf8") : "" };
+  if (!existsSync13(root4())) return [];
+  return readdirSync11(root4()).filter((f) => existsSync13(join16(caseDir2(f), "case.yaml"))).sort().map((f) => {
+    const text3 = join16(caseDir2(f), "postmortem.md");
+    return { ...load(join16(caseDir2(f), "case.yaml")), id: f, story: existsSync13(text3) ? readFileSync14(text3, "utf8") : "" };
   });
 }
 function free(name2) {
   let id = name2;
-  for (let n2 = 2; existsSync10(caseDir2(id)); n2++) id = `${name2}-${n2}`;
+  for (let n2 = 2; existsSync13(caseDir2(id)); n2++) id = `${name2}-${n2}`;
   return id;
 }
 function storeCase(evidence2, header, files) {
   const saved = allCases().find((c) => c.evidence === evidence2)?.id;
   const dir = saved ? void 0 : evidenceDir(evidence2);
-  const meta = dir ? JSON.parse(readFileSync11(join13(dir, "meta.json"), "utf8")) : void 0;
+  const meta = dir ? JSON.parse(readFileSync14(join16(dir, "meta.json"), "utf8")) : void 0;
   const zone = loadOrg().timezone;
   const id = saved ?? free(`${local(meta.from, zone).slice(0, 16).replace("T", "-").replace(":", "")}-${meta.flow ?? "revision"}`);
   const folder = caseDir2(id);
-  mkdirSync7(folder, { recursive: true });
+  mkdirSync10(folder, { recursive: true });
   const before = saved ? readCase(saved) : { schema_version: 1, id, status: "propuesto", team: meta.team, flow: meta.flow, window: { from: local(meta.from, zone), to: local(meta.to, zone) }, evidence: evidence2, by: userInfo().username, scanned_gb: meta.gb, started_at: meta.started, fingerprint: meta.fingerprint };
   if (before.status === "propuesto") writeCase({ ...before, ...header });
-  if (dir) cpSync(join13(dir, "operations"), join13(folder, "operations"), { recursive: true });
-  for (const [name2, text2] of Object.entries(files)) writeFileSync8(join13(folder, name2), text2);
-  return [`caso: ${folder}`, ...Object.keys(files).filter((f) => !f.endsWith(".yaml")).map((f) => `${f.startsWith("diagrama") ? "diagrama" : "diagn\xF3stico"}: ${join13(folder, f)}`), publishCase(id)].join("\n");
+  if (dir) cpSync(join16(dir, "operations"), join16(folder, "operations"), { recursive: true });
+  for (const [name2, text3] of Object.entries(files)) writeFileSync10(join16(folder, name2), text3);
+  return [`caso: ${folder}`, ...Object.keys(files).filter((f) => !f.endsWith(".yaml")).map((f) => `${f.startsWith("diagrama") ? "diagrama" : "diagn\xF3stico"}: ${join16(folder, f)}`), publishCase(id)].join("\n");
 }
 function saveCase(args, input) {
   const option = { type: "string" };
@@ -16806,8 +17320,8 @@ function saveCase(args, input) {
   if (values.attach) {
     const saved = allCases().find((c) => c.evidence === values.evidence);
     if (!saved) throw new UserError("Ese diagn\xF3stico no tiene un caso guardado");
-    if (extname(values.attach) !== ".html" || !existsSync10(values.attach)) throw new UserError("--attach lleva un archivo .html que exista");
-    const file3 = join13(caseDir2(saved.id), "diagrama-detallado.html");
+    if (extname(values.attach) !== ".html" || !existsSync13(values.attach)) throw new UserError("--attach lleva un archivo .html que exista");
+    const file3 = join16(caseDir2(saved.id), "diagrama-detallado.html");
     copyFileSync(values.attach, file3);
     return [`caso: ${caseDir2(saved.id)}`, `diagrama: ${file3}`, publishCase(saved.id)].join("\n");
   }
@@ -16817,8 +17331,8 @@ function saveCase(args, input) {
 
 // src/cost/report.ts
 var import_yaml5 = __toESM(require_dist(), 1);
-import { existsSync as existsSync12, mkdirSync as mkdirSync8, readdirSync as readdirSync9, readFileSync as readFileSync12, writeFileSync as writeFileSync9 } from "node:fs";
-import { join as join15 } from "node:path";
+import { existsSync as existsSync15, mkdirSync as mkdirSync11, readdirSync as readdirSync12, readFileSync as readFileSync15, writeFileSync as writeFileSync11 } from "node:fs";
+import { join as join18 } from "node:path";
 import { parseArgs as parseArgs4 } from "node:util";
 
 // src/template.ts
@@ -16833,7 +17347,7 @@ function note2(schema, required2) {
 function render(schema, values, indent, picks) {
   return Object.entries(schema.properties ?? {}).flatMap(([key, raw]) => {
     const child = deref(raw);
-    const isModule = Boolean(schema.properties?.telemetry) && key in moduleSchemas;
+    const isModule = Boolean(schema.properties?.telemetry && schema.properties.code) && key in moduleSchemas;
     if (isModule && !picks[key]) return [];
     const lines2 = [`${indent}# ${note2(child, schema.required?.includes(key) ?? false)}`];
     const module = child["x-module"];
@@ -16872,11 +17386,11 @@ var prompt = (t) => t.input + t.cache_read + t.cache_write_5m + t.cache_write_1h
 var add = (all, t) => Object.fromEntries(Object.keys(none).map((k) => [k, all[k] + t[k]]));
 
 // src/cost/prices.ts
-import { existsSync as existsSync11 } from "node:fs";
-import { join as join14 } from "node:path";
-var pricesFiles = () => [join14(orgDir(), "prices.yaml"), join14(home, "prices.yaml")];
+import { existsSync as existsSync14 } from "node:fs";
+import { join as join17 } from "node:path";
+var pricesFiles = () => [join17(orgDir(), "prices.yaml"), join17(home, "prices.yaml")];
 function loadPrices() {
-  const file3 = pricesFiles().find((f) => existsSync11(f));
+  const file3 = pricesFiles().find((f) => existsSync14(f));
   if (!file3) return;
   const data = load(file3);
   const errors = check("prices", data);
@@ -16895,7 +17409,7 @@ function charge(use, prices) {
 
 // src/cost/report.ts
 var round2 = (value, digits = 4) => Number(value.toFixed(digits));
-var history = (org2 = readConfig().org) => join15(home, "history", org2);
+var history = (org2 = readConfig().org) => join18(home, "history", org2);
 function shares(uses2, by, prices) {
   return Object.entries(Object.groupBy(uses2, (u) => u[by])).map(([name2, own]) => {
     const amounts = own.map((u) => charge(u, prices));
@@ -16913,7 +17427,7 @@ function spentBy(all, prices) {
 function compute(reading, all, prices) {
   const models = shares(reading.uses, "model", prices);
   const missing = models.filter((m) => m.amount === null).map((m) => m.name);
-  const known = models.length > 0 && !missing.length;
+  const known2 = models.length > 0 && !missing.length;
   return {
     environment: reading.environment,
     seconds: Math.round((reading.to - reading.from) / 1e3),
@@ -16922,7 +17436,7 @@ function compute(reading, all, prices) {
     models,
     agents: shares(reading.uses, "agent", prices),
     sources: spentBy(all, prices),
-    money: { amount: known ? round2(models.reduce((n2, m) => n2 + m.amount, 0)) : null, currency: prices?.currency, status: known ? "estimado" : "no disponible", billing: prices?.billing, prices: prices?.version, without_price: missing }
+    money: { amount: known2 ? round2(models.reduce((n2, m) => n2 + m.amount, 0)) : null, currency: prices?.currency, status: known2 ? "estimado" : "no disponible", billing: prices?.billing, prices: prices?.version, without_price: missing }
   };
 }
 var whole = (value) => Math.round(value).toLocaleString("es").replace(/\u00a0/g, ".");
@@ -16980,8 +17494,8 @@ function settle(event, own) {
       ...compute(reading, calls(event.session_id, reading.from, reading.open ? Date.now() : reading.to), prices),
       context_window_tokens: event.context_window?.context_window_size
     };
-    mkdirSync8(history(), { recursive: true, mode: 448 });
-    writeFileSync9(join15(history(), `${id}.json`), JSON.stringify(cost), { mode: 384 });
+    mkdirSync11(history(), { recursive: true, mode: 448 });
+    writeFileSync11(join18(history(), `${id}.json`), JSON.stringify(cost), { mode: 384 });
     if (cost.case) keep(cost);
     if (reading.open && !event.background_tasks?.some((t) => t.status === "running")) shown = line(cost);
   }
@@ -16992,8 +17506,8 @@ function keep(cost) {
   const saved = readCase(id);
   const { money, tokens, seconds, models, environment } = cost;
   writeCase({ ...saved, cost: { ...money, tokens, seconds, models: models.map((m) => m.name), environment } });
-  const file3 = join15(caseDir2(id), "diagnostico.md");
-  if (existsSync12(file3)) writeFileSync9(file3, `${readFileSync12(file3, "utf8").replace(/\n## Costo\n[\s\S]*$/, "").trimEnd()}
+  const file3 = join18(caseDir2(id), "diagnostico.md");
+  if (existsSync15(file3)) writeFileSync11(file3, `${readFileSync15(file3, "utf8").replace(/\n## Costo\n[\s\S]*$/, "").trimEnd()}
 
 ## Costo
 
@@ -17002,7 +17516,7 @@ ${line(cost)}
 }
 function records() {
   const dir = history();
-  return existsSync12(dir) ? readdirSync9(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync12(join15(dir, f), "utf8"))).sort((a, b) => a.at.localeCompare(b.at)) : [];
+  return existsSync15(dir) ? readdirSync12(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync15(join18(dir, f), "utf8"))).sort((a, b) => a.at.localeCompare(b.at)) : [];
 }
 var groups = {
   tipo: (c) => c.type,
@@ -17015,11 +17529,11 @@ function costCommand(args) {
   const option = { type: "string" };
   const { values, positionals: [verb = "last", name2] } = parseArgs4({ args, allowPositionals: true, options: { by: { type: "string", default: "tipo" }, from: option, to: option } });
   if (verb === "prices") {
-    const found = pricesFiles().find((f) => existsSync12(f));
+    const found = pricesFiles().find((f) => existsSync15(f));
     if (name2 !== "new") return found ? `${found}, versi\xF3n ${loadPrices().version}` : "no hay tabla de precios: el costo sale como no disponible. Cr\xE9ala con cost prices new";
     if (found) throw new UserError(`Ya existe ${found}`);
     const file3 = pricesFiles()[0];
-    writeFileSync9(file3, template(pricesSchema, {}));
+    writeFileSync11(file3, template(pricesSchema, {}));
     return file3;
   }
   const all = records();
@@ -17034,7 +17548,7 @@ ${(0, import_yaml5.stringify)(found, { lineWidth: 0 }).trimEnd()}`;
   const group = groups[values.by];
   if (!group) throw new UserError(`--by lleva ${Object.keys(groups).join(", ")}`);
   const zone = loadOrg().timezone;
-  const status2 = new Map(allCases().map((c) => [c.id, c.status]));
+  const status3 = new Map(allCases().map((c) => [c.id, c.status]));
   const shown = all.filter((c) => (!values.from || c.at >= new Date(values.from).toISOString()) && (!values.to || c.at <= new Date(values.to).toISOString()));
   const rows = Object.entries(Object.groupBy(shown, (c) => `${group(c, zone)}|${c.money.currency ?? ""}`)).map(([key, own]) => {
     const priced = own.filter((c) => c.money.amount !== null);
@@ -17042,7 +17556,7 @@ ${(0, import_yaml5.stringify)(found, { lineWidth: 0 }).trimEnd()}`;
     return {
       [values.by]: key.split("|")[0],
       diagnosticos: own.length,
-      aprobados: own.filter((c) => ["aprobado", "corregido"].includes(status2.get(c.case ?? "") ?? "")).length,
+      aprobados: own.filter((c) => ["aprobado", "corregido"].includes(status3.get(c.case ?? "") ?? "")).length,
       moneda: key.split("|")[1],
       total: priced.length ? total : "no disponible",
       promedio: priced.length ? total / priced.length : "",
@@ -17056,8 +17570,8 @@ ${(0, import_yaml5.stringify)(found, { lineWidth: 0 }).trimEnd()}`;
 
 // src/diagnosis.ts
 var import_yaml6 = __toESM(require_dist(), 1);
-import { existsSync as existsSync13, readFileSync as readFileSync13, writeFileSync as writeFileSync10 } from "node:fs";
-import { join as join16 } from "node:path";
+import { existsSync as existsSync16, readFileSync as readFileSync16, writeFileSync as writeFileSync12 } from "node:fs";
+import { join as join19 } from "node:path";
 import { parseArgs as parseArgs5 } from "node:util";
 var retries = 2;
 var attacked = (d) => d.type === "ataque" || d.type === "mixto";
@@ -17075,8 +17589,8 @@ function review(data, { sections: sections2, missing }) {
   if (d.confidence === "alta" && relevant.length) errors.push(`confidence: no puede ser alta si '${relevant[0].what}' afecta una conclusi\xF3n. B\xE1jala, o quita affects si no la cambia`);
   if (d.confidence === "alta" && d.contradictions?.length) errors.push("confidence: no puede ser alta con contradicciones sin resolver");
   if (d.confidence === "alta" && d.cause.type === "sin determinar") errors.push("confidence: no puede ser alta sin una causa");
-  const known = [...sections2, "triage", "causas candidatas", "codigo", "casos parecidos", "persona"];
-  for (const [i, { source }] of d.facts.entries()) if (!known.some((s) => source.toLowerCase().includes(s.toLowerCase()))) errors.push(`facts.${i}.source: '${source}' no est\xE1 en la evidencia. Usa una de estas: ${known.join(", ")}`);
+  const known2 = [...sections2, "triage", "causas candidatas", "codigo", "casos parecidos", "persona"];
+  for (const [i, { source }] of d.facts.entries()) if (!known2.some((s) => source.toLowerCase().includes(s.toLowerCase()))) errors.push(`facts.${i}.source: '${source}' no est\xE1 en la evidencia. Usa una de estas: ${known2.join(", ")}`);
   const told = JSON.stringify(d.missing).toLowerCase();
   for (const gap2 of missing.filter((g) => !unavailable(g))) if (!told.includes(nameOf(gap2).toLowerCase())) errors.push(`missing: falta reportar '${nameOf(gap2)}'. La evidencia dice: ${gap2}`);
   if (d.diagram) {
@@ -17118,30 +17632,30 @@ function saveDiagnosis(args, input) {
   const { values } = parseArgs5({ args, options: { evidence: { type: "string" } } });
   if (!values.evidence) throw new UserError("Indica --evidence <id>");
   const dir = evidenceDir(values.evidence);
-  const meta = JSON.parse(readFileSync13(join16(dir, "meta.json"), "utf8"));
+  const meta = JSON.parse(readFileSync16(join19(dir, "meta.json"), "utf8"));
   const zone = loadOrg().timezone;
   const window2 = `${local(meta.from, zone)} a ${local(meta.to, zone)}`;
-  const text2 = mask(input()).replace(/^```\w*\n|\n```\s*$/g, "");
+  const text3 = mask(input()).replace(/^```\w*\n|\n```\s*$/g, "");
   const gaps = meta.missing ?? [];
   let data;
   let errors;
   try {
-    data = (0, import_yaml6.parse)(text2);
+    data = (0, import_yaml6.parse)(text3);
     errors = review(data, { sections: sectionsOf(dir).split(", "), missing: gaps });
   } catch (error) {
     errors = [`No es YAML v\xE1lido: ${error.message.split("\n")[0]}. Pon entre comillas los textos con dos puntos`];
   }
-  const tries = join16(dir, "intentos");
-  const used = existsSync13(tries) ? Number(readFileSync13(tries, "utf8")) : 0;
+  const tries = join19(dir, "intentos");
+  const used = existsSync16(tries) ? Number(readFileSync16(tries, "utf8")) : 0;
   if (errors.length && used < retries) {
-    writeFileSync10(tries, String(used + 1), { mode: 384 });
+    writeFileSync12(tries, String(used + 1), { mode: 384 });
     throw new UserError(`El diagn\xF3stico no es v\xE1lido. Corrige y repite el comando completo (quedan ${retries - used - 1 || "0"} correcciones; despu\xE9s se guarda sin validar):
 ${errors.map((e) => `- ${e}`).join("\n")}`);
   }
   const usable = !check("diagnosis", data).length;
   const body2 = usable ? render2(data, meta, window2, gaps.filter(unavailable)) : `# Diagn\xF3stico sin validar
 
-${text2}`;
+${text3}`;
   const warning = errors.length ? `> **No validado.** El formato no cumple el contrato, rev\xEDsalo antes de usarlo:
 ${errors.map((e) => `> - ${e}`).join("\n")}
 
@@ -17162,7 +17676,7 @@ ${errors.map((e) => `> - ${e}`).join("\n")}
 }
 
 // src/live.ts
-async function attempt2(what, report, run) {
+async function attempt3(what, report, run) {
   try {
     return new Set(await run());
   } catch (error) {
@@ -17172,12 +17686,12 @@ async function attempt2(what, report, run) {
 async function validateLive(org2, team2) {
   const report = { errors: [], warnings: [] };
   const services = team2.services.map((s) => resolveService(s, team2, org2));
-  const running = await attempt2("la telemetr\xEDa", report, () => telemetry(org2).workloads());
+  const running = edgeOnly(org2) ? void 0 : await attempt3("la telemetr\xEDa", report, () => telemetry(org2).workloads());
   for (const s of running ? services : []) if (!running.has(s.workload)) report.errors.push(`services.${s.name}: no existe el workload '${s.workload}' en la telemetr\xEDa`);
   if (!org2.modules.code) return report;
   const source = code(org2);
   for (const project of new Set(services.map((s) => s.code_project).filter((p) => p !== void 0))) {
-    const found = await attempt2(`el proyecto ${project}`, report, () => source.repos(project));
+    const found = await attempt3(`el proyecto ${project}`, report, () => source.repos(project));
     for (const s of found ? services : []) if (s.code_project === project && !found.has(s.repo)) report.errors.push(`services.${s.name}: no existe el repo '${s.repo}' en ${project}`);
   }
   return report;
@@ -17233,8 +17747,209 @@ function migrateTeam(v1) {
   };
 }
 
-// src/inspect.ts
+// src/network/ask.ts
+import { execFileSync as execFileSync3 } from "node:child_process";
+import { mkdirSync as mkdirSync12, readFileSync as readFileSync17, existsSync as existsSync17, writeFileSync as writeFileSync13 } from "node:fs";
+import { join as join20 } from "node:path";
+import { createInterface } from "node:readline/promises";
+import { Writable } from "node:stream";
 import { parseArgs as parseArgs6 } from "node:util";
+var tokenUrl = `https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=${encodeURIComponent(JSON.stringify([{ key: "account_analytics", type: "read" }]))}&accountId=${encodeURIComponent("*")}&zoneId=all&name=ops-copilot`;
+var params2 = ["host", "route", "ip", "client", "action", "ray", "by"];
+var gapLines = (gaps) => gaps.map((g) => `${g.what}: ${g.why}. ${g.detail}${g.alternative ? `. Se us\xF3 ${g.alternative}` : ""}`);
+var stateFile = (org2) => join20(home, "network", `${org2}.json`);
+var readState = (org2) => existsSync17(stateFile(org2)) ? JSON.parse(readFileSync17(stateFile(org2), "utf8")) : {};
+function configured() {
+  const org2 = loadOrg();
+  if (!org2.modules.network) throw new UserError("La organizaci\xF3n no tiene m\xF3dulo de red. Agrega modules.network en org.yaml con sus zonas, o sigue sin \xE9l");
+  return org2;
+}
+var setNetwork = (org2, value) => {
+  const config = readConfig();
+  writeConfig({ ...config, network: { ...config.network, [org2]: value } });
+};
+function expiry(org2, now2 = Date.now()) {
+  const date = readConfig().network?.[org2]?.expires;
+  if (!date) return;
+  const days = Math.ceil((Date.parse(date) - now2) / 864e5);
+  if (days < 0) return `el token de red venci\xF3 el ${date}: renu\xE9valo con network login`;
+  if (days <= 14) return `el token de red vence el ${date}: renu\xE9valo con network login`;
+}
+var probe = (org2, token) => cloudflare(org2.modules.network.config, { token: () => token, dir: join20(home, "cache", `${org2.org}-red`) });
+async function hidden(question) {
+  if (!process.stdin.isTTY) throw new UserError("El token se escribe en tu terminal, nunca en el chat. Abre una terminal, ejecuta t\xFA este mismo comando y pega el token ah\xED");
+  process.stdout.write(question);
+  const ask2 = createInterface({ input: process.stdin, output: new Writable({ write: (_chunk, _encoding, done) => done() }), terminal: true, historySize: 0 });
+  try {
+    return (await ask2.question("")).trim();
+  } finally {
+    ask2.close();
+    process.stdout.write("\n");
+  }
+}
+async function visible(question) {
+  const ask2 = createInterface({ input: process.stdin, output: process.stdout, historySize: 0 });
+  try {
+    return (await ask2.question(question)).trim();
+  } finally {
+    ask2.close();
+  }
+}
+var guide = `Crea un token de solo lectura en Cloudflare:
+1. Tipo: token personalizado.
+2. Permiso: Account > Account Analytics > Read. No hace falta ning\xFAn permiso de edici\xF3n.
+3. Zonas: el enlace propone todas. C\xE1mbialo a solo las zonas que vas a consultar.
+4. Vencimiento: ponle fecha. Si puedes, limita tambi\xE9n las IP desde donde se usa.
+5. Copia el token: solo se muestra una vez.`;
+function browse(url) {
+  const [command2, ...args] = process.platform === "darwin" ? ["open", url] : process.platform === "win32" ? ["rundll32", "url.dll,FileProtocolHandler", url] : ["xdg-open", url];
+  try {
+    execFileSync3(command2, args, { stdio: "ignore", timeout: 1e4 });
+  } catch {
+  }
+}
+async function login(print2) {
+  const org2 = configured();
+  if (!process.stdin.isTTY) await hidden("");
+  if (process.env[variable]) throw new UserError(`La variable ${variable} est\xE1 definida y tiene prioridad. Qu\xEDtala para usar el llavero`);
+  const store = vault();
+  if (!store) throw new UserError(`Este sistema no tiene un llavero compatible. Define la variable ${variable} y ejecuta network on. No se guarda en texto plano`);
+  if (store.get(org2.org)) {
+    const choice = await visible("Ya hay un token guardado. \xBFQu\xE9 hago? [probar / reemplazar / eliminar]: ");
+    if (/^p/i.test(choice)) return void await status2(print2);
+    if (/^e/i.test(choice)) return logout(print2);
+    if (!/^r/i.test(choice)) throw new UserError("No cambi\xE9 nada");
+  }
+  print2(guide);
+  print2(`
+Se abre el navegador. Si no abre, usa este enlace:
+${tokenUrl}
+`);
+  browse(tokenUrl);
+  const token = await hidden("Pega el token y presiona Enter (no se ve al escribir): ");
+  if (!token) throw new UserError("No escribiste ning\xFAn token. No cambi\xE9 nada");
+  const zones = await probe(org2, token).verify();
+  for (const z of zones) print2(`${z.ok ? "OK" : "FALLA"} ${z.zone}: ${z.detail}`);
+  if (!zones.some((z) => z.ok)) throw new UserError("El token no se guard\xF3, porque no respondi\xF3 ninguna zona. Corr\xEDgelo y repite el comando, o sigue sin el m\xF3dulo de red");
+  const expires = await visible("Fecha de vencimiento del token, como AAAA-MM-DD. Enter si no tiene: ");
+  if (expires && Number.isNaN(Date.parse(expires))) print2("Fecha no v\xE1lida: no la guard\xE9, y no podr\xE9 avisarte antes de que venza");
+  print2(`Token guardado en: ${saveToken(org2.org, token, store)}`);
+  setNetwork(org2.org, { enabled: true, expires: expires && !Number.isNaN(Date.parse(expires)) ? expires : void 0 });
+  print2("M\xF3dulo de red activado en este equipo. Ejecuta network check para comprobar cada consulta");
+}
+function logout(print2) {
+  const { org: org2 } = configured();
+  const removed = vault()?.remove(org2) ?? false;
+  setNetwork(org2, { enabled: false });
+  print2(`${removed ? "Token eliminado del llavero" : "No hab\xEDa un token en el llavero"}. M\xF3dulo de red apagado. Recuerda revocarlo en Cloudflare: https://dash.cloudflare.com/profile/api-tokens`);
+}
+async function status2(print2) {
+  const org2 = configured();
+  const found = currentToken(org2.org);
+  const enabled = readConfig().network?.[org2.org]?.enabled ?? false;
+  print2(`== red: ${org2.modules.network.name}, ${enabled ? "activado" : "apagado"} en este equipo`);
+  if (!found) {
+    print2(`FALTA el token. En tu terminal ejecuta: node "${process.argv[1]}" network login`);
+    return false;
+  }
+  const warning = expiry(org2.org);
+  if (warning) print2(`AVISO: ${warning}`);
+  const source = probe(org2, found.token);
+  const zones = await source.verify();
+  for (const z of zones) print2(`${z.ok ? "OK" : "FALLA"} ${z.zone}: ${z.detail}`);
+  const { rows, gaps } = await source.capabilities();
+  if (rows.length) print2(csv(rows, ["zone", "dataset", "enabled", "days", "hours", "page"]));
+  for (const r of rows.filter((r2) => !r2.enabled)) print2(`LIMITADO en ${r.zone}: sin ${r.dataset}. Los eventos de seguridad se ver\xE1n como una muestra, sin su volumen`);
+  for (const g of gapLines(gaps)) print2(`AVISO ${g}`);
+  return enabled && zones.some((z) => z.ok);
+}
+async function check2(print2) {
+  const org2 = configured();
+  const found = currentToken(org2.org);
+  if (!found) throw new UserError("No hay token. Ejecuta network login en tu terminal");
+  const to = new Date(Math.floor(Date.now() / 3e5) * 3e5 - 9e5);
+  const window2 = { from: new Date(to.getTime() - 9e5).toISOString(), to: to.toISOString() };
+  const state = {};
+  const lines2 = [];
+  for (const [i, zone] of org2.modules.network.config.zones.entries()) {
+    const source = cloudflare({ zones: [{ ...zone, name: `zona-${i + 1}` }] }, { token: () => found.token, dir: join20(home, "cache", `${org2.org}-red-comprobar`) });
+    for (const operation of Object.keys(networkOperations)) {
+      for (const extra of operation === "top" ? ["ip", "asn", "country", "host", "route", "client"].map((by) => ({ by })) : operation === "ray" ? [{ ray: "0000000000000000" }] : [{}]) {
+        const { rows, gaps } = await source.run(operation, { ...window2, base: shift(window2, 1), ...extra });
+        const name2 = "by" in extra ? `${operation} por ${extra.by}` : operation;
+        const failed = gaps.filter((g) => g.what === `${operation} en zona-${i + 1}` && !g.alternative && g.why !== "muestreo");
+        const detail = gaps.map((g) => `${g.why}: ${g.detail}`).join("; ");
+        lines2.push(`${failed.length ? "FALLA" : "OK"} zona-${i + 1} ${name2}: ${rows.length} filas${detail ? `. ${detail}` : ""}`);
+        state[name2] = { ok: !failed.length && (state[name2]?.ok ?? true), at: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), detail: failed[0]?.detail };
+      }
+    }
+  }
+  mkdirSync12(join20(home, "network"), { recursive: true, mode: 448 });
+  writeFileSync13(stateFile(org2.org), JSON.stringify(state, null, 1), { mode: 384 });
+  print2("Reporte para compartir. No trae el token, IP, dominios ni nombres de zona.");
+  for (const line2 of lines2) print2(line2);
+}
+function help2(org2) {
+  const state = readState(org2.org);
+  const mark = (name2) => {
+    const own = Object.entries(state).filter(([key]) => key === name2 || key.startsWith(`${name2} por `));
+    if (!own.length) return "sin validar";
+    return own.every(([, s]) => s.ok) ? `validada el ${own[0][1].at}` : `con fallas el ${own[0][1].at}`;
+  };
+  return [
+    "Todas llevan --from y --to en ISO-8601 con zona horaria. --days elige la l\xEDnea base: 1 o 7 d\xEDas antes. --zone limita a una zona.",
+    ...Object.entries(networkOperations).map(([name2, o]) => `${name2} ${[..."needs" in o ? o.needs.map((p) => `--${p}`) : [], ..."accepts" in o ? o.accepts.map((p) => `[--${p}]`) : []].join(" ")}: ${o.about} C\xF3mo leerla: ${o.read} L\xEDmite: ${o.limits} Estado: ${mark(name2)}.`)
+  ].join("\n");
+}
+async function askNetwork(args, print2) {
+  const option = { type: "string" };
+  const { values, positionals: [verb = "status"] } = parseArgs6({ args, allowPositionals: true, options: { from: option, to: option, host: option, route: option, ip: option, client: option, action: option, ray: option, by: option, days: { type: "string", default: "1" }, services: option, zone: option, extra: { type: "boolean", default: false } } });
+  switch (verb) {
+    case "status":
+      return void (process.exitCode = await status2(print2) ? 0 : 1);
+    case "login":
+      return login(print2);
+    case "logout":
+      return logout(print2);
+    case "check":
+      return check2(print2);
+    case "list":
+      return print2(help2(loadOrg()));
+    case "on": {
+      const { org: org3 } = configured();
+      if (!currentToken(org3)) throw new UserError("Falta el token. Ejecuta network login en tu terminal");
+      setNetwork(org3, { ...readConfig().network?.[org3], enabled: true });
+      return print2("M\xF3dulo de red activado en este equipo");
+    }
+    case "off": {
+      const { org: org3 } = configured();
+      setNetwork(org3, { ...readConfig().network?.[org3], enabled: false });
+      return print2("M\xF3dulo de red apagado. El token sigue en el llavero: b\xF3rralo con network logout y rev\xF3calo en Cloudflare si ya no lo usas");
+    }
+  }
+  const spec = networkOperations[verb];
+  if (!spec) throw new UserError(`No existe '${verb}'. Usa network list, status, login, check, on, off o logout`);
+  const org2 = loadOrg();
+  const source = network(org2, values.extra);
+  if (!source) throw new UserError("El m\xF3dulo de red est\xE1 apagado en este equipo. Declara que el borde no se consult\xF3: eso no significa que no hubo ataque");
+  const missing = spec.needs?.filter((p) => !values[p]);
+  if (missing?.length) throw new UserError(`Falta ${missing.map((p) => `--${p}`).join(", ")}`);
+  const extra = params2.filter((p) => values[p] && !spec.needs?.includes(p) && !spec.accepts?.includes(p));
+  if (extra.length) throw new UserError(`${verb} no usa ${extra.map((p) => `--${p}`).join(", ")}`);
+  if (!/^[1-9]\d?$/.test(values.days)) throw new UserError("--days debe ser un n\xFAmero de d\xEDas");
+  const window2 = readWindow(values.from, values.to, org2.budgets.max_window);
+  const query = { ...window2, ...Object.fromEntries(params2.map((p) => [p, values[p]]).filter(([, v]) => v)), base: spec.compares ? shift(window2, Number(values.days)) : void 0, services: values.services?.split(",") };
+  const { rows, gaps, cached: cached2 } = await source.run(verb, query);
+  const zone = org2.timezone;
+  const shown = rows.filter((r) => !values.zone || r.zone === values.zone).map((r) => ({ ...r, ...r.time ? { time: local(String(r.time), zone) } : {} }));
+  print2(`ventana: ${local(window2.from, zone)} a ${local(window2.to, zone)} | filas: ${shown.length}${cached2 ? " | de cach\xE9" : ""}`);
+  print2(csv(shown, Object.keys(spec.columns)));
+  if (gaps.length) print2(`no medido o con l\xEDmites:
+${gapLines(gaps).join("\n")}`);
+}
+
+// src/inspect.ts
+import { parseArgs as parseArgs7 } from "node:util";
 var codeUsage = `Todas llevan --service, que ya resuelve proyecto y repo. --at <commit> lee esa versi\xF3n; sin \xE9l, la rama por defecto.
 version --version <versi\xF3n desplegada>: build, commit y rama de esa versi\xF3n.
 changes --version <versi\xF3n desplegada>: cambios que entraron en ese build.
@@ -17254,7 +17969,7 @@ ${all.slice(from - 1, to).map((l, i) => `${from + i}	${l}`).join("\n")}`;
 };
 async function inspect(args) {
   const option = { type: "string" };
-  const { values, positionals: [action2] } = parseArgs6({
+  const { values, positionals: [action2] } = parseArgs7({
     args,
     allowPositionals: true,
     options: { service: option, project: option, version: option, path: option, at: option, lines: option, text: option, from: option, to: option }
@@ -17315,11 +18030,11 @@ ${codeUsage}`);
 }
 
 // src/patterns.ts
-import { readFileSync as readFileSync14 } from "node:fs";
+import { readFileSync as readFileSync18 } from "node:fs";
 var file = new URL(import.meta.url.endsWith("/bin/cli.mjs") ? "../skills/flow-diagnosis/references/attack-patterns.md" : "../../plugins/ops/skills/flow-diagnosis/references/attack-patterns.md", import.meta.url);
-var fold = (text2) => text2.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").toLowerCase();
+var fold = (text3) => text3.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").toLowerCase();
 function patterns(names) {
-  const sections2 = readFileSync14(file, "utf8").split(/^## /m).slice(1);
+  const sections2 = readFileSync18(file, "utf8").split(/^## /m).slice(1);
   const index = sections2.find((s) => s.startsWith("\xCDndice por se\xF1al"));
   const wanted = names.join(" ").split(",").map((n2) => fold(n2.trim())).filter(Boolean);
   if (!wanted.length) return `## ${index.trimEnd()}
@@ -17341,14 +18056,14 @@ ${chains.join("\n")}`] : []].join("\n\n");
 
 // src/postmortem.ts
 var import_yaml8 = __toESM(require_dist(), 1);
-import { existsSync as existsSync14, mkdirSync as mkdirSync9, readFileSync as readFileSync15, writeFileSync as writeFileSync11 } from "node:fs";
-import { join as join17 } from "node:path";
-import { parseArgs as parseArgs8 } from "node:util";
+import { existsSync as existsSync18, mkdirSync as mkdirSync13, readFileSync as readFileSync19, writeFileSync as writeFileSync14 } from "node:fs";
+import { join as join21 } from "node:path";
+import { parseArgs as parseArgs9 } from "node:util";
 
 // src/review.ts
 var import_yaml7 = __toESM(require_dist(), 1);
 import { userInfo as userInfo2 } from "node:os";
-import { parseArgs as parseArgs7 } from "node:util";
+import { parseArgs as parseArgs8 } from "node:util";
 var verdicts = ["aprobado", "corregido", "rechazado"];
 function reviewer(team2) {
   const setting2 = (key) => {
@@ -17366,7 +18081,7 @@ function reviewer(team2) {
 var proposal = (c) => c.proposed ?? { type: c.type, origin: c.origin, root_cause: c.root_cause };
 function review2(args) {
   const option = { type: "string" };
-  const { values, positionals: positionals2 } = parseArgs7({ args, allowPositionals: true, options: { verdict: option, type: option, origin: option, cause: option, worked: option, note: option } });
+  const { values, positionals: positionals2 } = parseArgs8({ args, allowPositionals: true, options: { verdict: option, type: option, origin: option, cause: option, worked: option, note: option } });
   const c = readCase(positionals2[0]);
   const { verdict: verdict2, type, origin, cause, worked, note: note3 } = values;
   if (!verdict2 || !verdicts.includes(verdict2)) throw new UserError(`--verdict lleva ${verdicts.join(", ")}`);
@@ -17381,7 +18096,7 @@ function review2(args) {
   return [`caso ${c.id}: ${verdict2}`, verdict2 === "rechazado" ? "su causa no se usar\xE1. En un incidente parecido se avisar\xE1 que no era esa" : "se usar\xE1 como hip\xF3tesis en incidentes parecidos", publishCase(c.id)].join("\n");
 }
 function listCases(args) {
-  const { values } = parseArgs7({ args, options: { pending: { type: "boolean", default: false } } });
+  const { values } = parseArgs8({ args, options: { pending: { type: "boolean", default: false } } });
   const cases2 = allCases().filter((c) => c.status);
   const shown = cases2.filter((c) => !values.pending || c.status === "propuesto" || !c.closed);
   const judged = cases2.map((c) => c.diagnosis_was).filter((d) => d && d !== "sin-diagnostico");
@@ -17402,7 +18117,7 @@ var recommended = fields.filter(([, f]) => f["x-recommended"]).map(([key]) => ke
 var times = ["started_at", "detected_at", "resolved_at"];
 var { all: sections, required: needed } = postmortemSchema["x-sections"];
 var empty = (value) => value === void 0 || value === null || value === "" || Array.isArray(value) && !value.length;
-var file2 = (id) => join17(caseDir2(id), "postmortem.md");
+var file2 = (id) => join21(caseDir2(id), "postmortem.md");
 var same = (a = "", b = "") => a.trim().toLowerCase() === b.trim().toLowerCase();
 function template2(id, c) {
   const row = (key, value, note3) => `${key}:${empty(value) ? "" : ` ${typeof value === "string" ? JSON.stringify(value) : value}`}${note3 ? `  # ${note3}` : ""}`;
@@ -17439,8 +18154,8 @@ function template2(id, c) {
     ...sections.flatMap((title) => [`## ${title}`, "", ...hints[title] ? [`<!-- ${hints[title].replace(/--+>?/g, "-")} -->`, ""] : []])
   ].join("\n");
 }
-function readPostmortem(text2) {
-  const [, front, rest] = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(text2) ?? [];
+function readPostmortem(text3) {
+  const [, front, rest] = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(text3) ?? [];
   if (front === void 0) throw new UserError("El post-mortem empieza con una cabecera YAML entre dos l\xEDneas ---. Genera la plantilla con postmortem new <caso>");
   let header;
   try {
@@ -17473,25 +18188,25 @@ function settle2(marks, origin) {
 }
 function newPostmortem(id) {
   const path = file2(slug(id, "el caso"));
-  if (existsSync14(path)) throw new UserError(`Ya existe ${path}`);
-  const c = existsSync14(join17(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
-  mkdirSync9(caseDir2(id), { recursive: true });
-  writeFileSync11(path, template2(id, c));
+  if (existsSync18(path)) throw new UserError(`Ya existe ${path}`);
+  const c = existsSync18(join21(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
+  mkdirSync13(caseDir2(id), { recursive: true });
+  writeFileSync14(path, template2(id, c));
   return `post-mortem: ${path}`;
 }
 function loadPostmortem(args) {
-  const { values, positionals: positionals2 } = parseArgs8({ args, allowPositionals: true, options: { check: { type: "boolean", default: false } } });
+  const { values, positionals: positionals2 } = parseArgs9({ args, allowPositionals: true, options: { check: { type: "boolean", default: false } } });
   const [source] = positionals2;
   if (!source) throw new UserError("Indica el caso o el archivo del post-mortem");
-  const path = /^[a-z0-9][a-z0-9-]*$/.test(source) && existsSync14(file2(source)) ? file2(source) : source;
-  if (!path.endsWith(".md") || !existsSync14(path)) throw new UserError(`No existe el post-mortem '${source}'. Solo se acepta Markdown (.md)`);
-  const raw = readFileSync15(path, "utf8");
-  const text2 = mask(raw);
-  const { header, body: body2, missing, warnings } = readPostmortem(text2);
-  const notes = [...warnings.length ? [`vac\xEDos, no obligatorios: ${warnings.join(", ")}`] : [], ...text2 === raw ? [] : ["se ocultaron datos personales o credenciales del texto"]];
+  const path = /^[a-z0-9][a-z0-9-]*$/.test(source) && existsSync18(file2(source)) ? file2(source) : source;
+  if (!path.endsWith(".md") || !existsSync18(path)) throw new UserError(`No existe el post-mortem '${source}'. Solo se acepta Markdown (.md)`);
+  const raw = readFileSync19(path, "utf8");
+  const text3 = mask(raw);
+  const { header, body: body2, missing, warnings } = readPostmortem(text3);
+  const notes = [...warnings.length ? [`vac\xEDos, no obligatorios: ${warnings.join(", ")}`] : [], ...text3 === raw ? [] : ["se ocultaron datos personales o credenciales del texto"]];
   if (missing.length) throw new UserError(`Falta completar: ${missing.join(", ")}`);
   const id = slug(String(header.id), "el id del post-mortem");
-  const before = existsSync14(join17(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
+  const before = existsSync18(join21(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
   if (before && !before.status) throw new UserError(`'${id}' no es un caso de un incidente`);
   const diagnosed = before?.evidence || before?.proposed || before && !before.closed;
   if (diagnosed && header.diagnosis_was === "sin-diagnostico") throw new UserError("Ese caso s\xED tiene un diagn\xF3stico: indica en diagnosis_was si fue correcto, parcial o incorrecto");
@@ -17500,22 +18215,22 @@ function loadPostmortem(args) {
   const guess = diagnosed ? proposal(before) : void 0;
   const compared = guess ? [["tipo", guess.type, field2("type")], ["origen", guess.origin, field2("origin_service")], ["causa", guess.root_cause, field2("root_cause")]].map(([what, was, real]) => `${what}: propuesto "${was ?? "nada"}" | real "${real}"`) : [];
   const clash = guess && header.diagnosis_was === "correcto" && !same(guess.origin, field2("origin_service"));
-  const status2 = !guess || header.diagnosis_was === "correcto" && !clash ? "aprobado" : "corregido";
+  const status3 = !guess || header.diagnosis_was === "correcto" && !clash ? "aprobado" : "corregido";
   const alerts = [
     ...clash ? ["AVISO: dice que el diagn\xF3stico fue correcto, pero el servicio origen es otro. El caso queda como corregido"] : [],
-    ...before && ["aprobado", "rechazado"].includes(before.status) && status2 === "corregido" ? [`AVISO: el caso estaba ${before.status}. El post-mortem lo corrige`] : []
+    ...before && ["aprobado", "rechazado"].includes(before.status) && status3 === "corregido" ? [`AVISO: el caso estaba ${before.status}. El post-mortem lo corrige`] : []
   ];
-  const settled2 = settle2([...before?.fingerprint ?? [], ...before?.discarded ?? []], field2("origin_service"));
-  const summary = [...compared, ...settled2.note ? [settled2.note] : [], ...alerts, ...notes];
-  if (values.check) return [`post-mortem v\xE1lido: ${id}`, ...summary, `quedar\xEDa: ${status2}. No se guard\xF3 nada`].join("\n");
+  const settled3 = settle2([...before?.fingerprint ?? [], ...before?.discarded ?? []], field2("origin_service"));
+  const summary = [...compared, ...settled3.note ? [settled3.note] : [], ...alerts, ...notes];
+  if (values.check) return [`post-mortem v\xE1lido: ${id}`, ...summary, `quedar\xEDa: ${status3}. No se guard\xF3 nada`].join("\n");
   const by = reviewer(field2("team"));
-  mkdirSync9(caseDir2(id), { recursive: true });
-  writeFileSync11(file2(id), text2);
+  mkdirSync13(caseDir2(id), { recursive: true });
+  writeFileSync14(file2(id), text3);
   writeCase({
     schema_version: 1,
     ...before,
     id,
-    status: status2,
+    status: status3,
     closed: true,
     team: field2("team"),
     flow: before?.flow ?? header.flows?.[0],
@@ -17532,17 +18247,17 @@ function loadPostmortem(args) {
     fixed_in: field2("fixed_in"),
     worked: body2["Soluci\xF3n aplicada"].slice(0, 600),
     diagnosis_was: field2("diagnosis_was"),
-    fingerprint: settled2.kept,
-    discarded: settled2.discarded,
+    fingerprint: settled3.kept,
+    discarded: settled3.discarded,
     ...guess ? { proposed: guess } : {},
-    reviews: [...before?.reviews ?? [], { verdict: status2, by, at: (/* @__PURE__ */ new Date()).toISOString(), note: "post-mortem" }]
+    reviews: [...before?.reviews ?? [], { verdict: status3, by, at: (/* @__PURE__ */ new Date()).toISOString(), note: "post-mortem" }]
   });
-  return [`caso ${id}: ${status2} y cerrado con su post-mortem`, ...summary, publishCase(id)].join("\n");
+  return [`caso ${id}: ${status3} y cerrado con su post-mortem`, ...summary, publishCase(id)].join("\n");
 }
 
 // src/scan.ts
 var import_yaml9 = __toESM(require_dist(), 1);
-import { parseArgs as parseArgs9 } from "node:util";
+import { parseArgs as parseArgs10 } from "node:util";
 var number2 = (value) => Number(value ?? 0);
 function slices({ from, to }, minutes3) {
   const [start, end, step2] = [Date.parse(from), Date.parse(to), minutes3 * 6e4];
@@ -17555,7 +18270,7 @@ function verdict(attacks, missing) {
 }
 async function scan(args) {
   const option = { type: "string" };
-  const { values } = parseArgs9({ args, options: { from: option, to: option } });
+  const { values } = parseArgs10({ args, options: { from: option, to: option } });
   const context2 = setting();
   const { org: org2, team: team2, budgets } = context2;
   const window2 = readWindow(values.from, values.to, budgets.max_window);
@@ -17602,7 +18317,7 @@ async function scan(args) {
   ];
   const marks = fingerprint(attacks.map((a) => ({ type: "ataque", role: "origen posible", where: `${a.service}, ${a.endpoint}` })), []);
   const past = await alike(marks);
-  const text2 = [
+  const text3 = [
     `evidencia ${id} | ${local(window2.from, zone)} a ${local(window2.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
     `resultado: ${verdict(attacks, missing)}`,
     ...status(followed),
@@ -17620,18 +18335,18 @@ ${sections2.filter(([, rows]) => !rows.length).map(([title]) => title).join(", "
 ${[...new Set(missing)].join("\n") || "nada"}`,
     `Tabla completa: evidence --id ${id} --section <secci\xF3n>. Secciones: ${sectionsOf(dir)}`
   ].join("\n\n");
-  return finish(text2, marks);
+  return finish(text3, marks);
 }
 
 // src/setup.ts
-import { execFileSync as execFileSync2 } from "node:child_process";
+import { execFileSync as execFileSync4 } from "node:child_process";
 var windows = process.platform === "win32";
 var savedPath = "[Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')";
 var system = {
   windows,
   works([command2, ...args]) {
     try {
-      execFileSync2(command2, args, { stdio: "ignore", shell: windows, timeout: 6e4 });
+      execFileSync4(command2, args, { stdio: "ignore", shell: windows, timeout: 6e4 });
       return true;
     } catch {
       return false;
@@ -17639,20 +18354,20 @@ var system = {
   },
   read([command2, ...args]) {
     try {
-      return execFileSync2(command2, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], shell: windows, timeout: 6e4 });
+      return execFileSync4(command2, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], shell: windows, timeout: 6e4 });
     } catch {
       return "";
     }
   },
-  run: ([command2, ...args]) => void execFileSync2(command2, args, { stdio: "inherit", shell: windows }),
+  run: ([command2, ...args]) => void execFileSync4(command2, args, { stdio: "inherit", shell: windows }),
   install([command2, ...args]) {
-    execFileSync2(command2, args, { stdio: "inherit" });
-    if (windows) process.env.PATH = `${execFileSync2("powershell", ["-NoProfile", "-Command", savedPath], { encoding: "utf8" }).trim()};${process.env.PATH}`;
+    execFileSync4(command2, args, { stdio: "inherit" });
+    if (windows) process.env.PATH = `${execFileSync4("powershell", ["-NoProfile", "-Command", savedPath], { encoding: "utf8" }).trim()};${process.env.PATH}`;
   }
 };
-function connect(name2, access2, config, { check: check2, skipLogin }, print2, on = system) {
+function connect(name2, access2, config, { check: check3, skipLogin }, print2, on = system) {
   const installed = (command2) => on.works([on.windows ? "where" : "which", command2]);
-  const attempt3 = (action2) => {
+  const attempt4 = (action2) => {
     try {
       action2();
       return true;
@@ -17665,24 +18380,24 @@ function connect(name2, access2, config, { check: check2, skipLogin }, print2, o
   for (const tool of missing) {
     const command2 = on.windows ? tool.windows : ["brew", "install", tool.brew];
     if (!installed(command2[0])) print2(`FALTA ${tool.command}: inst\xE1lalo a mano desde ${tool.url}`);
-    else if (check2) print2(`FALTA ${tool.command}: el setup lo instala con: ${command2.join(" ")}`);
-    else if (!attempt3(() => on.install(command2))) print2(`ERROR: no se pudo instalar ${tool.command}. Inst\xE1lalo a mano desde ${tool.url}`);
+    else if (check3) print2(`FALTA ${tool.command}: el setup lo instala con: ${command2.join(" ")}`);
+    else if (!attempt4(() => on.install(command2))) print2(`ERROR: no se pudo instalar ${tool.command}. Inst\xE1lalo a mano desde ${tool.url}`);
     else if (!installed(tool.command)) print2(`FALTA ${tool.command}: qued\xF3 instalado, pero esta terminal no lo ve. Rein\xEDciala y repite el setup`);
   }
-  if (missing.some((t) => check2 || !installed(t.command))) return false;
-  const login = access2.login(config);
+  if (missing.some((t) => check3 || !installed(t.command))) return false;
+  const login2 = access2.login(config);
   if (!on.works(access2.ready(config))) {
-    if (check2 || skipLogin) {
-      print2(`FALTA iniciar sesi\xF3n: ${login.join(" ")}`);
+    if (check3 || skipLogin) {
+      print2(`FALTA iniciar sesi\xF3n: ${login2.join(" ")}`);
       return false;
     }
     print2("Abriendo el navegador para iniciar sesi\xF3n...");
-    if (!attempt3(() => on.run(login))) {
-      print2(`ERROR: fall\xF3 el inicio de sesi\xF3n. Ejecuta: ${login.join(" ")}`);
+    if (!attempt4(() => on.run(login2))) {
+      print2(`ERROR: fall\xF3 el inicio de sesi\xF3n. Ejecuta: ${login2.join(" ")}`);
       return false;
     }
   }
-  if (!check2 && access2.prepare) on.run(access2.prepare(config));
+  if (!check3 && access2.prepare) on.run(access2.prepare(config));
   const ok = on.works(access2.ready(config));
   print2(ok ? "OK: responde" : "ERROR: no responde despu\xE9s de iniciar sesi\xF3n");
   return ok;
@@ -17691,7 +18406,7 @@ var drawer = {
   id: "diagram-design@diagram-design",
   install: [["claude", "plugin", "marketplace", "add", "cathrynlavery/diagram-design"], ["claude", "plugin", "install", "diagram-design@diagram-design"]]
 };
-function ensureDrawer(check2, print2, on = system) {
+function ensureDrawer(check3, print2, on = system) {
   const installed = () => on.read(["claude", "plugin", "list", "--json"]).includes(`"${drawer.id}"`);
   const manual = drawer.install.map((c) => c.join(" ")).join(" y luego ");
   print2("== diagramas");
@@ -17699,7 +18414,7 @@ function ensureDrawer(check2, print2, on = system) {
     print2("OK: el plugin ya est\xE1 instalado");
     return true;
   }
-  if (check2) {
+  if (check3) {
     print2(`FALTA el plugin de diagramas: el setup lo instala con: ${manual}`);
     return false;
   }
@@ -17715,7 +18430,7 @@ function ensureDrawer(check2, print2, on = system) {
 // src/cli.ts
 var usage = `uso:
   org list | path | use <org> | add <carpeta o url de git> | sync | remote [url] | push
-  org new <org> --telemetry <m\xF3dulo> [--code <m\xF3dulo>] [--dir <carpeta>]
+  org new <org> [--telemetry <m\xF3dulo>] [--code <m\xF3dulo>] [--network <m\xF3dulo>] [--dir <carpeta>]
   team list | path [equipo] | use <equipo> | new <equipo>
   validate [archivo] [--dir <carpeta de la organizaci\xF3n>] [--use bugs,attacks] [--live]
   context [flujo]
@@ -17736,11 +18451,12 @@ var usage = `uso:
   diagrams [auto | manual]
   telemetry [list | <operaci\xF3n>]
   code [list | <operaci\xF3n>]
-  setup [--use bugs,attacks] [--check] [--skip-login] [--diagrams yes|no]
+  network [status | login | check | on | off | logout | list | <operaci\xF3n>] [--extra]
+  setup [--use bugs,attacks,network] [--check] [--skip-login] [--diagrams yes|no]
   get <campo de la organizaci\xF3n>
   modules
   migrate <org> --from <carpeta del plugin V1> [--dir <carpeta>]`;
-var forwarded = ["telemetry", "code", "evidence", "scan", "case", "diagnosis", "postmortem", "cost"].includes(process.argv[2]);
+var forwarded = ["telemetry", "code", "evidence", "scan", "case", "diagnosis", "postmortem", "cost", "network"].includes(process.argv[2]);
 var wrongFlag = (error) => error.code?.startsWith("ERR_PARSE_ARGS");
 var fail = (error) => {
   const command2 = process.argv[2];
@@ -17750,12 +18466,13 @@ ${hint}` : ""}
 ` : `${error.message}
 `);
 };
-var read = () => parseArgs10({
+var read = () => parseArgs11({
   args: process.argv.slice(2, forwarded ? 3 : void 0),
   allowPositionals: true,
   options: {
     telemetry: { type: "string" },
     code: { type: "string" },
+    network: { type: "string" },
     dir: { type: "string" },
     diagrams: { type: "string" },
     from: { type: "string" },
@@ -17775,12 +18492,12 @@ try {
 }
 var { values: flags, positionals } = parsed;
 var [command, action, name] = positionals;
-var print = (text2) => void process.stdout.write(`${text2}
+var print = (text3) => void process.stdout.write(`${text3}
 `);
 function create(file3, content) {
-  if (existsSync15(file3)) throw new UserError(`Ya existe ${file3}`);
-  mkdirSync10(join18(file3, ".."), { recursive: true });
-  writeFileSync12(file3, content);
+  if (existsSync19(file3)) throw new UserError(`Ya existe ${file3}`);
+  mkdirSync14(join22(file3, ".."), { recursive: true });
+  writeFileSync15(file3, content);
 }
 function pick(kind, module) {
   const options2 = Object.keys(moduleSchemas[kind]);
@@ -17788,26 +18505,26 @@ function pick(kind, module) {
   return module;
 }
 function newOrgDir(org2) {
-  return resolve3(flags.dir ?? join18(home, "orgs", org2));
+  return resolve3(flags.dir ?? join22(home, "orgs", org2));
 }
 function addOrg(source) {
   if (!source) throw new UserError("Indica la carpeta o la url de git de la organizaci\xF3n");
-  if (existsSync15(source)) {
-    registerOrg(slug(load(join18(source, "org.yaml")).org, "el campo org de org.yaml"), source);
+  if (existsSync19(source)) {
+    registerOrg(slug(load(join22(source, "org.yaml")).org, "el campo org de org.yaml"), source);
     return;
   }
-  const orgs = join18(home, "orgs");
-  mkdirSync10(orgs, { recursive: true });
-  const temp = mkdtempSync(join18(orgs, ".nueva-"));
+  const orgs = join22(home, "orgs");
+  mkdirSync14(orgs, { recursive: true });
+  const temp = mkdtempSync(join22(orgs, ".nueva-"));
   try {
-    execFileSync3("git", ["clone", "--quiet", "--", source, temp], { stdio: "inherit" });
-    const org2 = slug(load(join18(temp, "org.yaml")).org, "el campo org de org.yaml");
-    const dir = join18(orgs, org2);
-    if (existsSync15(dir)) throw new UserError(`Ya existe ${dir}`);
+    execFileSync5("git", ["clone", "--quiet", "--", source, temp], { stdio: "inherit" });
+    const org2 = slug(load(join22(temp, "org.yaml")).org, "el campo org de org.yaml");
+    const dir = join22(orgs, org2);
+    if (existsSync19(dir)) throw new UserError(`Ya existe ${dir}`);
     renameSync(temp, dir);
     registerOrg(org2, dir);
   } finally {
-    rmSync4(temp, { recursive: true, force: true });
+    rmSync5(temp, { recursive: true, force: true });
   }
 }
 function sync(dir) {
@@ -17844,11 +18561,12 @@ function org() {
     }
     case "new": {
       const dir = newOrgDir(slug(name, "la organizaci\xF3n"));
-      const picks = { telemetry: pick("telemetry", flags.telemetry) };
+      const picks = flags.network ? { network: pick("network", flags.network) } : {};
+      if (flags.telemetry || !flags.network) picks.telemetry = pick("telemetry", flags.telemetry);
       if (flags.code) picks.code = pick("code", flags.code);
-      create(join18(dir, "org.yaml"), template(orgSchema, { org: name }, picks));
+      create(join22(dir, "org.yaml"), template(orgSchema, { org: name }, picks));
       registerOrg(name, dir);
-      return print(join18(dir, "org.yaml"));
+      return print(join22(dir, "org.yaml"));
     }
     default:
       throw new UserError(usage);
@@ -17866,7 +18584,7 @@ function team() {
       writeConfig({ ...readConfig(), team: name });
       return print(`equipo activo: ${name}`);
     case "new": {
-      const file3 = join18(orgDir(), "teams", `${slug(name, "el equipo")}.yaml`);
+      const file3 = join22(orgDir(), "teams", `${slug(name, "el equipo")}.yaml`);
       create(file3, template(teamSchema, { team: name }));
       writeConfig({ ...readConfig(), team: name });
       return print(file3);
@@ -17883,7 +18601,7 @@ function show2(title, { errors, warnings }) {
 }
 function readUses() {
   const uses2 = flags.use.split(",");
-  if (uses2.some((u) => u !== "bugs" && u !== "attacks")) throw new UserError("--use acepta bugs, attacks o ambos separados por coma");
+  if (uses2.some((u) => !["bugs", "attacks", "network"].includes(u))) throw new UserError("--use acepta bugs, attacks y network, separados por coma");
   return uses2;
 }
 async function validate(file3) {
@@ -17916,9 +18634,9 @@ function migrate() {
   const from = flags.from;
   if (!from) throw new UserError("Indica --from con la carpeta del plugin V1");
   const dir = newOrgDir(slug(action, "la organizaci\xF3n"));
-  create(join18(dir, "org.yaml"), (0, import_yaml10.stringify)(migrateOrg(load(join18(from, "config", "org.yaml")), action)));
+  create(join22(dir, "org.yaml"), (0, import_yaml10.stringify)(migrateOrg(load(join22(from, "config", "org.yaml")), action)));
   for (const team2 of teamNames(from).filter((t) => t !== "_template")) {
-    create(join18(dir, "teams", `${team2}.yaml`), (0, import_yaml10.stringify)(migrateTeam(load(join18(from, "teams", `${team2}.yaml`)))));
+    create(join22(dir, "teams", `${team2}.yaml`), (0, import_yaml10.stringify)(migrateTeam(load(join22(from, "teams", `${team2}.yaml`)))));
   }
   registerOrg(action, dir);
   print(dir);
@@ -17930,15 +18648,16 @@ function session2() {
   const org2 = loadOrg();
   const { errors } = validateOrg(org2, []);
   if (errors.length) return print(`El manifiesto de la organizaci\xF3n '${config.org}' tiene errores. Sugiere /ops:validate.`);
+  const warning = expiry(org2.org);
   if (!config.team) return print(`Organizaci\xF3n activa: ${config.org} (${state}). Sin equipo activo: sugiere /ops:team.`);
-  print(`Organizaci\xF3n activa: ${config.org} (${state}). Equipo activo: ${config.team}.${config.ready ? ` Listo para: ${config.ready.join(", ") || "nada, sugiere /ops:setup"}.` : ""} Para incidentes productivos usa la skill flow-diagnosis.`);
+  print(`Organizaci\xF3n activa: ${config.org} (${state}). Equipo activo: ${config.team}.${config.ready ? ` Listo para: ${config.ready.join(", ") || "nada, sugiere /ops:setup"}.` : ""} Para incidentes productivos usa la skill flow-diagnosis.${warning ? ` AVISO: ${warning}.` : ""}`);
 }
 async function runTriage() {
   const { org: org2, budgets } = setting();
   const { report } = await assess(telemetry(org2), readWindow(flags.from, flags.to, budgets.max_window), budgets.scan_limit_gb, org2.timezone);
   print((0, import_yaml10.stringify)(report, { lineWidth: 0 }).trimEnd());
 }
-function setup() {
+async function setup() {
   if (flags.diagrams && !["yes", "no"].includes(flags.diagrams)) throw new UserError("--diagrams lleva yes o no");
   const uses2 = readUses();
   const org2 = loadOrg();
@@ -17946,11 +18665,18 @@ function setup() {
   const { telemetry: telemetry2, code: code2 } = org2.modules;
   const mode = { check: flags.check, skipLogin: flags["skip-login"] };
   const link2 = (m) => connect(m.name, access[m.name], m.config, mode, print);
-  const measured = link2(telemetry2);
+  const edge = uses2.includes("network") && await status2(print).catch((error) => {
+    if (!(error instanceof UserError)) throw error;
+    print(`== red
+FALTA: ${error.message}`);
+    return false;
+  });
+  const measured = uses2.some((u) => u !== "network") && telemetry2 !== void 0 && link2(telemetry2);
   const readable = uses2.includes("bugs") && code2 !== void 0 && link2(code2);
   if (flags.diagrams === "yes") ensureDrawer(flags.check, print);
-  const ready = uses2.filter((u) => measured && (u === "attacks" || readable));
-  if (!uses2.includes("bugs")) print("Sin acceso al c\xF3digo: en un ataque, la vulnerabilidad queda sin confirmar");
+  const ready = uses2.filter((u) => u === "network" ? edge : measured && (u === "attacks" || readable));
+  if (ready.join() === "network") print("Solo red: ver\xE1s qu\xE9 pas\xF3 en el borde. El impacto en los servicios queda sin medir");
+  else if (!uses2.includes("bugs")) print("Sin acceso al c\xF3digo: en un ataque, la vulnerabilidad queda sin confirmar");
   print(`Listo para: ${ready.join(", ") || "nada"}`);
   if (ready.length < uses2.length) print(`No est\xE1 listo para: ${uses2.filter((u) => !ready.includes(u)).join(", ")}`);
   const config = readConfig();
@@ -17958,15 +18684,16 @@ function setup() {
   if (!flags.check) writeConfig({ ...config, ready, ...flags.diagrams ? { diagrams: flags.diagrams === "yes" ? "auto" : "manual" } : {} });
   process.exitCode = ready.length < uses2.length || !config.team ? 1 : 0;
 }
-var stdin = () => readFileSync16(0, "utf8");
+var stdin = () => readFileSync20(0, "utf8");
 function agentCheck(agent) {
   const errors = checkReport(agent ?? "", stdin());
   print(errors.length ? errors.map((e) => `ERROR ${e}`).join("\n") : "v\xE1lido");
   process.exitCode = errors.length ? 1 : 0;
 }
+var guardToken = ({ tool_input }) => [service, variable].some((name2) => tool_input?.command?.includes(name2)) ? JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "El token de red no se lee desde el agente. Usa las operaciones de network" } }) : "";
 function hook(event) {
-  const run = { agent: agentHook, stop: costHook }[event ?? ""];
-  if (!run) throw new UserError("Usa hook agent o hook stop");
+  const run = { agent: agentHook, stop: costHook, secrets: guardToken }[event ?? ""];
+  if (!run) throw new UserError("Usa hook agent, hook stop o hook secrets");
   try {
     const answer = run(JSON.parse(stdin()));
     if (answer) print(answer);
@@ -18047,7 +18774,10 @@ try {
       print(await inspect(process.argv.slice(3)));
       break;
     case "setup":
-      setup();
+      await setup();
+      break;
+    case "network":
+      await askNetwork(process.argv.slice(3), print);
       break;
     case "get":
       get(action);

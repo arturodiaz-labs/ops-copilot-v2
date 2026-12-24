@@ -15,6 +15,8 @@ import { validateLive } from "./live.ts";
 import { context, load, loadOrg, loadTeam, type Org, type Team } from "./manifest.ts";
 import { migrateOrg, migrateTeam } from "./migrate.ts";
 import { access, telemetry } from "./modules.ts";
+import { askNetwork, expiry, status as networkStatus } from "./network/ask.ts";
+import { service, variable } from "./secrets.ts";
 import { inspect } from "./inspect.ts";
 import { patterns } from "./patterns.ts";
 import { loadPostmortem, newPostmortem } from "./postmortem.ts";
@@ -28,7 +30,7 @@ import { validateCases, validateCatalog, validateOrg, validateStructure, validat
 
 const usage = `uso:
   org list | path | use <org> | add <carpeta o url de git> | sync | remote [url] | push
-  org new <org> --telemetry <módulo> [--code <módulo>] [--dir <carpeta>]
+  org new <org> [--telemetry <módulo>] [--code <módulo>] [--network <módulo>] [--dir <carpeta>]
   team list | path [equipo] | use <equipo> | new <equipo>
   validate [archivo] [--dir <carpeta de la organización>] [--use bugs,attacks] [--live]
   context [flujo]
@@ -49,12 +51,13 @@ const usage = `uso:
   diagrams [auto | manual]
   telemetry [list | <operación>]
   code [list | <operación>]
-  setup [--use bugs,attacks] [--check] [--skip-login] [--diagrams yes|no]
+  network [status | login | check | on | off | logout | list | <operación>] [--extra]
+  setup [--use bugs,attacks,network] [--check] [--skip-login] [--diagrams yes|no]
   get <campo de la organización>
   modules
   migrate <org> --from <carpeta del plugin V1> [--dir <carpeta>]`;
 
-const forwarded = ["telemetry", "code", "evidence", "scan", "case", "diagnosis", "postmortem", "cost"].includes(process.argv[2]);
+const forwarded = ["telemetry", "code", "evidence", "scan", "case", "diagnosis", "postmortem", "cost", "network"].includes(process.argv[2]);
 const wrongFlag = (error: unknown) => (error as NodeJS.ErrnoException).code?.startsWith("ERR_PARSE_ARGS");
 const fail = (error: unknown): void => {
   const command = process.argv[2];
@@ -67,6 +70,7 @@ const read = () => parseArgs({
   options: {
     telemetry: { type: "string" },
     code: { type: "string" },
+    network: { type: "string" },
     dir: { type: "string" },
     diagrams: { type: "string" },
     from: { type: "string" },
@@ -158,7 +162,8 @@ function org(): void {
     }
     case "new": {
       const dir = newOrgDir(slug(name, "la organización"));
-      const picks: Record<string, string> = { telemetry: pick("telemetry", flags.telemetry) };
+      const picks: Record<string, string> = flags.network ? { network: pick("network", flags.network) } : {};
+      if (flags.telemetry || !flags.network) picks.telemetry = pick("telemetry", flags.telemetry);
       if (flags.code) picks.code = pick("code", flags.code);
       create(join(dir, "org.yaml"), template(orgSchema, { org: name }, picks));
       registerOrg(name, dir);
@@ -197,7 +202,7 @@ function show(title: string, { errors, warnings }: Report): boolean {
 
 function readUses(): Use[] {
   const uses = flags.use.split(",") as Use[];
-  if (uses.some((u) => u !== "bugs" && u !== "attacks")) throw new UserError("--use acepta bugs, attacks o ambos separados por coma");
+  if (uses.some((u) => !["bugs", "attacks", "network"].includes(u))) throw new UserError("--use acepta bugs, attacks y network, separados por coma");
   return uses;
 }
 
@@ -247,8 +252,9 @@ function session(): void {
   const org = loadOrg();
   const { errors } = validateOrg(org, []);
   if (errors.length) return print(`El manifiesto de la organización '${config.org}' tiene errores. Sugiere /ops:validate.`);
+  const warning = expiry(org.org);
   if (!config.team) return print(`Organización activa: ${config.org} (${state}). Sin equipo activo: sugiere /ops:team.`);
-  print(`Organización activa: ${config.org} (${state}). Equipo activo: ${config.team}.${config.ready ? ` Listo para: ${config.ready.join(", ") || "nada, sugiere /ops:setup"}.` : ""} Para incidentes productivos usa la skill flow-diagnosis.`);
+  print(`Organización activa: ${config.org} (${state}). Equipo activo: ${config.team}.${config.ready ? ` Listo para: ${config.ready.join(", ") || "nada, sugiere /ops:setup"}.` : ""} Para incidentes productivos usa la skill flow-diagnosis.${warning ? ` AVISO: ${warning}.` : ""}`);
 }
 
 async function runTriage(): Promise<void> {
@@ -257,19 +263,25 @@ async function runTriage(): Promise<void> {
   print(stringify(report, { lineWidth: 0 }).trimEnd());
 }
 
-function setup(): void {
+async function setup(): Promise<void> {
   if (flags.diagrams && !["yes", "no"].includes(flags.diagrams)) throw new UserError("--diagrams lleva yes o no");
   const uses = readUses();
   const org = loadOrg();
   if (validateOrg(org, uses).errors.length) throw new UserError(`El manifiesto no es válido para ese uso. Ejecuta validate --use ${flags.use}`);
   const { telemetry, code } = org.modules;
   const mode = { check: flags.check, skipLogin: flags["skip-login"] };
-  const link = (m: typeof telemetry) => connect(m.name, access[m.name], m.config, mode, print);
-  const measured = link(telemetry);
+  const link = (m: NonNullable<typeof telemetry>) => connect(m.name, access[m.name], m.config, mode, print);
+  const edge = uses.includes("network") && (await networkStatus(print).catch((error) => {
+    if (!(error instanceof UserError)) throw error;
+    print(`== red\nFALTA: ${error.message}`);
+    return false;
+  }));
+  const measured = uses.some((u) => u !== "network") && telemetry !== undefined && link(telemetry);
   const readable = uses.includes("bugs") && code !== undefined && link(code);
   if (flags.diagrams === "yes") ensureDrawer(flags.check, print);
-  const ready = uses.filter((u) => measured && (u === "attacks" || readable));
-  if (!uses.includes("bugs")) print("Sin acceso al código: en un ataque, la vulnerabilidad queda sin confirmar");
+  const ready = uses.filter((u) => (u === "network" ? edge : measured && (u === "attacks" || readable)));
+  if (ready.join() === "network") print("Solo red: verás qué pasó en el borde. El impacto en los servicios queda sin medir");
+  else if (!uses.includes("bugs")) print("Sin acceso al código: en un ataque, la vulnerabilidad queda sin confirmar");
   print(`Listo para: ${ready.join(", ") || "nada"}`);
   if (ready.length < uses.length) print(`No está listo para: ${uses.filter((u) => !ready.includes(u)).join(", ")}`);
   const config = readConfig();
@@ -286,9 +298,14 @@ function agentCheck(agent?: string): void {
   process.exitCode = errors.length ? 1 : 0;
 }
 
+const guardToken = ({ tool_input }: { tool_input?: { command?: string } }) =>
+  [service, variable].some((name) => tool_input?.command?.includes(name))
+    ? JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "El token de red no se lee desde el agente. Usa las operaciones de network" } })
+    : "";
+
 function hook(event?: string): void {
-  const run = { agent: agentHook, stop: costHook }[event ?? ""];
-  if (!run) throw new UserError("Usa hook agent o hook stop");
+  const run = { agent: agentHook, stop: costHook, secrets: guardToken }[event ?? ""];
+  if (!run) throw new UserError("Usa hook agent, hook stop o hook secrets");
   try {
     const answer = run(JSON.parse(stdin()));
     if (answer) print(answer);
@@ -338,7 +355,8 @@ try {
     case "diagrams": diagrams(action); break;
     case "telemetry": print(await ask(process.argv.slice(3))); break;
     case "code": print(await inspect(process.argv.slice(3))); break;
-    case "setup": setup(); break;
+    case "setup": await setup(); break;
+    case "network": await askNetwork(process.argv.slice(3), print); break;
     case "get": get(action); break;
     case "modules": for (const [kind, options] of Object.entries(moduleSchemas)) print(`${kind}: ${Object.keys(options).join(", ")}`); break;
     case "migrate": migrate(); break;
