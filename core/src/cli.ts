@@ -52,6 +52,9 @@ const usage = `uso:
   telemetry [list | <operación>]
   code [list | <operación>]
   network [status | login | check | on | off | logout | list | <operación>] [--extra]
+  network schema --text <palabra>
+  network explore --evidence <id> --name <nombre> --purpose <pregunta> --dataset <dato> --select nombre=campo,... [--where campo=valor] --from --to
+  network learned | use <consulta> | candidates <caso> | learn <caso> --query <consulta> --interpretation <texto> [--limits <texto>] | forget <consulta>
   setup [--use bugs,attacks,network] [--check] [--skip-login] [--diagrams yes|no]
   models [<modelo de los agentes> | inherit]
   get <campo de la organización>

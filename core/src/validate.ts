@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { load, type Org, type Team } from "./manifest.ts";
 import { parse } from "yaml";
-import { caseSchema, deref, diagnosisSchema, moduleSchemas, orgSchema, postmortemSchema, pricesSchema, teamSchema, type Schema } from "./schema.ts";
+import { caseSchema, deref, diagnosisSchema, moduleSchemas, networkQuerySchema, orgSchema, postmortemSchema, pricesSchema, teamSchema, type Schema } from "./schema.ts";
 
 export type Report = { errors: string[]; warnings: string[] };
 export type Use = "bugs" | "attacks" | "network";
@@ -17,7 +17,7 @@ ajv.addFormat("timezone", (zone: string) => {
     return false;
   }
 });
-for (const schema of [orgSchema, teamSchema, diagnosisSchema, caseSchema, postmortemSchema, pricesSchema]) ajv.addSchema(schema);
+for (const schema of [orgSchema, teamSchema, diagnosisSchema, caseSchema, postmortemSchema, pricesSchema, networkQuerySchema]) ajv.addSchema(schema);
 for (const schema of Object.values(moduleSchemas).flatMap(Object.values)) ajv.addSchema(schema);
 
 const at = (path: string) => path.replace(/^\//, "").replaceAll("/", ".") || "raíz";
@@ -137,6 +137,12 @@ export function validateStructure(dir: string): Report {
     if (team && team !== name) report.errors.push(`teams/${file}: el campo team dice '${team}'. El archivo debe llamarse ${team}.yaml, o el campo debe decir '${name}'`);
   }
   if (existsSync(resolve(dir, "prices.yaml"))) report.errors.push(...check("prices", load(resolve(dir, "prices.yaml"))).map((e) => `prices.yaml: ${e}`));
+  const queries = resolve(dir, "network");
+  for (const file of existsSync(queries) ? readdirSync(queries).filter((f) => f.endsWith(".yaml")) : []) {
+    const query = load(resolve(queries, file)) as { id?: string; review?: string };
+    report.errors.push(...check("network-query", query).map((e) => `network/${file}: ${e}`));
+    if (query.review) report.warnings.push(`network/${file}: necesita revisión, ${query.review}`);
+  }
   const cases = resolve(dir, "cases");
   for (const entry of existsSync(cases) ? readdirSync(cases, { withFileTypes: true }) : []) {
     if (!entry.isDirectory()) continue;

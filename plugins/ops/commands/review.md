@@ -12,6 +12,7 @@ Revisa un diagnóstico: `$ARGUMENTS`. `cli` es `node "${CLAUDE_PLUGIN_ROOT}/bin/
    - **Corregido:** cuál fue la causa real, en qué servicio, y qué acción lo resolvió.
    - **Rechazado:** por qué no era. También sirve para retirar un caso ya aprobado. En un incidente parecido se avisa que esa causa no era.
 4. Muestra lo que se va a guardar y, con su confirmación, ejecuta `cli case review <caso> --verdict <decisión>`, con `--worked "<qué lo resolvió>"`. Al corregir agrega `--cause "<causa real>"`, y `--origin <servicio>` o `--type <bug|incidente|ataque>` si cambian. Al rechazar agrega `--note "<motivo>"`.
-5. Muestra lo que imprime. Si el incidente ya se resolvió, sugiere `/ops:postmortem-new <caso>`.
+5. Si `cli network candidates <caso>` muestra consultas nuevas que funcionaron, pregunta por cada una si quiere guardarla para otros incidentes. Es una decisión aparte de aprobar el diagnóstico. Con su sí, ejecuta `cli network learn <caso> --query <consulta> --interpretation "<cómo se lee, según la persona>" --limits "<qué no prueba>"`. Sin IP, dominios ni datos de nadie. Para retirar una, `cli network forget <consulta>`.
+6. Muestra lo que imprime. Si el incidente ya se resolvió, sugiere `/ops:postmortem-new <caso>`.
 
 Escribe solo lo que dijo la persona. Sin nombres de clientes, documentos ni credenciales. Si el comando dice que no está en `approvers`, no lo intentes de otra forma: indica quién puede aprobar.

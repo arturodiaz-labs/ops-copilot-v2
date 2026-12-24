@@ -5,12 +5,14 @@ import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
 import { parseArgs } from "node:util";
 import { csv, local, readWindow, shift } from "../ask.ts";
+import { evidenceDir } from "../evidence.ts";
 import { home, readConfig, UserError, writeConfig } from "../home.ts";
 import { loadOrg, type Org } from "../manifest.ts";
 import { network } from "../modules.ts";
 import { currentToken, saveToken, variable, vault } from "../secrets.ts";
 import { cloudflare } from "./cloudflare.ts";
-import { networkOperations, type Gap, type Network, type NetworkOperation, type NetworkParam, type NetworkQuery } from "./port.ts";
+import { candidates, flag, forget, getLearned, learn, learned, propose } from "./learn.ts";
+import { NetworkError, networkOperations, type Exploration, type Gap, type Network, type NetworkOperation, type NetworkParam, type NetworkQuery } from "./port.ts";
 
 export const tokenUrl = `https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=${encodeURIComponent(JSON.stringify([{ key: "account_analytics", type: "read" }]))}&accountId=${encodeURIComponent("*")}&zoneId=all&name=ops-copilot`;
 
@@ -173,13 +175,20 @@ function help(org: Org): string {
 
 export async function askNetwork(args: string[], print: (text: string) => void): Promise<void> {
   const option = { type: "string" } as const;
-  const { values, positionals: [verb = "status"] } = parseArgs({ args, allowPositionals: true, options: { from: option, to: option, host: option, route: option, ip: option, client: option, action: option, ray: option, by: option, days: { type: "string", default: "1" }, services: option, zone: option, extra: { type: "boolean", default: false } } });
+  const { values, positionals: [verb = "status", subject] } = parseArgs({ args, allowPositionals: true, options: { from: option, to: option, host: option, route: option, ip: option, client: option, action: option, ray: option, by: option, days: { type: "string", default: "1" }, services: option, zone: option, extra: { type: "boolean", default: false }, text: option, name: option, purpose: option, dataset: option, select: option, where: { type: "string", multiple: true, default: [] }, limit: { type: "string", default: "50" }, evidence: option, query: option, interpretation: option, limits: option } });
   switch (verb) {
     case "status": return void (process.exitCode = (await status(print)) ? 0 : 1);
     case "login": return login(print);
     case "logout": return logout(print);
     case "check": return check(print);
     case "list": return print(help(loadOrg()));
+    case "candidates": return print(candidates(subject));
+    case "learn": return print(learn(subject, values.query, values.interpretation, values.limits));
+    case "forget": return print(forget(subject));
+    case "learned": {
+      const all = learned();
+      return print(all.length ? all.map((q) => `${q.id}: ${q.purpose} Cómo leerla: ${q.interpretation} Límite: ${q.limits}${q.filters?.length ? ` Filtros: ${q.filters.join(", ")}.` : ""}${q.review ? ` NECESITA REVISIÓN: ${q.review}` : ""}`).join("\n") : "No hay consultas aprendidas");
+    }
     case "on": {
       const { org } = configured();
       if (!currentToken(org)) throw new UserError("Falta el token. Ejecuta network login en tu terminal");
@@ -193,10 +202,38 @@ export async function askNetwork(args: string[], print: (text: string) => void):
     }
   }
   const spec = (networkOperations as Record<string, { needs?: NetworkParam[]; accepts?: NetworkParam[]; compares?: boolean; columns: Record<string, unknown> }>)[verb];
-  if (!spec) throw new UserError(`No existe '${verb}'. Usa network list, status, login, check, on, off o logout`);
+  const free = ["schema", "explore", "use"].includes(verb);
+  if (!spec && !free) throw new UserError(`No existe '${verb}'. Usa network list, learned, schema, explore, status, login, check, on, off o logout`);
   const org = loadOrg();
   const source = network(org, { extra: values.extra });
   if (!source) throw new UserError("El módulo de red está apagado en este equipo. Declara que el borde no se consultó: eso no significa que no hubo ataque");
+  if (verb === "schema") {
+    if (!values.text) throw new UserError("Indica --text con una palabra del dato que buscas");
+    return print(await source.schema(values.text));
+  }
+  const pairs = (list: string[], what: string) => Object.fromEntries(list.filter(Boolean).map((item) => {
+    const [, name, value] = /^\s*(\w+)=(.+)$/.exec(item) ?? [];
+    if (!name) throw new UserError(`${what} va como nombre=valor`);
+    return [name, value.trim()];
+  }));
+  if (free) {
+    const known = verb === "use" ? getLearned(subject) : undefined;
+    if (!known && !(values.name && values.purpose && values.dataset && values.select && values.evidence)) throw new UserError("explore lleva --evidence <id> --name <nombre> --purpose <qué falta saber y por qué> --dataset <dato> --select nombre=campo,... [--where campo=valor] --from --to");
+    const window = readWindow(values.from, values.to);
+    const plan: Exploration = { purpose: known?.purpose ?? values.purpose!, dataset: known?.dataset ?? values.dataset!, select: known?.select ?? pairs(values.select!.split(","), "--select"), where: pairs(values.where, "--where"), limit: Math.max(1, Math.min(100, Number(values.limit) || 50)), zone: values.zone };
+    if (!known) evidenceDir(values.evidence!);
+    try {
+      const { rows, gaps } = await source.explore(plan, window, known ? "consulta" : "exploración");
+      if (!known) propose(values.evidence!, values.name!, plan, rows.length, rows.length ? undefined : (gaps[0]?.detail ?? "no devolvió filas"));
+      print(`${known ? `consulta aprendida ${known.id}. Cómo leerla: ${known.interpretation}` : "CONSULTA EXPLORATORIA, sin validar: dilo en el diagnóstico"}\n${csv(rows, ["zone", ...Object.keys(plan.select)])}${gaps.length ? `\nno medido o con límites:\n${gapLines(gaps).join("\n")}` : ""}`);
+    } catch (error) {
+      if (!(error instanceof NetworkError)) throw error;
+      if (known && error.why === "cambio de esquema") flag(known.id, error.message);
+      if (!known && error.why !== "presupuesto") propose(values.evidence!, values.name!, plan, 0, error.message);
+      throw error;
+    }
+    return;
+  }
   const missing = spec.needs?.filter((p) => !values[p]);
   if (missing?.length) throw new UserError(`Falta ${missing.map((p) => `--${p}`).join(", ")}`);
   const extra = params.filter((p) => values[p] && !spec.needs?.includes(p) && !spec.accepts?.includes(p));

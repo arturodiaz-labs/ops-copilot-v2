@@ -254,6 +254,8 @@ modules:
 
 El cruce con los servicios usa el Ray ID si tus logs lo guardan. Si no, usa cliente, ruta y hora, que es una correlación y baja la confianza. Conviene registrar `cf-ray` y `CF-Connecting-IP`.
 
+**Consultas nuevas.** Si el catálogo no responde una pregunta, el agente puede armar una consulta acotada y la marca como exploratoria. Queda como candidata en el caso. Con `/ops:review` decides por separado si apruebas el diagnóstico y si guardas la consulta. Lo aprendido vive en `network/` de tu organización, sin valores ni datos de nadie, con un máximo de 30.
+
 - **Solo red:** quien no tiene telemetría elige `network` como uso en el setup. Ve el borde, y el impacto en los servicios queda sin medir.
 - **Llavero:** Keychain en Mac y Administrador de credenciales en Windows. Si no hay uno, usa la variable `CLOUDFLARE_API_TOKEN`, que siempre tiene prioridad. Nunca se guarda en texto plano.
 - **Alcance de la protección:** el token no se imprime ni llega al modelo, y Claude Code bloquea los comandos que intentan leerlo. Un programa que corre con tu usuario podría leer tu llavero: por eso el token es de solo lectura, de pocas zonas y con vencimiento.
@@ -705,6 +707,7 @@ cases/2026-01-15-1030-pago-tarjeta/
   operations/                lo que se midió, enmascarado
   diagrama.html              si se generó
   diagrama-detallado.html    si se pidió
+  consultas.yaml             consultas de red nuevas, si las hubo
   postmortem.md              si se creó
 ```
 

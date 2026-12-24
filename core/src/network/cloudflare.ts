@@ -18,6 +18,7 @@ type Answer = { data?: any; errors?: { message: string }[] | null };
 const endpoint = "https://api.cloudflare.com/client/v4/graphql";
 const specs = catalog.queries as unknown as Record<string, Spec>;
 const dayMs = 86_400_000;
+const hourMs = 3_600_000;
 const text = (value: unknown) => JSON.stringify(value);
 const known = [...new Set(Object.values(specs).map((s) => s.dataset))];
 const settled = 10 * 60_000;
@@ -146,11 +147,14 @@ export function cloudflare(config: CloudflareConfig, deps: Deps): Network {
     return typeof field === "string" ? field : (field[dataset] ?? field.default);
   };
 
-  function node(alias: string, spec: Spec, select: Record<string, string>, query: NetworkQuery, window: Window, page: number): string {
+  function body(select: Record<string, string>): string {
     const groups = Object.groupBy([...new Set(Object.values(select))], (p) => (p.includes(".") ? p.split(".")[0] : ""));
-    const body = Object.entries(groups).map(([head, paths]) => (head ? `${head} { ${paths!.map((p) => p.split(".")[1]).join(" ")} }` : paths!.join(" "))).join(" ");
+    return Object.entries(groups).map(([head, paths]) => (head ? `${head} { ${paths!.map((p) => p.split(".")[1]).join(" ")} }` : paths!.join(" "))).join(" ");
+  }
+
+  function node(alias: string, spec: Spec, select: Record<string, string>, query: NetworkQuery, window: Window, page: number): string {
     const filters = [`datetime_geq: ${text(window.from)}`, `datetime_lt: ${text(window.to)}`, ...(spec.eyeball ? ['requestSource: "eyeball"'] : []), ...(["host", "route", "ip", "client", "action", "ray"] as NetworkParam[]).filter((p) => query[p]).map((p) => `${filterField(p, spec.dataset)}: ${text(p === "ray" ? query[p]!.replace(/-[A-Z]{3}$/i, "") : query[p])}`)];
-    return `${alias}: ${spec.dataset}(limit: ${Math.min(spec.limit, page)}, orderBy: [${spec.order}], filter: { ${filters.join(", ")} }) { ${body} }`;
+    return `${alias}: ${spec.dataset}(limit: ${Math.min(spec.limit, page)}, orderBy: [${spec.order}], filter: { ${filters.join(", ")} }) { ${body(select)} }`;
   }
 
   const pick = (row: any, path: string) => path.split(".").reduce((value, key) => value?.[key], row);
@@ -252,11 +256,43 @@ export function cloudflare(config: CloudflareConfig, deps: Deps): Network {
         return { zone: zone.name, ok: false, why: error.why, detail: error.message };
       }
     })),
-    async explore() {
-      throw new UserError("La exploración llega con el siguiente hito");
+    async explore({ dataset, select, where, limit, zone: only }, window, kind = "exploración") {
+      if (Date.parse(window.to) - Date.parse(window.from) > hourMs) throw new UserError("Una consulta nueva usa una ventana de hasta 1 hora");
+      const shapes = await datasets();
+      if (!shapes) throw new NetworkError("permiso", "no se pudo leer el esquema de la API: sin él no se arma una consulta nueva");
+      const shaped = shapes[dataset];
+      if (!shaped) throw new NetworkError("cambio de esquema", `la API no ofrece '${dataset}'. Búscalo con network schema`);
+      const wrong = [...Object.values(select).filter((path) => !has(shaped, path, [])), ...Object.keys(where).filter((f) => !shaped.filter.includes(f)).map((f) => `filtro ${f}`)];
+      if (wrong.length) throw new NetworkError("cambio de esquema", `${dataset} no ofrece: ${wrong.join(", ")}. Tiene: ${[...shaped.fields.filter((f) => !shaped.nested[f]), ...Object.entries(shaped.nested).flatMap(([g, own]) => own.map((f) => `${g}.${f}`))].slice(0, 60).join(", ")}`);
+      const rows: Row[] = [];
+      const gaps: Gap[] = [];
+      for (const zone of zonesFor({ ...window, zone: only })) {
+        try {
+          const data = await call(`{ viewer { zones(filter: { zoneTag: ${text(zone.id)} }) { settings { ${dataset} { enabled maxDuration maxNumberOfFields maxPageSize notOlderThan } } } } }`, kind);
+          const cap = data?.viewer?.zones?.[0]?.settings?.[dataset] as Limits | undefined;
+          if (!cap?.enabled) throw new NetworkError(cap ? "plan" : "permiso", cap ? `la zona no tiene habilitado ${dataset}` : "el token no ve esa zona");
+          if (now() - Date.parse(window.from) > cap.notOlderThan * 1000) throw new NetworkError("retención", `la zona guarda ${Math.floor(cap.notOlderThan / 86400)} días de este dato`);
+          const filters = [`datetime_geq: ${text(window.from)}`, `datetime_lt: ${text(window.to)}`, ...Object.entries(where).map(([name, value]) => `${name}: ${/(Status|Port)$/.test(name) && /^\d+$/.test(value) ? value : text(value)}`)];
+          const found = await call(`{ viewer { zones(filter: { zoneTag: ${text(zone.id)} }) { now: ${dataset}(limit: ${Math.min(limit, 100, cap.maxPageSize)}, filter: { ${filters.join(", ")} }) { ${body(select)} } } } }`, kind);
+          rows.push(...(found?.viewer?.zones?.[0]?.now ?? []).map((r: any) => Object.fromEntries([["zone", zone.name], ...Object.entries(select).map(([name, path]) => [name, pick(r, path)])])));
+        } catch (error) {
+          if (!(error instanceof NetworkError) || error.why === "presupuesto") throw error;
+          gaps.push({ what: `${dataset} en ${zone.name}`, why: error.why, detail: error.message });
+        }
+      }
+      return { rows: maskRows(rows), gaps, sampled: 0, cached: false };
     },
-    async schema() {
-      throw new UserError("La exploración llega con el siguiente hito");
+    async schema(search) {
+      const shapes = await datasets();
+      if (!shapes) throw new NetworkError("permiso", "no se pudo leer el esquema de la API");
+      const word = search.toLowerCase();
+      const hits = Object.entries(shapes).flatMap(([name, d]) => {
+        const paths = [...d.fields.filter((f) => !d.nested[f]), ...Object.entries(d.nested).flatMap(([g, own]) => own.map((f) => `${g}.${f}`))];
+        const own = paths.filter((f) => f.toLowerCase().includes(word));
+        const whole = name.toLowerCase().includes(word);
+        return whole || own.length ? [`${name}: ${(whole ? paths : own).slice(0, 40).join(", ")}${d.about ? ` | ${d.about}` : ""}`] : [];
+      });
+      return hits.length ? `${hits.slice(0, 12).join("\n")}${hits.length > 12 ? `\n${hits.length - 12} más: usa una palabra más precisa` : ""}` : `Nada contiene '${search}'`;
     },
   };
 }
