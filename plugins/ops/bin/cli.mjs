@@ -15469,7 +15469,7 @@ function causes(m, failures) {
   for (const r of m.resources) {
     if (n(r.oom_kills) > 0) add("memoria del contenedor", origin, r.service, `${n(r.oom_kills)} muertes por memoria, uso m\xE1ximo ${round(r.memory_pct)}% del l\xEDmite`, "la memoria subi\xF3 porque se acumularon requests en espera de otra falla");
     else if (n(r.memory_pct) >= 90) add("memoria del contenedor", origin, r.service, `memoria en ${round(r.memory_pct)}% del l\xEDmite, sin muertes`, "ese porcentaje es habitual en el servicio");
-    if (n(r.cpu_pct) >= 90 && n(r.throttled_pct) >= 25) add("CPU del contenedor", n(r.restarts) ? effect : origin, r.service, `CPU en ${round(r.cpu_pct)}% del l\xEDmite y frenada ${round(r.throttled_pct)}%`, "empez\xF3 antes que los reinicios y que los errores", r.saturated_since);
+    if (n(r.cpu_pct) >= 90 && n(r.throttled_pct) >= 25) add("CPU del contenedor", n(r.restarts) || m.attacks.some((a) => a.service === r.service) ? effect : origin, r.service, `CPU en ${round(r.cpu_pct)}% del l\xEDmite y frenada ${round(r.throttled_pct)}%`, "empez\xF3 antes que los reinicios y que los errores", r.saturated_since);
     if (n(r.restarts) > 0 && !n(r.oom_kills)) add("reinicios de pods", effect, r.service, `${n(r.restarts)} reinicios${probes2.has(r.service) ? ", porque fall\xF3 la comprobaci\xF3n de salud" : ", motivo sin confirmar"}`, "empezaron antes que los errores: revisa arranque, configuraci\xF3n y la comprobaci\xF3n de salud", probes2.get(r.service)?.first);
   }
   for (const r of m.nodes) add("nodo", origin, r.node, `condici\xF3n ${r.condition}`, "los pods afectados est\xE1n en otros nodos", r.first);
@@ -15498,7 +15498,7 @@ function causes(m, failures) {
     for (const e of hits.slice(0, 2)) add(type, origin, e.service, `${n(e.total)} veces: ${e.text.trim().slice(0, 140)}`, discard_if, e.first);
   }
   for (const c of found) if (c.role === origin && c.since && m.onset && minutes(m.onset, c.since) > 5) c.role = effect;
-  return found.sort((a, b) => ranks.indexOf(a.role) - ranks.indexOf(b.role) || (a.since ?? "9").localeCompare(b.since ?? "9"));
+  return found.sort((a, b) => ranks.indexOf(a.role) - ranks.indexOf(b.role) || Number(b.type === "ataque") - Number(a.type === "ataque") || (a.since ?? "9").localeCompare(b.since ?? "9"));
 }
 
 // src/facts.ts
@@ -15796,7 +15796,8 @@ async function evidence(args) {
     samples: samples.flat().filter((r) => plain(r.service) === service).map((r) => String(r.content)),
     route: attacks.find((a) => plain(a.service) === service)?.endpoint
   }));
-  if (incident && org2.modules.code && suspects.length) {
+  if (process.env.OPS_COPILOT_CASE) missing.push("c\xF3digo: no se lee al repetir un caso");
+  else if (incident && org2.modules.code && suspects.length) {
     const { text: text3, missing: unread } = await facts(org2, team2, suspects);
     missing.push(...unread);
     if (text3) save("codigo", text3);

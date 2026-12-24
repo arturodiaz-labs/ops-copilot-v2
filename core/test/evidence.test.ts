@@ -46,6 +46,12 @@ test("distingue base de datos, caché, cola, memoria, máquina virtual, red y no
   assert.deepEqual(types({ nodes: [{ node: "n-1", condition: "MemoryPressure", first: at(1) }] }), ["nodo | origen posible"]);
 });
 
+test("un ataque medido va primero y la CPU del servicio atacado es su efecto", () => {
+  const attack: AttackSignal = { service: "api-pagos", endpoint: "buscar", samples: 90, total: 9000, base: 0, ok: 6000, s4xx: 3000, s5xx: 0, ips: 90, agents: 1, confidence: "alta", reasons: ["pasó de 0 a 9000"] };
+  const fewer = { service: "api-pagos", event: "Scaled 'replicas' from '6' to '5'", total: 1, first: at(3) };
+  assert.deepEqual(types({ attacks: [attack], resources: [{ ...calm, cpu_pct: 99, throttled_pct: 70 }], "cluster-changes": [fewer] }), ["ataque | origen posible", "menos réplicas | origen posible", "CPU del contenedor | consecuencia probable"]);
+});
+
 test("un despliegue solo cuenta si precede a la degradación", () => {
   const deployments = [{ service: "api-pagos", version: "1", first: at(0), last: at(9) }, { service: "api-pagos", version: "2", first: at(10), last: at(59) }];
   assert.deepEqual(types({ deployments, onset: at(14) }), ["despliegue | origen posible"]);

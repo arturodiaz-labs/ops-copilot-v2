@@ -793,14 +793,17 @@ node plugins/ops/bin/cli.mjs
 OPS_COPILOT_CASE=<caso> node plugins/ops/bin/cli.mjs evidence --flow <flujo> --from <ISO-8601> --to <ISO-8601>
 ```
 
-Responde con `operations/` del caso, sin consultar ni gastar. El resultado es casi igual: pueden faltar servicios que no estaban en el flujo. `OPS_COPILOT_RECORD=<caso>` agrega mediciones.
+Responde con `operations/` del caso, sin consultar ni gastar. No lee el código. Lo que el caso no tiene grabado sale en `no medido`. `OPS_COPILOT_RECORD=<caso>` agrega mediciones.
 
 Para usar un caso como prueba, agrega `checks` a su `case.yaml`:
 
 ```yaml
 checks:
   - { from: "2026-01-15T10:30:00-05:00", to: "2026-01-15T11:00:00-05:00", result: sin_senales_de_ataque }
+  - { from: "2026-01-15T10:30:00-05:00", to: "2026-01-15T11:00:00-05:00", flow: pago-tarjeta, cause: "proveedor externo @ api.banco.example" }
 ```
+
+`result` comprueba el triage. `cause` comprueba la primera causa que mide la evidencia, y lleva `flow` o `services`.
 
 ### Comprobar un cambio
 
@@ -808,7 +811,7 @@ checks:
 cd core && npm install && npm run check && npm test && npm run build
 ```
 
-- `npm run check:cases` compara el triage de cada caso con sus `checks`.
+- `npm run check:cases` compara el triage y la causa de cada caso con sus `checks`, sin conexión.
 - Sube siempre `plugins/ops/bin/cli.mjs` compilado.
 
 ### Agregar un patrón de ataque

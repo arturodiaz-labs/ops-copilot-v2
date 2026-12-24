@@ -241,7 +241,8 @@ export async function evidence(args: string[]): Promise<string> {
     samples: samples.flat().filter((r) => plain(r.service) === service).map((r) => String(r.content)),
     route: attacks.find((a) => plain(a.service) === service)?.endpoint,
   }));
-  if (incident && org.modules.code && suspects.length) {
+  if (process.env.OPS_COPILOT_CASE) missing.push("código: no se lee al repetir un caso");
+  else if (incident && org.modules.code && suspects.length) {
     const { text, missing: unread } = await facts(org, team, suspects);
     missing.push(...unread);
     if (text) save("codigo", text);

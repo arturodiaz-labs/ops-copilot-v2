@@ -1,22 +1,44 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { orgDir } from "../src/home.ts";
+import { orgDir, readConfig } from "../src/home.ts";
 import { load } from "../src/manifest.ts";
-
-type Check = { from: string; to: string; result: string; service?: string };
+import type { Check } from "../src/cases.ts";
 
 const cli = join(import.meta.dirname, "..", "src", "cli.ts");
 const cases = join(orgDir(), "cases");
-let failed = 0;
-for (const name of readdirSync(cases).filter((f) => existsSync(join(cases, f, "case.yaml")))) {
-  for (const { from, to, result, service } of ((load(join(cases, name, "case.yaml")) as { checks?: Check[] }).checks ?? [])) {
-    const { stdout, stderr } = spawnSync(process.execPath, [cli, "triage", "--from", from, "--to", to], { encoding: "utf8", env: { ...process.env, OPS_COPILOT_CASE: name } });
-    const found = parse(stdout) ?? {};
-    const ok = found.result === result && (!service || found.attacks.some((a: { service: string }) => a.service.startsWith(service)));
-    if (!ok) failed++;
-    console.log(`${ok ? "ok   " : "FALLA"} ${name} ${from}: ${found.result ?? stderr.trim()}${ok ? "" : `, se esperaba ${result}`}`);
+const home = mkdtempSync(join(tmpdir(), "ops-casos-"));
+writeFileSync(join(home, "config.json"), JSON.stringify(readConfig()));
+
+function run(name: string, args: string[]) {
+  return spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", env: { ...process.env, OPS_COPILOT_HOME: home, OPS_COPILOT_CASE: name } });
+}
+
+function measured(name: string, { from, to, service, flow, services, cause }: Check): string {
+  if (cause) {
+    const { stdout, stderr } = run(name, ["evidence", "--from", from, "--to", to, ...(flow ? ["--flow", flow] : []), ...(services ? ["--services", services] : [])]);
+    const id = /^evidencia (\S+)/.exec(stdout)?.[1];
+    return id ? (JSON.parse(readFileSync(join(home, "evidence", id, "meta.json"), "utf8")).fingerprint[0] ?? "ninguna causa") : stderr.trim();
   }
+  const { stdout, stderr } = run(name, ["triage", "--from", from, "--to", to]);
+  const found = parse(stdout) ?? {};
+  if (service && !found.attacks?.some((a: { service: string }) => a.service.startsWith(service))) return `${found.result ?? stderr.trim()}, sin ${service}`;
+  return found.result ?? stderr.trim();
+}
+
+let failed = 0;
+try {
+  for (const name of readdirSync(cases).filter((f) => existsSync(join(cases, f, "case.yaml")))) {
+    for (const check of (load(join(cases, name, "case.yaml")) as { checks?: Check[] }).checks ?? []) {
+      const found = measured(name, check);
+      const ok = check.cause ? found.startsWith(check.cause) : found === check.result;
+      if (!ok) failed++;
+      console.log(`${ok ? "ok   " : "FALLA"} ${name} ${check.from}: ${found}${ok ? "" : `, se esperaba ${check.cause ?? check.result}`}`);
+    }
+  }
+} finally {
+  rmSync(home, { recursive: true, force: true });
 }
 process.exitCode = failed ? 1 : 0;
