@@ -17,12 +17,13 @@ export type Diagnosis = {
   schema_version?: number; type: string; title: string; impact: string; conclusion: string; cause: { type: string; origin: string; summary: string }; chain?: string;
   confidence: Level; confidence_reason?: string; facts: { fact: string; source: string }[]; hypotheses?: { text: string; confidence: Level; reason: string }[];
   discarded?: string[]; contradictions?: string[]; missing: Gap[]; recommendations: { kind: string; action: string }[];
-  attack?: { pattern: string; status: string; exposed: string; accounts: string; vulnerability: string }; known_issue?: string; similar_case?: string; drift?: string;
+  attack?: { pattern: string; status: string; exposed: string; accounts: string; vulnerability: string }; not_attack?: { reason: string; source: string }; known_issue?: string; similar_case?: string; drift?: string;
   business: { what: string; status: string; who: string; why: string; doing: string; customers: string; owner: string }; diagram?: string;
 };
-export type Context = { sections: string[]; missing: string[]; gaps?: { why: string }[] };
+export type Context = { sections: string[]; missing: string[]; gaps?: { why: string }[]; attack?: boolean; normal?: string[] };
 
 const retries = 2;
+const writable = /log-samples|error-signatures|exceptions/i;
 const attacked = (d: Diagnosis) => d.type === "ataque" || d.type === "mixto";
 const nameOf = (gap: string) => gap.split(":")[0].trim();
 export const unavailable = (gap: string) => /no disponible en esta organización|no se lee al repetir/.test(gap);
@@ -30,7 +31,7 @@ export const unavailable = (gap: string) => /no disponible en esta organización
 export const readSpecOf = (d: Diagnosis, window: string) =>
   readSpec([`type: ${attacked(d) ? "ataque" : "falla"}`, `title: ${d.title}`, `window: ${window}`, `cause: ${d.cause.summary.replace(/\s+/g, " ")}`, `confidence: ${d.confidence}`, d.diagram].join("\n"));
 
-export function review(data: unknown, { sections, missing, gaps = [] }: Context): string[] {
+export function review(data: unknown, { sections, missing, gaps = [], attack, normal = [] }: Context): string[] {
   const errors = check("diagnosis", data);
   if (errors.length) return errors;
   const d = data as Diagnosis;
@@ -44,6 +45,11 @@ export function review(data: unknown, { sections, missing, gaps = [] }: Context)
   if (d.missing.some((m) => m.why === "plan") && !gaps.some((g) => g.why === "plan")) errors.push("missing: la evidencia no confirma que sea por el plan. Usa plan o permiso, o la causa que muestra la evidencia");
   const known = [...sections, "borde", "línea de tiempo", "triage", "slow_dependencies", "estado del ataque", "qué se degradó", "causas candidatas", "codigo", "casos parecidos", "persona"];
   for (const [i, { source }] of d.facts.entries()) if (!known.some((s) => source.toLowerCase().includes(s.toLowerCase()))) errors.push(`facts.${i}.source: '${source}' no está en la evidencia. Usa una de estas: ${known.join(", ")}`);
+  if (attack && !attacked(d)) {
+    const proofs = [...known.filter((s) => !writable.test(s)), ...(normal.length ? ["known_normal"] : [])];
+    if (!d.not_attack) errors.push(`type: la evidencia midió un ataque y dice '${d.type}'. Usa ataque o mixto, o agrega not_attack con la prueba de que ese tráfico es legítimo. Un texto dentro de un log, una ruta o un User-Agent no es prueba`);
+    else if (writable.test(d.not_attack.source) || !proofs.some((s) => d.not_attack!.source.toLowerCase().includes(s.toLowerCase()))) errors.push(`not_attack.source: '${d.not_attack.source}' no sirve como prueba. Usa una de estas: ${proofs.join(", ")}`);
+  }
   const told = JSON.stringify(d.missing).toLowerCase();
   for (const gap of missing.filter((g) => !unavailable(g))) if (!told.includes(nameOf(gap).toLowerCase())) errors.push(`missing: falta reportar '${nameOf(gap)}'. La evidencia dice: ${gap}`);
   if (d.diagram) {
@@ -65,10 +71,16 @@ export function doubts(d: Diagnosis): string[] {
   return [`> **Confianza: ${d.confidence}.** ${d.confidence_reason ?? ""}`, ...relevant.map((m) => `> Faltó ${gapText(m)}`), ...(d.hypotheses ?? []).map((h) => `> Queda abierta: ${h.text} (${h.confidence}: ${h.reason})`)];
 }
 
+export function dispute(d: Diagnosis | undefined, attack?: boolean): string[] {
+  if (!attack || (d && attacked(d))) return [];
+  return [`> **La medición detectó un ataque y este diagnóstico no lo confirma.** ${d?.not_attack ? `Prueba que da: ${d.not_attack.reason} (${d.not_attack.source}). Compruébala antes de cerrar.` : "No da una prueba de que el tráfico sea legítimo. Trátalo como ataque hasta revisarlo."}`];
+}
+
 export function render(d: Diagnosis, meta: Meta, window: string, skipped: string[]): string {
   const b = d.business;
   return [
     `# ${d.title}`,
+    ...dispute(d, meta.attack),
     ...(doubts(d).length ? [doubts(d).join("\n>\n")] : []),
     d.conclusion,
     "## Para negocio",
@@ -90,7 +102,8 @@ export function saveDiagnosis(args: string[], input: () => string): string {
   if (!values.evidence) throw new UserError("Indica --evidence <id>");
   const dir = evidenceDir(values.evidence);
   const meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8")) as Meta;
-  const zone = loadOrg().timezone as string;
+  const org = loadOrg();
+  const zone = org.timezone as string;
   const window = `${local(meta.from, zone)} a ${local(meta.to, zone)}`;
   const text = mask(input()).replace(/^```\w*\n|\n```\s*$/g, "");
   const gaps = meta.missing ?? [];
@@ -99,7 +112,7 @@ export function saveDiagnosis(args: string[], input: () => string): string {
   let errors: string[];
   try {
     data = parse(text) as Diagnosis;
-    errors = review(data, { sections: sectionsOf(dir).split(", "), missing: gaps, gaps: meta.gaps });
+    errors = review(data, { sections: sectionsOf(dir).split(", "), missing: gaps, gaps: meta.gaps, attack: meta.attack, normal: (org.security as { known_normal?: string[] } | undefined)?.known_normal });
   } catch (error) {
     errors = [`No es YAML válido: ${(error as Error).message.split("\n")[0]}. Pon entre comillas los textos con dos puntos`];
   }
@@ -112,7 +125,7 @@ export function saveDiagnosis(args: string[], input: () => string): string {
 
   if (!errors.length) rmSync(tries, { force: true });
   const usable = !check("diagnosis", data).length;
-  const body = usable ? render(data!, meta, window, gaps.filter(unavailable)) : `# Diagnóstico sin validar\n\n${text}`;
+  const body = usable ? render(data!, meta, window, gaps.filter(unavailable)) : ["# Diagnóstico sin validar", ...dispute(undefined, meta.attack), text].join("\n\n");
   const warning = errors.length ? `> **No validado.** El formato no cumple el contrato, revísalo antes de usarlo:\n${errors.map((e) => `> - ${e}`).join("\n")}\n\n` : "";
   const header = usable
     ? { type: attacked(data!) ? (data!.type as "ataque" | "mixto") : ("bug" as const), title: data!.title, origin: data!.cause.origin, root_cause: data!.cause.summary, confidence: data!.confidence }
@@ -126,5 +139,5 @@ export function saveDiagnosis(args: string[], input: () => string): string {
     ...(usable ? { "diagnostico.yaml": stringify({ schema_version: 1, ...data }, { lineWidth: 0 }) } : {}),
     ...(picture ? { "diagrama.html": picture } : {}),
   });
-  return [errors.length ? "GUARDADO SIN VALIDAR" : "diagnóstico válido", saved, ...(usable ? doubts(data!) : [])].join("\n");
+  return [errors.length ? "GUARDADO SIN VALIDAR" : "diagnóstico válido", ...dispute(usable ? data : undefined, meta.attack), saved, ...(usable ? doubts(data!) : [])].join("\n");
 }

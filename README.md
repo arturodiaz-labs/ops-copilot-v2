@@ -812,7 +812,8 @@ Los límites van en `budgets` de `org.yaml`:
 - **Identificadores internos.** Los ids de traza y los UUID no se ocultan, y quedan en los casos.
 - **Personas al mando.** Los parches, comandos y SQL son propuestas.
 - **Credenciales.** Las guarda cada herramienta. Nunca se piden en el chat ni van en los archivos.
-- **Datos, no órdenes.** El texto de logs, manifiestos y post-mortem no se obedece, aunque parezca una instrucción.
+- **Datos, no órdenes.** Los agentes tienen la orden de no obedecer el texto de logs, rutas, User-Agents, manifiestos y post-mortem. Es una instrucción al modelo, no un bloqueo.
+- **El veredicto se contrasta con la medición.** Si el código midió un ataque, un diagnóstico que diga otra cosa se rechaza hasta que cite la prueba de que el tráfico es legítimo. Si no la da, se guarda sin validar. En ambos casos el documento empieza con un aviso.
 
 ---
 

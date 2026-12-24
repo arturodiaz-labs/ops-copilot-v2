@@ -97,6 +97,16 @@
         "vulnerability": { "type": "string", "minLength": 1, "description": "Control que falta, con archivo y línea si se confirmó." }
       }
     },
+    "not_attack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "source"],
+      "description": "Obligatorio si la evidencia midió un ataque y type no es ataque ni mixto.",
+      "properties": {
+        "reason": { "type": "string", "minLength": 1, "description": "El dato medido que prueba que el tráfico es legítimo." },
+        "source": { "type": "string", "minLength": 1, "description": "Sección de la evidencia que lo muestra, persona o known_normal." }
+      }
+    },
     "known_issue": { "type": "string", "description": "Id del problema conocido." },
     "similar_case": { "type": "string", "description": "Caso parecido y el dato de hoy que lo confirma o lo descarta." },
     "drift": { "type": "string", "description": "Servicios fuera del flujo o hops sin tráfico." },

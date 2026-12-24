@@ -29,6 +29,7 @@ const counts = `samples=countIf(${now}), total=${sum(now)}, base=${sum(base)}, o
 const contains = (name: string, values: string[]) => values.map((v) => `contains(${name}, ${text(v)})`).join(" or ");
 const probes = [";", "..", "/.env", "/.git", "%2e", "swagger", "api-docs", "wp-admin", "xmlrpc"];
 const payloads = ["%27", "%22", "%3c", "%24%7b", "%23%7b", "%0a", "%00", "jndi", "union%20", "select%20", "sleep(", "etc/passwd", "169.254.169.254"];
+const healthPaths = ["/health", "/healthz", "/livez", "/readyz", "/live", "/ready", "/liveness", "/readiness"];
 const scanners = ["sqlmap", "nuclei", "nikto", "gobuster", "ffuf", "feroxbuster", "masscan", "zgrab", "wpscan", "nmap"];
 
 const authErrors: Record<string, (q: Query) => string> = {
@@ -188,8 +189,8 @@ ${weigh}
     probing: (q) => `fetch spans, ${at(q)}
 | filter request.is_root_span == true
 | fieldsAdd ua=coalesce(${agent}, ""), p=lower(coalesce(url.path, ""))
-| filterOut contains(ua, "GoogleHC") or contains(ua, "kube-probe")
-| fieldsAdd probe=${contains("p", probes)} or (contains(p, "actuator") and not contains(p, "actuator/health") and not contains(p, "actuator/prometheus"))
+| fieldsAdd health=(${contains("ua", ["GoogleHC", "kube-probe"])}) and (${healthPaths.map((path) => `endsWith(p, ${text(path)})`).join(" or ")})
+| fieldsAdd probe=${contains("p", probes)} or (contains(p, "actuator") and not contains(p, "actuator/health") and not contains(p, "actuator/prometheus") and not health)
 | fieldsAdd payload=${contains("p", payloads)} or contains(ua, "\${") or contains(ua, "() {")
 | fieldsAdd scanner=${scanners.map((s) => `matchesPhrase(ua, ${text(s)})`).join(" or ")}
 | filter probe or payload or scanner

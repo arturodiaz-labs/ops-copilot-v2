@@ -74,6 +74,15 @@ test("la consulta pide todas las columnas del contrato, con tope y sin salir de 
   }
 });
 
+test("un User-Agent de comprobación de salud no esconde un sondeo", async () => {
+  await live.run("probing", query);
+  const [, dql] = sent;
+  assert.doesNotMatch(dql, /filterOut/);
+  assert.match(dql, /health=\(contains\(ua, "GoogleHC"\) or contains\(ua, "kube-probe"\)\) and \(endsWith\(p, "\/health"\)/);
+  assert.match(dql, /probe=[^\n]*xmlrpc"\) or \(contains\(p, "actuator"\)[^\n]*and not health\)\n/);
+  assert.doesNotMatch(dql, /(payload|scanner)=[^\n]*health/);
+});
+
 test("declara lo que no puede medir y avisa si quedó incompleta", async () => {
   const bare = telemetryModules.dynatrace({ ...config, client_ip_field: "", owner_tag_prefix: "", person_pattern: "" }, {});
   assert.deepEqual(names.filter((n) => !bare.supports(n)).sort(), ["affected", "auth-errors", "clients", "endpoints", "enumeration", "images", "ip-concentration", "legit-impact", "owned", "owner", "probing", "routes", "trail"]);

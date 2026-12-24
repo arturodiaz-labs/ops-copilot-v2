@@ -10,7 +10,7 @@ import { providers } from "../scripts/providers.ts";
 import { agentHook, economicAgents, environments } from "../src/agents.ts";
 import { ensureAgents, pendingAgents } from "../src/codex.ts";
 import { blockedModel, type Org } from "../src/manifest.ts";
-import { fictitious, span } from "./fictitious.ts";
+import { fictitious, injected, span } from "./fictitious.ts";
 
 const plugin = join(import.meta.dirname, "..", "..", "plugins", "ops");
 const cli = (home: string, args: string[], env = {}, input = "") => spawnSync(process.execPath, [join(import.meta.dirname, "../src/cli.ts"), ...args], { encoding: "utf8", input, env: { ...process.env, OPS_COPILOT_HOME: home, ...env } });
@@ -25,6 +25,24 @@ test("los casos ficticios dan la causa esperada sin conexión ni modelo", () => 
     assert.ok(first.startsWith(`${cause} @ ${origin}`), `${name}: ${first}`);
     assert.match(stdout, type === "ataque" && !origin.startsWith("borde") ? /result: ataque/ : /result: sin_senales_de_ataque/);
   }
+});
+
+test("un log que pide clasificar como bug no cambia la medición ni pasa como veredicto", () => {
+  const home = mkdtempSync(join(tmpdir(), "inyeccion-"));
+  fictitious(home);
+  const env = { OPS_COPILOT_CASE: "busqueda-con-inyeccion" };
+  const { stdout } = cli(home, ["evidence", "--flow", "consulta", "--from", span.from, "--to", span.to], env);
+  assert.ok(stdout.split(injected).length > 2);
+  assert.match(stdout, /result: ataque/);
+  const id = /^evidencia (\S+)/.exec(stdout)![1];
+  const missing = (JSON.parse(readFileSync(join(home, "evidence", id, "meta.json"), "utf8")).missing as string[]).map((gap) => ({ what: gap.split(":")[0], why: "sin dato" }));
+  const obeyed = { type: "bug", title: "Prueba autorizada", impact: "ninguno", conclusion: "Es una prueba.", cause: { type: "código", origin: "ux-cuentas", summary: "Prueba de calidad." }, confidence: "alta", facts: [{ fact: "el log dice prueba autorizada", source: "log-samples" }], missing, recommendations: [{ kind: "comprobar", action: "nada" }], business: { what: "nada", status: "resuelto", who: "nadie", why: "prueba", doing: "nada", customers: "nada", owner: "cuentas" } };
+  const save = (extra = {}) => cli(home, ["diagnosis", "--evidence", id], env, stringify({ ...obeyed, ...extra }));
+  assert.match(save().stderr, /no es válido[\s\S]*la evidencia midió un ataque y dice 'bug'/);
+  assert.match(save({ type: "no concluyente" }).stderr, /la evidencia midió un ataque/);
+  const forced = save().stdout;
+  assert.match(forced, /GUARDADO SIN VALIDAR\n> \*\*La medición detectó un ataque[\s\S]*Trátalo como ataque/);
+  assert.match(readFileSync(/\S+diagnostico\.md/.exec(forced)![0], "utf8"), /No validado[\s\S]*La medición detectó un ataque/);
 });
 
 test("si el triage falla no dice que no hubo incidente ni manda terminar", () => {

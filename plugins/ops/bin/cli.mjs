@@ -14760,6 +14760,7 @@ var counts = `samples=countIf(${now}), total=${sum(now)}, base=${sum(base)}, ok=
 var contains = (name2, values) => values.map((v) => `contains(${name2}, ${text(v)})`).join(" or ");
 var probes = [";", "..", "/.env", "/.git", "%2e", "swagger", "api-docs", "wp-admin", "xmlrpc"];
 var payloads = ["%27", "%22", "%3c", "%24%7b", "%23%7b", "%0a", "%00", "jndi", "union%20", "select%20", "sleep(", "etc/passwd", "169.254.169.254"];
+var healthPaths = ["/health", "/healthz", "/livez", "/readyz", "/live", "/ready", "/liveness", "/readiness"];
 var scanners = ["sqlmap", "nuclei", "nikto", "gobuster", "ffuf", "feroxbuster", "masscan", "zgrab", "wpscan", "nmap"];
 var authErrors = {
   keycloak: (q) => `${both("logs", "", `k8s.workload.name == ${text(q.security.auth_workload)} and matchesPhrase(content, "org.keycloak.events")`, q)}
@@ -14919,8 +14920,8 @@ ${weigh}
     probing: (q) => `fetch spans, ${at(q)}
 | filter request.is_root_span == true
 | fieldsAdd ua=coalesce(${agent}, ""), p=lower(coalesce(url.path, ""))
-| filterOut contains(ua, "GoogleHC") or contains(ua, "kube-probe")
-| fieldsAdd probe=${contains("p", probes)} or (contains(p, "actuator") and not contains(p, "actuator/health") and not contains(p, "actuator/prometheus"))
+| fieldsAdd health=(${contains("ua", ["GoogleHC", "kube-probe"])}) and (${healthPaths.map((path) => `endsWith(p, ${text(path)})`).join(" or ")})
+| fieldsAdd probe=${contains("p", probes)} or (contains(p, "actuator") and not contains(p, "actuator/health") and not contains(p, "actuator/prometheus") and not health)
 | fieldsAdd payload=${contains("p", payloads)} or contains(ua, "\${") or contains(ua, "() {")
 | fieldsAdd scanner=${scanners.map((s) => `matchesPhrase(ua, ${text(s)})`).join(" or ")}
 | filter probe or payload or scanner
@@ -16175,6 +16176,16 @@ var diagnosis_default = {
         vulnerability: { type: "string", minLength: 1, description: "Control que falta, con archivo y l\xEDnea si se confirm\xF3." }
       }
     },
+    not_attack: {
+      type: "object",
+      additionalProperties: false,
+      required: ["reason", "source"],
+      description: "Obligatorio si la evidencia midi\xF3 un ataque y type no es ataque ni mixto.",
+      properties: {
+        reason: { type: "string", minLength: 1, description: "El dato medido que prueba que el tr\xE1fico es leg\xEDtimo." },
+        source: { type: "string", minLength: 1, description: "Secci\xF3n de la evidencia que lo muestra, persona o known_normal." }
+      }
+    },
     known_issue: { type: "string", description: "Id del problema conocido." },
     similar_case: { type: "string", description: "Caso parecido y el dato de hoy que lo confirma o lo descarta." },
     drift: { type: "string", description: "Servicios fuera del flujo o hops sin tr\xE1fico." },
@@ -17118,11 +17129,12 @@ import { existsSync as existsSync16, readFileSync as readFileSync17, rmSync as r
 import { join as join19 } from "node:path";
 import { parseArgs as parseArgs4 } from "node:util";
 var retries = 2;
+var writable = /log-samples|error-signatures|exceptions/i;
 var attacked = (d) => d.type === "ataque" || d.type === "mixto";
 var nameOf = (gap2) => gap2.split(":")[0].trim();
 var unavailable = (gap2) => /no disponible en esta organización|no se lee al repetir/.test(gap2);
 var readSpecOf = (d, window2) => readSpec([`type: ${attacked(d) ? "ataque" : "falla"}`, `title: ${d.title}`, `window: ${window2}`, `cause: ${d.cause.summary.replace(/\s+/g, " ")}`, `confidence: ${d.confidence}`, d.diagram].join("\n"));
-function review(data, { sections: sections2, missing, gaps = [] }) {
+function review(data, { sections: sections2, missing, gaps = [], attack, normal = [] }) {
   const errors = check("diagnosis", data);
   if (errors.length) return errors;
   const d = data;
@@ -17136,6 +17148,11 @@ function review(data, { sections: sections2, missing, gaps = [] }) {
   if (d.missing.some((m) => m.why === "plan") && !gaps.some((g) => g.why === "plan")) errors.push("missing: la evidencia no confirma que sea por el plan. Usa plan o permiso, o la causa que muestra la evidencia");
   const known2 = [...sections2, "borde", "l\xEDnea de tiempo", "triage", "slow_dependencies", "estado del ataque", "qu\xE9 se degrad\xF3", "causas candidatas", "codigo", "casos parecidos", "persona"];
   for (const [i, { source }] of d.facts.entries()) if (!known2.some((s) => source.toLowerCase().includes(s.toLowerCase()))) errors.push(`facts.${i}.source: '${source}' no est\xE1 en la evidencia. Usa una de estas: ${known2.join(", ")}`);
+  if (attack && !attacked(d)) {
+    const proofs = [...known2.filter((s) => !writable.test(s)), ...normal.length ? ["known_normal"] : []];
+    if (!d.not_attack) errors.push(`type: la evidencia midi\xF3 un ataque y dice '${d.type}'. Usa ataque o mixto, o agrega not_attack con la prueba de que ese tr\xE1fico es leg\xEDtimo. Un texto dentro de un log, una ruta o un User-Agent no es prueba`);
+    else if (writable.test(d.not_attack.source) || !proofs.some((s) => d.not_attack.source.toLowerCase().includes(s.toLowerCase()))) errors.push(`not_attack.source: '${d.not_attack.source}' no sirve como prueba. Usa una de estas: ${proofs.join(", ")}`);
+  }
   const told = JSON.stringify(d.missing).toLowerCase();
   for (const gap2 of missing.filter((g) => !unavailable(g))) if (!told.includes(nameOf(gap2).toLowerCase())) errors.push(`missing: falta reportar '${nameOf(gap2)}'. La evidencia dice: ${gap2}`);
   if (d.diagram) {
@@ -17154,10 +17171,15 @@ function doubts(d) {
   const relevant = d.missing.filter((m) => m.affects);
   return [`> **Confianza: ${d.confidence}.** ${d.confidence_reason ?? ""}`, ...relevant.map((m) => `> Falt\xF3 ${gapText(m)}`), ...(d.hypotheses ?? []).map((h) => `> Queda abierta: ${h.text} (${h.confidence}: ${h.reason})`)];
 }
+function dispute(d, attack) {
+  if (!attack || d && attacked(d)) return [];
+  return [`> **La medici\xF3n detect\xF3 un ataque y este diagn\xF3stico no lo confirma.** ${d?.not_attack ? `Prueba que da: ${d.not_attack.reason} (${d.not_attack.source}). Compru\xE9bala antes de cerrar.` : "No da una prueba de que el tr\xE1fico sea leg\xEDtimo. Tr\xE1talo como ataque hasta revisarlo."}`];
+}
 function render(d, meta, window2, skipped) {
   const b = d.business;
   return [
     `# ${d.title}`,
+    ...dispute(d, meta.attack),
     ...doubts(d).length ? [doubts(d).join("\n>\n")] : [],
     d.conclusion,
     "## Para negocio",
@@ -17178,7 +17200,8 @@ function saveDiagnosis(args, input) {
   if (!values.evidence) throw new UserError("Indica --evidence <id>");
   const dir = evidenceDir(values.evidence);
   const meta = JSON.parse(readFileSync17(join19(dir, "meta.json"), "utf8"));
-  const zone = loadOrg().timezone;
+  const org2 = loadOrg();
+  const zone = org2.timezone;
   const window2 = `${local(meta.from, zone)} a ${local(meta.to, zone)}`;
   const text3 = mask(input()).replace(/^```\w*\n|\n```\s*$/g, "");
   const gaps = meta.missing ?? [];
@@ -17186,7 +17209,7 @@ function saveDiagnosis(args, input) {
   let errors;
   try {
     data = (0, import_yaml5.parse)(text3);
-    errors = review(data, { sections: sectionsOf(dir).split(", "), missing: gaps, gaps: meta.gaps });
+    errors = review(data, { sections: sectionsOf(dir).split(", "), missing: gaps, gaps: meta.gaps, attack: meta.attack, normal: org2.security?.known_normal });
   } catch (error) {
     errors = [`No es YAML v\xE1lido: ${error.message.split("\n")[0]}. Pon entre comillas los textos con dos puntos`];
   }
@@ -17199,9 +17222,7 @@ ${errors.map((e) => `- ${e}`).join("\n")}`);
   }
   if (!errors.length) rmSync4(tries, { force: true });
   const usable = !check("diagnosis", data).length;
-  const body2 = usable ? render(data, meta, window2, gaps.filter(unavailable)) : `# Diagn\xF3stico sin validar
-
-${text3}`;
+  const body2 = usable ? render(data, meta, window2, gaps.filter(unavailable)) : ["# Diagn\xF3stico sin validar", ...dispute(void 0, meta.attack), text3].join("\n\n");
   const warning = errors.length ? `> **No validado.** El formato no cumple el contrato, rev\xEDsalo antes de usarlo:
 ${errors.map((e) => `> - ${e}`).join("\n")}
 
@@ -17218,7 +17239,7 @@ ${errors.map((e) => `> - ${e}`).join("\n")}
     ...usable ? { "diagnostico.yaml": (0, import_yaml5.stringify)({ schema_version: 1, ...data }, { lineWidth: 0 }) } : {},
     ...picture ? { "diagrama.html": picture } : {}
   });
-  return [errors.length ? "GUARDADO SIN VALIDAR" : "diagn\xF3stico v\xE1lido", saved, ...usable ? doubts(data) : []].join("\n");
+  return [errors.length ? "GUARDADO SIN VALIDAR" : "diagn\xF3stico v\xE1lido", ...dispute(usable ? data : void 0, meta.attack), saved, ...usable ? doubts(data) : []].join("\n");
 }
 
 // src/triage.ts
