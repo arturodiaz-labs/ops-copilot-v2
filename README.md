@@ -684,11 +684,30 @@ Para verlos, escribe *"lista los casos"*, *"lista los casos pendientes"* o *"mue
 | `/ops:flow-add <flujo> [descripción]` | Agrega o edita un flujo | `/ops:flow-add pago-tarjeta` |
 | `/ops:service-add <servicio>` | Agrega un servicio | `/ops:service-add motor-cobros` |
 | `/ops:validate [archivo]` | Comprueba formato, estructura, servicios y repos | `/ops:validate` |
+| `/ops:costs [periodo o grupo]` | Resume lo que costaron los diagnósticos | `/ops:costs por mes` |
 | `/ops:share [url]` | Sube los cambios al repositorio de la empresa, o lo enlaza | `/ops:share` |
 
 ---
 
 ## Costo y límites
+
+### Cuánto costó cada diagnóstico
+
+Al terminar, sin gastar una llamada más al modelo, aparece una línea como esta (números ficticios):
+
+> Costo del modelo: USD 1.31 (estimado) | Tokens: 45.000 entrada, 9.000 salida, 520.000 leídos de caché | Tiempo: 4 min 10 s | Contexto máximo: 65.000 tokens (33 %) | Consultas: telemetría 26 (24 de caché), 1.6 GiB; código 14 | Lo más costoso: principal (64 %)
+
+- Los tokens salen del registro del entorno, con sus agentes. Nunca se le preguntan al modelo.
+- El monto es estimado, con los precios de tu tabla. Si pagas una suscripción, es un equivalente y no un cobro.
+- Lo que no se pudo medir dice `no disponible`, que no es cero.
+- El costo de leer telemetría va aparte. Solo muestra dinero si tu tabla tiene el precio de tu contrato.
+- Va desde tu petición hasta la última respuesta. No incluye llamadas al modelo que fallaron, porque el entorno no las registra.
+
+El costo queda en el caso y en un historial en tu máquina, `~/.ops-copilot/history/`. `/ops:costs` lo resume por tipo, equipo, modelo, mes o entorno.
+
+**Tabla de precios:** `cli cost prices new` crea `prices.yaml` en la carpeta de la organización. Complétala con los precios oficiales de tus modelos, su fuente y su fecha. Sin tabla se muestran los tokens y el costo como no disponible. También sirve en `~/.ops-copilot/prices.yaml`, solo para ti.
+
+### Límites
 
 Referencia medida en una sola organización, con Claude Sonnet 4.6. Cambia según el modelo, el tamaño del ambiente y tu configuración de Claude Code.
 

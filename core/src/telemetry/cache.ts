@@ -14,7 +14,7 @@ export function cached(inner: Telemetry, dir: string, now = Date.now): Telemetry
       const { current, columns } = operations[operation] as Operation;
       if (current || operation === "affected" || Date.parse(query.to) > now() - settled) return inner.run(operation, query);
       const file = join(dir, `${createHash("sha256").update(JSON.stringify([operation, query])).digest("hex").slice(0, 24)}.json`);
-      if (existsSync(file)) return { ...JSON.parse(readFileSync(file, "utf8")), scanned_gb: 0 };
+      if (existsSync(file)) return { ...JSON.parse(readFileSync(file, "utf8")), scanned_gb: 0, cached: true };
       const result = await inner.run(operation, query);
       if (result.incomplete) return result;
       mkdirSync(dir, { recursive: true, mode: 0o700 });

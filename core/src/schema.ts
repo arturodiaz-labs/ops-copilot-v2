@@ -5,6 +5,7 @@ import azureDevops from "./schemas/azure-devops.json" with { type: "json" };
 import diagnosis from "./schemas/diagnosis.json" with { type: "json" };
 import caseFile from "./schemas/case.json" with { type: "json" };
 import postmortem from "./schemas/postmortem.json" with { type: "json" };
+import prices from "./schemas/prices.json" with { type: "json" };
 
 export type Schema = {
   $ref?: string;
@@ -30,6 +31,7 @@ export const teamSchema = team as Schema;
 export const diagnosisSchema = diagnosis as Schema;
 export const caseSchema = caseFile as Schema;
 export const postmortemSchema = postmortem as Schema;
+export const pricesSchema = prices as Schema;
 export const moduleSchemas: Record<string, Record<string, Schema>> = {
   telemetry: { dynatrace: dynatrace as Schema },
   code: { "azure-devops": azureDevops as Schema },

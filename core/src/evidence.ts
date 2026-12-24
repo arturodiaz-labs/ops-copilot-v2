@@ -13,6 +13,7 @@ import { target } from "./manifest.ts";
 import { language, telemetry } from "./modules.ts";
 import { fingerprint, similar } from "./similar.ts";
 import { recorder } from "./telemetry/recorded.ts";
+import { session } from "./usage.ts";
 import { operations, segments, cast, type OperationName, type Row, type Telemetry, type Window } from "./telemetry/port.ts";
 import type { AttackSignal } from "./triage.ts";
 
@@ -54,13 +55,16 @@ export const digest: Partial<Record<OperationName, (rows: Row[]) => Row[]>> = {
 
 export const sectionsOf = (dir: string) => readdirSync(dir).filter((f) => f.endsWith(".txt")).map((f) => f.replace(/\.txt$/, "")).filter((f) => f !== "resumen").join(", ");
 
-export type Meta = Window & { team: string; flow?: string; gb: number; started?: string; fingerprint: string[]; missing?: string[] };
+export type Meta = Window & { team: string; flow?: string; gb: number; started?: string; fingerprint: string[]; missing?: string[]; org?: string; session?: string; at?: number; kind?: string };
 
 export function evidenceDir(id: string): string {
   const dir = join(root, slug(id, "el id de la evidencia"));
   if (!existsSync(dir)) throw new UserError(`No existe la evidencia '${id}'. Se guarda 7 días`);
   return dir;
 }
+
+export const evidences = (): { id: string; meta: Meta }[] =>
+  (existsSync(root) ? readdirSync(root) : []).filter((id) => existsSync(join(root, id, "meta.json"))).map((id) => ({ id, meta: JSON.parse(readFileSync(join(root, id, "meta.json"), "utf8")) as Meta }));
 
 function show(id: string, section?: string): string {
   const dir = evidenceDir(id);
@@ -73,7 +77,7 @@ export const seen = (past: Row[]) => (past.length ? [`## casos parecidos ya revi
 
 export type Take = (operation: OperationName, params: Params, period?: Window, name?: string, days?: number) => Promise<Row[]>;
 
-export function record(inner: Telemetry, context: ReturnType<typeof setting>, window: Window, flow?: string) {
+export function record(inner: Telemetry, context: ReturnType<typeof setting>, window: Window, flow?: string, kind = "diagnóstico") {
   const id = `${new Date().toISOString().slice(0, 16).replace(/\D/g, "")}-${randomBytes(2).toString("hex")}`;
   const dir = join(root, id);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -82,6 +86,7 @@ export function record(inner: Telemetry, context: ReturnType<typeof setting>, wi
   const save = (name: string, text: string) => writeFileSync(join(dir, `${name}.txt`), `${text}\n`, { mode: 0o600 });
   const missing: string[] = [];
   const cost = { gb: 0 };
+  const at = Date.now();
   const take: Take = async (operation, params, period = window, name = operation, days = 1) => {
     if (!source.supports(operation)) {
       missing.push(`${name}: no disponible en esta organización`);
@@ -100,7 +105,7 @@ export function record(inner: Telemetry, context: ReturnType<typeof setting>, wi
     }
   };
   const finish = (text: string, marks: string[], started?: string): string => {
-    const meta: Meta = { ...window, team: context.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)] };
+    const meta: Meta = { ...window, team: context.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)], org: context.org.org, session: session(), at, kind };
     writeFileSync(join(dir, "meta.json"), JSON.stringify(meta), { mode: 0o600 });
     save("resumen", text);
     return text;

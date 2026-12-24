@@ -19,7 +19,11 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs", "hook", "agent"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs",
+              "hook",
+              "agent"
+            ],
             "timeout": 10
           }
         ]
@@ -32,8 +36,28 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs", "hook", "agent"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs",
+              "hook",
+              "agent"
+            ],
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs",
+              "hook",
+              "stop"
+            ],
+            "timeout": 20
           }
         ]
       }
