@@ -41,7 +41,7 @@ export function review(data: unknown, { sections, missing }: Context): string[] 
   if (d.confidence === "alta" && relevant.length) errors.push(`confidence: no puede ser alta si '${relevant[0].what}' afecta una conclusión. Bájala, o quita affects si no la cambia`);
   if (d.confidence === "alta" && d.contradictions?.length) errors.push("confidence: no puede ser alta con contradicciones sin resolver");
   if (d.confidence === "alta" && d.cause.type === "sin determinar") errors.push("confidence: no puede ser alta sin una causa");
-  const known = [...sections, "triage", "causas candidatas", "codigo", "casos parecidos", "persona"];
+  const known = [...sections, "triage", "slow_dependencies", "estado del ataque", "qué se degradó", "causas candidatas", "codigo", "casos parecidos", "persona"];
   for (const [i, { source }] of d.facts.entries()) if (!known.some((s) => source.toLowerCase().includes(s.toLowerCase()))) errors.push(`facts.${i}.source: '${source}' no está en la evidencia. Usa una de estas: ${known.join(", ")}`);
   const told = JSON.stringify(d.missing).toLowerCase();
   for (const gap of missing.filter((g) => !unavailable(g))) if (!told.includes(nameOf(gap).toLowerCase())) errors.push(`missing: falta reportar '${nameOf(gap)}'. La evidencia dice: ${gap}`);

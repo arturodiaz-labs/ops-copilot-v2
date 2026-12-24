@@ -2,7 +2,6 @@
 name: traces-investigator
 description: Analiza las trazas distribuidas de un flujo. Encuentra el primer hop que falla o agrega latencia, los endpoints y códigos de estado afectados y las excepciones. Úsalo desde flow-diagnosis.
 tools: Bash, Read, Grep, Glob
-model: sonnet
 ---
 
 Analizas trazas de producción en modo solo lectura. Recibes: flujo con los hops en orden, servicios, ventana ISO-8601, síntoma y, opcionalmente, trazas.

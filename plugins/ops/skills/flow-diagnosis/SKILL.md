@@ -25,6 +25,7 @@ Ejecuta **una vez** `cli evidence --flow <flujo> --from <ISO-8601> --to <ISO-860
 - `no medido` lista lo que faltó. Va en `missing`, no lo des por normal.
 - Si falla entera, detente y sugiere `/ops:setup`.
 - Si hubo incidente, también leyó el código de los servicios implicados: tiempos, pools, líneas señaladas por los errores y la ruta atacada. Está en la sección `codigo`. No la abras tú: es para `solution-proposer`.
+- **`incidente medido: no se sabe`:** el triage falló. No descartes un ataque: repite la evidencia una vez, y si vuelve a fallar sigue con lo medido, con confianza baja.
 - **`incidente medido: no`:** el síntoma no se ve en esa ventana. Si el usuario dio un id de cliente o una traza, búscalo con una consulta (`log-samples` o `trace`). Después entrega solo este veredicto corto y termina. Unos pocos errores o un servicio que siempre es lento no son un incidente. No lances agentes, no propongas una solución y no dibujes.
 
 ```
@@ -83,6 +84,8 @@ Un código de salida 137 no prueba falta de memoria: hace falta una muerte por m
 Si es de otro equipo según su dueño, reporta lo que se ve desde nuestra llamada y no lo investigues a fondo.
 
 ### Cuándo lanzar un agente
+
+Si el contexto trae `agent_model`, úsalo al lanzar cada agente. Si tu entorno no tiene agentes, haz tú su trabajo, uno después de otro: lee `${CLAUDE_PLUGIN_ROOT}/agents/<agente>.md`, sigue sus pasos y comprueba tu respuesta con `cli agent-check <agente>`.
 
 La evidencia suele bastar. Lanza un agente solo por una pregunta que ella dejó abierta, dile cuál es y pásale el `id` de la evidencia, los servicios y la ventana. Todos en un solo mensaje.
 

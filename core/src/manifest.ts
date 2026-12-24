@@ -87,6 +87,14 @@ export function target(name: string, team: Team, org: Org) {
   return { ...service, workloads: own ? [workload] : [...new Set([name, workload])], targets: own ? [telemetry_service ?? workload] : [...new Set([name, telemetry_service ?? workload])] };
 }
 
+const plainModel = (model: string) => model.toLowerCase().replace(/\[.*\]$/, "").replace(/-\d{8}$/, "");
+
+export function blockedModel(model: string | undefined, org: Org, team?: Team): string {
+  const allowed = team?.data_policy?.allowed_models ?? org.data_policy?.allowed_models;
+  if (!allowed || !model || allowed.some((a) => plainModel(a) === plainModel(model))) return "";
+  return `La organización no permite enviar datos de producción a '${model}'. Permitidos: ${allowed.join(", ")}. Pide a la persona que cambie de modelo`;
+}
+
 export function context(org: Org, team: Team, flowName?: string) {
   const { services, flows, external_deps, known_issues, budgets, data_policy, ...rest } = team;
   const flow = flowName ? flows[flowName] : undefined;

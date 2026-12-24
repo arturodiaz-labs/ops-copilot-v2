@@ -239,6 +239,7 @@ export async function evidence(args: string[]): Promise<string> {
   sections.push(...followed);
 
   const incident = Boolean(started.length || attacks.length || candidates.some((c) => c.role === "origen posible"));
+  const calm = !incident && judged !== undefined;
   const callers = attacks.length ? [] : slowProviders(measured.get("outbound")!).filter((r) => String(r.destination).includes(".")).slice(0, 1).map((r) => plain(r.service));
   const suspects = [...new Set([...attacks.map((a) => plain(a.service)), ...callers, ...started.map((r) => plain(r.service))])].slice(0, 3).map((service): Suspect => ({
     service,
@@ -263,9 +264,9 @@ export async function evidence(args: string[]): Promise<string> {
 
   const text = [
     `evidencia ${id} | ${local(window.from, zone)} a ${local(window.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
-    `incidente medido: ${incident ? "sí" : "no. Ningún servicio se degradó y ninguna regla encontró una causa en esta ventana"}`,
+    `incidente medido: ${incident ? "sí" : judged ? "no. Ningún servicio se degradó y ninguna regla encontró una causa en esta ventana" : "no se sabe. El triage falló: no se puede descartar un ataque"}`,
     ...status(followed),
-    ...(incident ? [] : [stop]),
+    ...(calm ? [stop] : []),
     `## triage\n${judged ? stringify(judged.report, { lineWidth: 0 }).trimEnd() : "no se pudo medir"}`,
     `## causas candidatas\n${candidates.length ? stringify(candidates, { lineWidth: 0 }).trimEnd() : "ninguna regla encontró una causa: busca en los errores y en las trazas"}`,
     ...seen(past),
@@ -274,7 +275,7 @@ export async function evidence(args: string[]): Promise<string> {
     `## deriva\n${stringify(drift, { lineWidth: 0 }).trimEnd()}`,
     `## no medido\n${missing.join("\n") || "nada"}`,
     `Solo aparece lo anómalo. Tabla completa: evidence --id ${id} --section <sección>. Secciones: ${sectionsOf(dir)}`,
-    ...(incident ? [] : [stop]),
+    ...(calm ? [stop] : []),
   ].join("\n\n");
   return finish(text, marks, started[0] && local(String(started[0].since), zone));
 }

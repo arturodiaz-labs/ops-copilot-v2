@@ -831,8 +831,30 @@ plugins/ops/
   commands/              comandos /ops:*
   skills/                flow-diagnosis y team-context
   agents/                investigadores, solución, afectados y diagrama detallado
-  hooks/                 al iniciar sesión, actualiza y anuncia la organización y el equipo
+  hooks/                 anuncia la organización, valida a los agentes, comprueba el modelo y mide el costo
 ```
+
+### Entornos y modelos
+
+El núcleo es el mismo para todos: `cli.mjs`, instrucciones en Markdown y formatos. Cambia solo el empaque.
+
+| Entorno | Estado | Costo por diagnóstico |
+|---|---|---|
+| Claude Code | Probado con diagnósticos completos | Medido |
+| Gemini CLI | Empaque generado y revisado con pruebas, **sin ejecutar todavía** | No disponible |
+
+- **Gemini CLI:** `cd core && npm run build:gemini` crea `dist/gemini`. Se instala con `gemini extensions install <esa carpeta>`.
+- **Sin agentes:** si el entorno no los tiene, el mismo flujo se hace en secuencia.
+- **Modelo de los agentes:** usan el de la conversación. Para ponerles uno más económico, `cli models <modelo>`; para volver, `cli models inherit`.
+- **Modelos permitidos:** si `data_policy.allowed_models` tiene una lista, Claude Code bloquea las consultas desde otro modelo. Solo funciona en las versiones que informan el modelo a los hooks. Sin lista no se comprueba ninguno.
+
+Para comparar modelos con casos ficticios, sin datos reales ni consultas (gasta tokens de ese modelo):
+
+```bash
+cd core && npm run eval -- --model <modelo> [--environment claude-code|gemini] [--only banco-lento]
+```
+
+Compara triage, causa, origen, validez y costo, no el texto. Los casos están en `core/test/fictitious.ts`.
 
 ### Módulos
 
