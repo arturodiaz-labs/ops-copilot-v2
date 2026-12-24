@@ -12,6 +12,7 @@ import { mask } from "./mask.ts";
 import { publish } from "./repo.ts";
 
 type Proposal = { type?: string; origin?: string; root_cause?: string };
+export type Check = { from: string; to: string; result?: string; service?: string; flow?: string; services?: string; cause?: string };
 export type Case = Proposal & {
   id: string; status?: string; closed?: boolean; team?: string; flow?: string; title?: string; evidence?: string; fingerprint?: string[]; discarded?: string[]; started_at?: string; signature?: string; worked?: string; fixed_in?: string; diagnosis_was?: string;
   proposed?: Proposal; reviews?: { verdict: string; by: string; at: string; note?: string }[]; [key: string]: unknown;

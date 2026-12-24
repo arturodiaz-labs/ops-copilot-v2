@@ -79,7 +79,7 @@ export function causes(m: Measures, failures: Failures): Cause[] {
   for (const r of m.resources) {
     if (n(r.oom_kills) > 0) add("memoria del contenedor", origin, r.service, `${n(r.oom_kills)} muertes por memoria, uso máximo ${round(r.memory_pct)}% del límite`, "la memoria subió porque se acumularon requests en espera de otra falla");
     else if (n(r.memory_pct) >= 90) add("memoria del contenedor", origin, r.service, `memoria en ${round(r.memory_pct)}% del límite, sin muertes`, "ese porcentaje es habitual en el servicio");
-    if (n(r.cpu_pct) >= 90 && n(r.throttled_pct) >= 25) add("CPU del contenedor", n(r.restarts) ? effect : origin, r.service, `CPU en ${round(r.cpu_pct)}% del límite y frenada ${round(r.throttled_pct)}%`, "empezó antes que los reinicios y que los errores", r.saturated_since);
+    if (n(r.cpu_pct) >= 90 && n(r.throttled_pct) >= 25) add("CPU del contenedor", n(r.restarts) || m.attacks.some((a) => a.service === r.service) ? effect : origin, r.service, `CPU en ${round(r.cpu_pct)}% del límite y frenada ${round(r.throttled_pct)}%`, "empezó antes que los reinicios y que los errores", r.saturated_since);
     if (n(r.restarts) > 0 && !n(r.oom_kills)) add("reinicios de pods", effect, r.service, `${n(r.restarts)} reinicios${probes.has(r.service) ? ", porque falló la comprobación de salud" : ", motivo sin confirmar"}`, "empezaron antes que los errores: revisa arranque, configuración y la comprobación de salud", probes.get(r.service)?.first);
   }
   for (const r of m.nodes) add("nodo", origin, r.node, `condición ${r.condition}`, "los pods afectados están en otros nodos", r.first);
@@ -110,5 +110,5 @@ export function causes(m: Measures, failures: Failures): Cause[] {
     for (const e of hits.slice(0, 2)) add(type, origin, e.service, `${n(e.total)} veces: ${e.text.trim().slice(0, 140)}`, discard_if, e.first);
   }
   for (const c of found) if (c.role === origin && c.since && m.onset && minutes(m.onset, c.since) > 5) c.role = effect;
-  return found.sort((a, b) => ranks.indexOf(a.role) - ranks.indexOf(b.role) || (a.since ?? "9").localeCompare(b.since ?? "9"));
+  return found.sort((a, b) => ranks.indexOf(a.role) - ranks.indexOf(b.role) || Number(b.type === "ataque") - Number(a.type === "ataque") || (a.since ?? "9").localeCompare(b.since ?? "9"));
 }
