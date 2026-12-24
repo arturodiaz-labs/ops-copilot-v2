@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "ops",
-  "version": "2.0.0-alpha.2",
+  "version": "2.0.0-alpha.1",
   "description": "Diagnóstico productivo configurable: cada organización define sus herramientas, equipos, flujos y servicios en manifiestos propios, y los agentes diagnostican con logs, trazas, infraestructura y código.",
   "author": {
     "name": "ops-copilot"
