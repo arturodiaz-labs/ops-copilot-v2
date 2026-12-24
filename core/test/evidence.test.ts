@@ -5,14 +5,14 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { causes, slowProviders, trafficDrop, type Measures } from "../src/causes.ts";
 import { draw, readSpec } from "../src/diagram.ts";
-import { activity, onsets, status } from "../src/evidence.ts";
+import { activity, onsets, slices, status } from "../src/evidence.ts";
 import { excerpt, knobs, linked } from "../src/facts.ts";
 import { generic } from "../src/language/generic.ts";
 import { javaSpring } from "../src/language/java-spring.ts";
 import { patterns } from "../src/patterns.ts";
-import { slices, verdict } from "../src/scan.ts";
+import { authChanges, verdict } from "../src/scan.ts";
 import { cached } from "../src/telemetry/cache.ts";
-import type { Query, Row, Telemetry } from "../src/telemetry/port.ts";
+import { acceptedCredential, type Query, type Row, type Telemetry } from "../src/telemetry/port.ts";
 import type { AttackSignal } from "../src/triage.ts";
 
 const empty: Measures = { traffic: [], outbound: [], "pool-wait": [], queues: [], runtime: [], network: [], nodes: [], resources: [], "cluster-changes": [], deployments: [], "error-signatures": [], exceptions: [], dependencies: [], attacks: [], providers: {} };
@@ -171,4 +171,10 @@ test("la revisión de ataques parte la ventana y no da por sano lo que no midió
   assert.match(verdict([], []), /^SIN SEÑALES/);
   assert.match(verdict([], ["probing: incompleta"]), /^NO REVISADO/);
   assert.equal(verdict([{} as AttackSignal], ["probing: incompleta"]), "ATAQUE");
+});
+
+test("un error de autenticación raro se muestra, y una credencial aceptada va primero aunque ya estuviera en la línea base", () => {
+  const error = (reason: string, total: number, base: number) => ({ type: "ERROR", client: "canal", reason, total, base, ips: 1 });
+  const rows = [error("token vencido", 9000, 8000), error("cliente apagado", 500, 0), error("habitual", 4, 3), error("cliente inexistente", 2, 0), error(acceptedCredential, 3, 12)];
+  assert.deepEqual(authChanges(rows).map((r) => r.reason), [acceptedCredential, "cliente apagado", "cliente inexistente"]);
 });

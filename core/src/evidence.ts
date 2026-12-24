@@ -10,7 +10,7 @@ import { causes, slowProviders, type Measures } from "./causes.ts";
 import { evidenceDir, root, sectionsOf, type Meta } from "./evidence-store.ts";
 import { facts, type Suspect } from "./facts.ts";
 import { slug, UserError } from "./home.ts";
-import { target, type Org } from "./manifest.ts";
+import { target, type Org, type Team } from "./manifest.ts";
 import { edgeOnly, language, network, telemetry } from "./modules.ts";
 import { edge, type Edge, type Services } from "./network/edge.ts";
 import { gapLines, type Gap } from "./network/port.ts";
@@ -19,7 +19,7 @@ import { fingerprint, similar } from "./similar.ts";
 import { recorder } from "./telemetry/recorded.ts";
 import { session } from "./usage.ts";
 import { operations, segments, cast, type OperationName, type Row, type Telemetry, type Window } from "./telemetry/port.ts";
-import type { AttackSignal } from "./triage.ts";
+import { bypassSignals, type AttackSignal, type Probe } from "./triage.ts";
 
 const number = (value: unknown) => Number(value ?? 0);
 const quarter = 15 * 60_000;
@@ -51,7 +51,7 @@ export const digest: Partial<Record<OperationName, (rows: Row[]) => Row[]>> = {
   deployments: (rows) => rows.filter((r) => rows.filter((o) => o.service === r.service).length > 1),
   routes: (rows) => rows.filter((r) => number(r.total) > number(r.base) * 3).slice(0, 6),
   clients: (rows) => rows.slice(0, 5),
-  probing: (rows) => rows.slice(0, 8),
+  probing: (rows) => [...rows].sort((a, b) => Number(b.kind === "bypass") - Number(a.kind === "bypass") || number(b.total) - number(a.total)).slice(0, 12),
   trail: (rows) => rows.slice(0, 15),
   "legit-impact": (rows) => rows.slice(0, 12),
 };
@@ -117,6 +117,18 @@ export function record(inner: Telemetry, context: ReturnType<typeof setting>, wi
   return { id, dir, source, save, missing, cost, take, finish, alike, border };
 }
 
+export function slices({ from, to }: Window, minutes: number): Window[] {
+  const [start, end, step] = [Date.parse(from), Date.parse(to), minutes * 60_000];
+  return Array.from({ length: Math.ceil((end - start) / step) }, (_, i) => ({ from: new Date(start + i * step).toISOString(), to: new Date(Math.min(end, start + (i + 1) * step)).toISOString() }));
+}
+
+export const exposed = (org: Org, team: Team) => (service: string) => {
+  const suffix = org.naming?.workload_suffix ?? "";
+  const name = suffix && service.endsWith(suffix) ? service.slice(0, -suffix.length) : service;
+  const layers = org.entry_layers ?? [];
+  return name === org.security?.auth_workload || team.services.some((s) => s.name === name && layers.includes(s.layer as string)) || name.split("-").some((part) => layers.includes(part));
+};
+
 export const zonesOf = (org: Org, service: string) => org.modules.network?.config.zones.filter((z) => z.services?.includes(service)).map((z) => z.name) ?? [];
 
 export function borderText(found: Edge | undefined, zone: string): string[] {
@@ -146,7 +158,7 @@ export function activity(rows: Row[], from: string, to: string, zone: string): R
 export const status = (followed: [string, Row[]][]) => followed.filter(([title]) => title.startsWith("actividad real")).flatMap(([title, [seen]]) => (seen ? [`estado del ataque${title.slice(title.lastIndexOf(" "))}: ${String(seen.end).toUpperCase()}. Primer request ${seen.first}, último ${seen.last}, pausas: ${seen.pauses}`] : []));
 
 export async function follow(attack: AttackSignal, i: number, take: Take, window: Window, attacked: string, zone: string): Promise<[string, Row[]][]> {
-  const [client] = await take("clients", { services: attacked }, window, `clients-${i + 1}`);
+  const [client] = attack.client ? [{ client: attack.client, samples: attack.samples, total: attack.total, base: attack.base, ok: attack.ok, s4xx: attack.s4xx, s5xx: attack.s5xx, ips: attack.ips }] : await take("clients", { services: attacked }, window, `clients-${i + 1}`);
   if (!client) return [[`cliente nuevo en ${attacked}`, []]];
   const marker = String(client.client);
   const from = new Date(Date.parse(window.from) - 3 * hour).toISOString();
@@ -205,15 +217,18 @@ export async function evidence(args: string[]): Promise<string> {
   const names: OperationName[] = ["timeline", "health", "outbound", "error-signatures", "failed-endpoints", "exceptions", "events", "resources", "cluster-changes", "deployments"];
   const quiet: OperationName[] = ["pool-wait", "queues", "runtime", "network", "nodes"];
   const inward: OperationName[] = ["routes", "clients"];
-  const entry = team.services.filter((s) => services.split(",").includes(s.name) && org.entry_layers?.includes(s.layer as string)).map((s) => s.name).join(",");
+  const entry = team.services.filter((s) => services.split(",").includes(s.name) && org.entry_layers?.includes(s.layer as string)).map((s) => s.name).concat(discovered.filter((name) => name === org.security?.auth_workload)).join(",");
   const before = { from: new Date(Date.parse(window.from) - 2 * quarter).toISOString(), to: window.to };
   const [traffic, ...taken] = await Promise.all([
     take("traffic", {}, before),
     ...[...names, ...quiet].map(async (name) => [name, await take(name, name === "nodes" ? {} : { services })] as const),
     ...inward.map(async (name) => [name, entry ? await take(name, { services: entry }) : []] as const),
-    take("probing", {}).then((rows) => ["probing", rows] as const),
+    Promise.all(slices(window, 60).map((part, i, { length }) => take("probing", {}, part, length > 1 ? `probing-${i + 1}` : "probing"))).then((all) => ["probing", all.flat()] as const),
   ]);
   const measured = new Map<OperationName, Row[]>(taken);
+  save("probing", csv(measured.get("probing")!, Object.keys(operations.probing.columns)));
+  const bypass = bypassSignals(measured.get("probing") as Probe[], exposed(org, team)).slice(0, 1);
+  const attacks = [...(judged?.report.attacks ?? []).slice(0, 2), ...bypass];
   if (measured.get("queues")!.some((r) => number(r.base) >= 50 && number(r.total) < number(r.base) * 0.3)) {
     const week = await take("queues", { services }, window, "queues-7", 7);
     const usual = (r: Row) => number(week.find((w) => w.queue === r.queue && w.role === r.role && w.service === r.service)?.base);
@@ -224,6 +239,7 @@ export async function evidence(args: string[]): Promise<string> {
   const started = onsets(measured.get("timeline")!);
   const spoken = language(target(named[0], team, org).stack);
   const candidates = causes({ ...(Object.fromEntries(measured) as unknown as Measures), traffic, dependencies: judged?.report.slow_dependencies ?? [], attacks: judged?.report.attacks ?? [], providers, onset: started[0] && String(started[0].since) }, spoken.failures);
+  for (const a of bypass) candidates.push({ type: "ataque", role: "origen posible", where: `${a.service}, ${a.endpoint}`, evidence: a.reasons.join("; "), discard_if: "la falla empezó antes o no sigue su volumen: son dos problemas distintos. También, si es una prueba de seguridad autorizada" });
   const sections: [string, Row[]][] = [
     ["qué se degradó primero", started],
     ...[...names.slice(1), ...inward, "probing" as const].map((name): [string, Row[]] => [name, digest[name]!(measured.get(name)!)]),
@@ -247,7 +263,6 @@ export async function evidence(args: string[]): Promise<string> {
     }
   }
 
-  const attacks = (judged?.report.attacks ?? []).slice(0, 2);
   const followed = (await Promise.all(attacks.map((attack, i) => follow(attack, i, take, window, plain(attack.service), zone)))).flat();
   sections.push(...followed);
 
@@ -255,7 +270,7 @@ export async function evidence(args: string[]): Promise<string> {
   const rows = (title: string) => followed.find(([t]) => t.startsWith(title))?.[1][0];
   tell!({
     attacks, measured: judged !== undefined, onset: started[0] && String(started[0].since), started: rows("actividad real") && new Date(String(rows("actividad real")!.first)).toISOString(), client: rows("cliente nuevo") && String(rows("cliente nuevo")!.client),
-    route: (attack && (measured.get("routes")!.find((r) => r.service === attack.service)?.route as string | undefined)) || undefined, zones: attack ? zonesOf(org, plain(attack.service)) : [],
+    route: attack && !attack.client ? (measured.get("routes")!.find((r) => r.service === attack.service)?.route as string | undefined) : undefined, zones: attack ? zonesOf(org, plain(attack.service)) : [],
     find: attack && source.supports("log-samples") ? async (ray) => (await take("log-samples", { services: plain(attack.service), text: ray }, window, "cruce-ray")).length > 0 : undefined,
   });
   const atEdge = await bordering;
@@ -269,7 +284,7 @@ export async function evidence(args: string[]): Promise<string> {
     service,
     version: measured.get("deployments")!.filter((r) => plain(r.service) === service).map((r) => String(r.version)).at(-1),
     samples: samples.flat().filter((r) => plain(r.service) === service).map((r) => String(r.content)),
-    route: attacks.find((a) => plain(a.service) === service)?.endpoint,
+    route: attacks.find((a) => !a.client && plain(a.service) === service)?.endpoint,
   }));
   if (process.env.OPS_COPILOT_CASE) missing.push("código: no se lee al repetir un caso");
   else if (incident && org.modules.code && suspects.length) {
@@ -291,7 +306,7 @@ export async function evidence(args: string[]): Promise<string> {
     `incidente medido: ${incident ? (atEdge?.state === "contenido en el borde" ? "sí, en el borde. No llegó a los servicios" : "sí") : edgeOnly(org) ? "no en el borde. Los servicios no se midieron: este equipo solo tiene red" : judged ? "no. Ningún servicio se degradó y ninguna regla encontró una causa en esta ventana" : "no se sabe. El triage falló: no se puede descartar un ataque"}`,
     ...status(followed),
     ...(calm ? [stop] : []),
-    `## triage\n${judged ? stringify(judged.report, { lineWidth: 0 }).trimEnd() : "no se pudo medir"}`,
+    `## triage\n${judged ? stringify(bypass.length ? { ...judged.report, result: judged.report.result === "mixto" ? "mixto" : "ataque", attacks: [...judged.report.attacks, ...bypass] } : judged.report, { lineWidth: 0 }).trimEnd() : "no se pudo medir"}`,
     `## causas candidatas\n${candidates.length ? stringify(candidates, { lineWidth: 0 }).trimEnd() : "ninguna regla encontró una causa: busca en los errores y en las trazas"}`,
     ...seen(past),
     ...borderText(atEdge, zone),

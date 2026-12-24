@@ -3,19 +3,14 @@ import { stringify } from "yaml";
 import { assess } from "./assess.ts";
 import { csv, local, readWindow, setting } from "./ask.ts";
 import { sectionsOf } from "./evidence-store.ts";
-import { borderText, digest, follow, record, seen, status, zonesOf } from "./evidence.ts";
+import { borderText, digest, exposed, follow, record, seen, slices, status, zonesOf } from "./evidence.ts";
 import { UserError } from "./home.ts";
 import { telemetry } from "./modules.ts";
 import { fingerprint } from "./similar.ts";
-import type { OperationName, Row, Window } from "./telemetry/port.ts";
-import type { AttackSignal } from "./triage.ts";
+import { acceptedCredential, type OperationName, type Row } from "./telemetry/port.ts";
+import { bypassSignals, type AttackSignal, type Probe } from "./triage.ts";
 
 const number = (value: unknown) => Number(value ?? 0);
-
-export function slices({ from, to }: Window, minutes: number): Window[] {
-  const [start, end, step] = [Date.parse(from), Date.parse(to), minutes * 60_000];
-  return Array.from({ length: Math.ceil((end - start) / step) }, (_, i) => ({ from: new Date(start + i * step).toISOString(), to: new Date(Math.min(end, start + (i + 1) * step)).toISOString() }));
-}
 
 export function verdict(attacks: AttackSignal[], missing: string[], edge?: string): string {
   if (attacks.length) return "ATAQUE";
@@ -23,6 +18,14 @@ export function verdict(attacks: AttackSignal[], missing: string[], edge?: strin
   if (edge === "llegó al origen") return "SOSPECHOSO: el borde dejó pasar un pico que los servicios no muestran como ataque";
   if (missing.length) return "NO REVISADO, salvo que una sección muestre un ataque";
   return "SIN SEÑALES, salvo que una sección muestre algo distinto de escaneos rechazados o errores del tráfico legítimo";
+}
+
+export function authChanges(rows: Row[]): Row[] {
+  const accepted = rows.filter((r) => r.reason === acceptedCredential);
+  const others = rows.filter((r) => r.reason !== acceptedCredential);
+  const loud = others.filter((r) => number(r.total) >= 20 && number(r.total) > number(r.base) * 2);
+  const rare = others.filter((r) => number(r.total) < 20 && !number(r.base));
+  return [...accepted, ...loud, ...rare].slice(0, 30);
 }
 
 export async function scan(args: string[]): Promise<string> {
@@ -35,7 +38,7 @@ export async function scan(args: string[]): Promise<string> {
   const { id, dir, source, missing, cost, take, finish, alike, border } = record(telemetry(org), context, window, undefined, "revisión");
   const suffix = org.naming?.workload_suffix ?? "";
   const plain = (name: string) => (suffix && name.endsWith(suffix) ? name.slice(0, -suffix.length) : name);
-  const entry = team.services.filter((s) => org.entry_layers?.includes(s.layer as string)).map((s) => s.name).join(",");
+  const entry = [...team.services.filter((s) => org.entry_layers?.includes(s.layer as string)).map((s) => s.name), ...(org.security?.auth_workload ? [org.security.auth_workload] : [])].join(",");
 
   async function judge(): Promise<{ reports: Awaited<ReturnType<typeof assess>>["report"][] }> {
     const reports = [];
@@ -62,17 +65,19 @@ export async function scan(args: string[]): Promise<string> {
     ...whole.map((name) => take(name, {})),
   ]);
   const strongest = [...reports.flatMap((r) => r.attacks)].sort((a, b) => b.total - a.total);
-  const attacks = strongest.filter((a, i) => strongest.findIndex((o) => o.service === a.service && o.endpoint === a.endpoint) === i);
-  const followed = (await Promise.all(attacks.slice(0, 2).map((attack, i) => follow(attack, i, take, window, plain(attack.service), zone)))).flat();
+  const surges = strongest.filter((a, i) => strongest.findIndex((o) => o.service === a.service && o.endpoint === a.endpoint) === i);
+  const bypass = bypassSignals(probes as Probe[], exposed(org, team));
+  const attacks = [...surges, ...bypass];
+  const followed = (await Promise.all([...surges.slice(0, 2), ...bypass.slice(0, 1)].map((attack, i) => follow(attack, i, take, window, plain(attack.service), zone)))).flat();
   const activity = followed.find(([title]) => title.startsWith("actividad real"))?.[1][0];
-  const atEdge = await border(Promise.resolve({ attacks, measured: reports.length > 0, started: activity && new Date(String(activity.first)).toISOString(), route: attacks[0] && (routes.find((r) => r.service === attacks[0].service)?.route as string | undefined), zones: attacks[0] ? zonesOf(org, plain(attacks[0].service)) : [] }));
+  const atEdge = await border(Promise.resolve({ attacks, measured: reports.length > 0, started: activity && new Date(String(activity.first)).toISOString(), route: attacks[0] && !attacks[0].client ? (routes.find((r) => r.service === attacks[0].service)?.route as string | undefined) : undefined, zones: attacks[0] ? zonesOf(org, plain(attacks[0].service)) : [] }));
   const slow = reports.flatMap((r) => r.slow_dependencies);
-  const auth = rest[0].filter((r) => number(r.total) >= 20 && number(r.total) > number(r.base) * 2);
+  const auth = authChanges(rest[0]);
   const sections: [string, Row[]][] = [
     ...followed,
     ["routes", digest.routes!(routes)],
     ["clients", digest.clients!(clients)],
-    ["probing", [...probes].sort((a, b) => number(b.total) - number(a.total)).slice(0, 10)],
+    ["probing", digest.probing!(probes)],
     ["auth-errors", auth],
     ...whole.slice(1).map((name, i): [string, Row[]] => [name, rest[i + 1].slice(0, 10)]),
   ];

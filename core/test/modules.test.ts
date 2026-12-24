@@ -81,6 +81,8 @@ test("un User-Agent de comprobación de salud no esconde un sondeo", async () =>
   assert.match(dql, /health=\(contains\(ua, "GoogleHC"\) or contains\(ua, "kube-probe"\)\) and \(endsWith\(p, "\/health"\)/);
   assert.match(dql, /probe=[^\n]*xmlrpc"\) or \(contains\(p, "actuator"\)[^\n]*and not health\)\n/);
   assert.doesNotMatch(dql, /(payload|scanner)=[^\n]*health/);
+  assert.match(dql, /bypass=contains\(replaceString\(p, ";jsessionid", ""\), ";"\)/);
+  assert.match(dql, /client=substring\(ua, from:0, to:200\)/);
 });
 
 test("declara lo que no puede medir y avisa si quedó incompleta", async () => {

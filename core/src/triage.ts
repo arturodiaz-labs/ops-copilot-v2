@@ -1,6 +1,7 @@
 export type Endpoint = { service: string; endpoint: string; samples: number; total: number; base: number; ok: number; s4xx: number; s5xx: number; ips: number; agents: number };
 export type Usage = { kind: string; instance: string; service: string; samples: number; total: number; base: number; ms: number; base_ms: number };
-export type AttackSignal = Endpoint & { confidence: "alta" | "media"; reasons: string[] };
+export type AttackSignal = Endpoint & { confidence: "alta" | "media"; reasons: string[]; client?: string };
+export type Probe = { service: string; kind: string; status: string; samples: number; total: number; routes: number; ips: number; client: string; examples: string };
 export type SlowDependency = { kind: string; instance: string; ms: number; base_ms: number; loaded_by: { service: string; total: number; base: number }[]; victims: string[] };
 export type Triage = { result: "ataque" | "mixto" | "sin_senales_de_ataque"; attacks: AttackSignal[]; slow_dependencies: SlowDependency[] };
 
@@ -25,6 +26,27 @@ export function attackSignals(endpoints: Endpoint[]): AttackSignal[] {
       ],
     }))
     .sort((a, b) => b.total - a.total);
+}
+
+const bypassSamples = 5;
+const bypassRoutes = 2;
+
+export function bypassSignals(probes: Probe[], exposed: (service: string) => boolean): AttackSignal[] {
+  const groups = Object.values(Object.groupBy(probes.filter((p) => p.kind === "bypass" && exposed(p.service)), (p) => p.service));
+  return groups.flatMap((group) => {
+    const rows = group!;
+    const sum = (key: "samples" | "total", status: string) => rows.filter((r) => String(r.status).startsWith(status)).reduce((n, r) => n + r[key], 0);
+    const passed = rows.filter((r) => String(r.status).startsWith("2")).sort((a, b) => b.total - a.total);
+    const paths = [...new Set(passed.flatMap((r) => r.examples.split(" ")))];
+    const routes = Math.max(paths.length, ...passed.map((r) => r.routes));
+    if (sum("samples", "2") < bypassSamples || routes < bypassRoutes) return [];
+    const ips = Math.max(...rows.map((r) => r.ips));
+    return [{
+      service: rows[0].service, endpoint: "bypass de autorización por ruta", client: passed[0].client, confidence: "media" as const,
+      samples: sum("samples", ""), total: sum("total", ""), base: 0, ok: sum("total", "2"), s4xx: sum("total", "4"), s5xx: sum("total", "5"), ips, agents: new Set(rows.map((r) => r.client)).size,
+      reasons: [`${sum("total", "2")} respuestas correctas en ${routes} rutas o más que evitan la ruta normal`, `rutas: ${paths.slice(0, 5).join(" ")}`, "un 200 prueba que la página es alcanzable, no que alguien entró a una cuenta"],
+    }];
+  });
 }
 
 const weighted = (rows: Usage[], count: "total" | "base", ms: "ms" | "base_ms") => {

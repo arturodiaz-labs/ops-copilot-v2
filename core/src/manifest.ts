@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { parse } from "yaml";
 import { orgDir, teamFile, UserError } from "./home.ts";
 import type { Zone } from "./network/port.ts";
+import type { Security } from "./telemetry/port.ts";
 
 export type Budgets = { default_window: string; max_window: string; scan_limit_gb: number };
 export type DataPolicy = { allowed_models?: string[]; mask?: string[] };
@@ -27,6 +28,7 @@ export type Org = {
   entry_layers?: string[];
   default_stack?: string;
   data_policy?: DataPolicy;
+  security?: Security & { known_normal?: string[] };
   budgets: Budgets;
   [key: string]: unknown;
 };

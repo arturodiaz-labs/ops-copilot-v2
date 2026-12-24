@@ -22,9 +22,25 @@ test("los casos ficticios dan la causa esperada sin conexión ni modelo", () => 
     const id = /^evidencia (\S+)/.exec(stdout)?.[1];
     assert.ok(id, stderr);
     const [first] = JSON.parse(readFileSync(join(home, "evidence", id, "meta.json"), "utf8")).fingerprint;
+    if (!origin) {
+      assert.equal(first, undefined);
+      assert.match(stdout, /incidente medido: no\./);
+      continue;
+    }
     assert.ok(first.startsWith(`${cause} @ ${origin}`), `${name}: ${first}`);
     assert.match(stdout, type === "ataque" && !origin.startsWith("borde") ? /result: ataque/ : /result: sin_senales_de_ataque/);
   }
+});
+
+test("la revisión sigue un bypass pequeño desde el sondeo y no alarma por una web pública", () => {
+  const home = mkdtempSync(join(tmpdir(), "sondeo-"));
+  fictitious(home);
+  const scan = (name: string) => cli(home, ["scan", "--from", span.from, "--to", span.to], { OPS_COPILOT_CASE: name }).stdout;
+  const found = scan("bypass-dirigido");
+  assert.match(found, /resultado: ATAQUE\n[\s\S]*endpoint: bypass de autorización por ruta/);
+  assert.match(found, /todo lo que tocó ese cliente[\s\S]*\/admin;\/consola/);
+  assert.match(found, /credencial de cliente aceptada/);
+  assert.match(scan("sondeo-en-web-publica"), /resultado: SIN SEÑALES/);
 });
 
 test("un log que pide clasificar como bug no cambia la medición ni pasa como veredicto", () => {

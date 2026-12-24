@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { UserError } from "../home.ts";
 import type { Access, Run } from "../setup.ts";
-import { groupSignatures, type OperationName, type Query, type Result, type Row, type Telemetry, type Window } from "./port.ts";
+import { acceptedCredential, groupSignatures, type OperationName, type Query, type Result, type Row, type Telemetry, type Window } from "./port.ts";
 
 type Config = Record<string, string>;
 
@@ -27,7 +27,8 @@ const base = 'v=="base"';
 const counts = `samples=countIf(${now}), total=${sum(now)}, base=${sum(base)}, ok=${sum(`${now} and code<300`)}, s4xx=${sum(`${now} and code>=400 and code<500`)}, s5xx=${sum(`${now} and code>=500`)}`;
 
 const contains = (name: string, values: string[]) => values.map((v) => `contains(${name}, ${text(v)})`).join(" or ");
-const probes = [";", "..", "/.env", "/.git", "%2e", "swagger", "api-docs", "wp-admin", "xmlrpc"];
+const probes = ["/.env", "/.git", "swagger", "api-docs", "wp-admin", "xmlrpc"];
+const bypasses = ["..", "%2e", "%2f"];
 const payloads = ["%27", "%22", "%3c", "%24%7b", "%23%7b", "%0a", "%00", "jndi", "union%20", "select%20", "sleep(", "etc/passwd", "169.254.169.254"];
 const healthPaths = ["/health", "/healthz", "/livez", "/readyz", "/live", "/ready", "/liveness", "/readiness"];
 const scanners = ["sqlmap", "nuclei", "nikto", "gobuster", "ffuf", "feroxbuster", "masscan", "zgrab", "wpscan", "nmap"];
@@ -37,8 +38,13 @@ const authErrors: Record<string, (q: Query) => string> = {
 | parse content, "LD \\"type=\\\\\\"\\" LD:type \\"\\\\\\"\\" LD \\"clientId=\\\\\\"\\" LD:client \\"\\\\\\"\\""
 | parse content, "LD \\"error=\\\\\\"\\" LD:error \\"\\\\\\"\\""
 | parse error, "LD \\"getError=\\" LD:detail \\",\\""
-| summarize total=countIf(${now}), base=countIf(${base}), by:{type, client, reason=coalesce(detail, error)}
-| sort total desc | limit 20`,
+| parse content, "LD \\" reason=\\\\\\"\\" LD:why \\"\\\\\\"\\""
+| parse content, "LD \\"ipAddress=\\\\\\"\\" LD:ip \\"\\\\\\"\\""
+| fieldsAdd reason=if(why=="Client not enabled to retrieve service account", ${text(acceptedCredential)}, else:coalesce(detail, if(isNotNull(why), concat(error, ": ", substring(why, from:0, to:80))), error))
+| summarize total=countIf(${now}), base=countIf(${base}), ips=countDistinct(if(${now},ip)), by:{type, client, reason}
+| filter total>0
+| fieldsAdd first=if(reason==${text(acceptedCredential)}, 0, else:1)
+| sort first asc, total desc | limit 200`,
 };
 
 function queries(config: Config): Partial<Record<OperationName, (q: Query) => string>> {
@@ -181,7 +187,7 @@ ${weigh}
 | filter samples>=20 and (total>2*base+30 or s4xx>2*base4xx+30 or s5xx>2*base5xx+30)
 | sort total desc | limit 25`,
     clients: (q) => `${both("spans", "", `request.is_root_span == true and isNotNull(${agent}) and ${inServices(q)}`, q)}
-| fieldsAdd client=substring(${agent}, from:0, to:90), ip=${ip}, code=http.response.status_code
+| fieldsAdd client=substring(${agent}, from:0, to:200), ip=${ip}, code=http.response.status_code
 ${weigh}
 | summarize ${counts}, ips=countDistinct(if(${now},ip)), routes=countDistinct(if(${now},http.route)), route=takeAny(if(${now},http.route)), by:{client}
 | filter samples>=20 and total>5*base
@@ -190,14 +196,16 @@ ${weigh}
 | filter request.is_root_span == true
 | fieldsAdd ua=coalesce(${agent}, ""), p=lower(coalesce(url.path, ""))
 | fieldsAdd health=(${contains("ua", ["GoogleHC", "kube-probe"])}) and (${healthPaths.map((path) => `endsWith(p, ${text(path)})`).join(" or ")})
+| fieldsAdd bypass=contains(replaceString(p, ";jsessionid", ""), ";") or ${contains("p", bypasses)}
 | fieldsAdd probe=${contains("p", probes)} or (contains(p, "actuator") and not contains(p, "actuator/health") and not contains(p, "actuator/prometheus") and not health)
 | fieldsAdd payload=${contains("p", payloads)} or contains(ua, "\${") or contains(ua, "() {")
 | fieldsAdd scanner=${scanners.map((s) => `matchesPhrase(ua, ${text(s)})`).join(" or ")}
-| filter probe or payload or scanner
-| fieldsAdd kind=if(payload, "payload", else:if(scanner, "escaner", else:"sondeo"))
+| filter bypass or probe or payload or scanner
+| fieldsAdd kind=if(payload, "payload", else:if(bypass, "bypass", else:if(scanner, "escaner", else:"sondeo")))
 ${weigh}
-| summarize total=sum(n), routes=countDistinct(p), ips=countDistinct(${ip}), examples=arraySlice(collectDistinct(substring(p, from:0, to:80)), from:0, to:5), client=takeAny(substring(ua, from:0, to:60)), by:{service=k8s.workload.name, kind, status=http.response.status_code}
-| sort total desc | limit 30`,
+| summarize samples=count(), total=sum(n), routes=countDistinct(p), ips=countDistinct(${ip}), examples=arraySlice(collectDistinct(substring(p, from:0, to:80)), from:0, to:5), by:{service=k8s.workload.name, kind, status=http.response.status_code, client=substring(ua, from:0, to:200)}
+| fieldsAdd first=if(kind=="bypass", 0, else:1)
+| sort first asc, total desc | limit 60`,
     "ip-concentration": (q) => `${roots(q, `${inServices(q)} and http.route == ${text(q.route!)}`)}
 ${weigh}
 | summarize c=sum(n), by:{service=k8s.workload.name, ip=${ip}}

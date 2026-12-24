@@ -311,19 +311,20 @@ Si no encuentra ningún incidente en la ventana, responde corto y te dice qué d
 ## Buscar ataques
 
 ```
-/ops:attack-scan [ventana]
+/ops:attack-scan [ventana] [sospecha]
 ```
 
 ```
 /ops:attack-scan 2h
 /ops:attack-scan desde 18:00
+/ops:attack-scan de 11:00 a 13:00, reportan cuentas vulneradas
 ```
 
-Revisa el ambiente sin partir de un síntoma. No bloquea nada ni hace preguntas, así que puede correr sin nadie presente.
+Revisa el ambiente sin partir de un síntoma. Si agregas una sospecha, la responde en la línea `Hipótesis`. No bloquea nada ni hace preguntas, así que puede correr sin nadie presente.
 
 | Resultado | Qué significa | Qué hacer |
 |---|---|---|
-| `ATAQUE` | Hay un cliente nuevo con comportamiento de ataque | Bloquea la ruta que indica y usa `/ops:diagnose` para la solución |
+| `ATAQUE` | Hay un cliente nuevo con comportamiento de ataque, o respuestas correctas en rutas que evitan la autorización | Bloquea la ruta que indica y usa `/ops:diagnose` para la solución |
 | `SOSPECHOSO` | Las señales no alcanzan para decidir | Consigue el dato que pide |
 | `SIN SEÑALES` | Se revisó todo y no hay indicios | Nada |
 | `NO REVISADO` | Falló o faltó alguna consulta | Corrige el acceso y repite. No significa que esté limpio |
@@ -723,7 +724,7 @@ Para verlos, escribe *"lista los casos"*, *"lista los casos pendientes"* o *"mue
 |---|---|---|
 | **Diagnóstico** | | |
 | `/ops:diagnose <flujo> <síntoma> [ventana]` | Diagnóstico completo | `/ops:diagnose pago-tarjeta error 500 desde las 10:30` |
-| `/ops:attack-scan [ventana]` | Busca ataques sin un síntoma | `/ops:attack-scan 2h` |
+| `/ops:attack-scan [ventana] [sospecha]` | Busca ataques sin un síntoma | `/ops:attack-scan 2h` |
 | `/ops:propose [contexto]` | Propone la solución | `/ops:propose sin cambiar la base` |
 | `/ops:affected [flujo] [ventana] [error]` | Reporte de personas afectadas | `/ops:affected` |
 | `/ops:diagram [auto \| manual \| detallado]` | Dibuja el problema o cambia el modo | `/ops:diagram auto` |
@@ -909,9 +910,10 @@ Para usar un caso como prueba, agrega `checks` a su `case.yaml`:
 checks:
   - { from: "2026-01-15T10:30:00-05:00", to: "2026-01-15T11:00:00-05:00", result: sin_senales_de_ataque }
   - { from: "2026-01-15T10:30:00-05:00", to: "2026-01-15T11:00:00-05:00", flow: pago-tarjeta, cause: "proveedor externo @ api.banco.example" }
+  - { from: "2026-01-15T10:30:00-05:00", to: "2026-01-15T11:00:00-05:00", scan: SIN SEÑALES }
 ```
 
-`result` comprueba el triage. `cause` comprueba la primera causa que mide la evidencia, y lleva `flow` o `services`.
+`result` comprueba el triage. `scan` comprueba el resultado de `/ops:attack-scan`. `cause` comprueba la primera causa que mide la evidencia, y lleva `flow` o `services`.
 
 ### Comprobar un cambio
 

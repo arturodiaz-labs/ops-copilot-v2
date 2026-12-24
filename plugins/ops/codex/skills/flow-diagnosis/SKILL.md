@@ -29,7 +29,7 @@ Ejecuta **una vez** `cli evidence --flow <flujo> --from <ISO-8601> --to <ISO-860
 - Si falla entera, detente y sugiere `$ops:setup`.
 - Si hubo incidente, también leyó el código de los servicios implicados: tiempos, pools, líneas señaladas por los errores y la ruta atacada. Está en la sección `codigo`. No la abras tú: es para `ops-solution-proposer`.
 - **`incidente medido: no se sabe`:** el triage falló. No descartes un ataque: repite la evidencia una vez, y si vuelve a fallar sigue con lo medido, con confianza baja.
-- **`incidente medido: no`:** el síntoma no se ve en esa ventana. Si el usuario dio un id de cliente o una traza, búscalo con una consulta (`log-samples` o `trace`). Después entrega solo este veredicto corto y termina. Unos pocos errores o un servicio que siempre es lento no son un incidente. No lances agentes, no propongas una solución y no dibujes.
+- **`incidente medido: no`:** el síntoma no se ve en esa ventana. Si el usuario dio un id de cliente o una traza, búscalo con una consulta (`log-samples` o `trace`). Después entrega solo este veredicto corto y termina. Unos pocos errores o un servicio que siempre es lento no son un incidente. No lances agentes, no propongas una solución y no dibujes. Excepción: si el usuario reporta cuentas vulneradas, el triage es `no concluyente`, no "sin incidente": sigue y lanza `ops-attack-investigator`.
 
 ```
 Sin incidente en la ventana | Flujo: <flujo> | <inicio–fin, hora local> | Equipo: <equipo>
@@ -96,7 +96,7 @@ La evidencia suele bastar. Lanza un agente solo por una pregunta que ella dejó 
 
 | Agente | Cuándo |
 |---|---|
-| `ops-attack-investigator` | En un ataque, solo si el rastro muestra éxitos en login, OTP, contraseña, correo, device, transferencias o backoffice fuera de la ruta atacada, si el patrón permite ejecutar código o leer secretos, o si no se vio el inicio. El inicio, el final, las pausas, el alcance y el efecto en los demás ya vienen en la evidencia. |
+| `ops-attack-investigator` | En un ataque, solo si el rastro muestra éxitos en login, OTP, contraseña, correo, device, transferencias o backoffice fuera de la ruta atacada, si el patrón permite ejecutar código o leer secretos, si hubo un bypass con respuesta 200, si `auth-errors` trae una credencial de cliente aceptada, si el usuario reporta cuentas vulneradas, o si no se vio el inicio. Sin ataque medido, solo si el usuario reporta cuentas vulneradas. El inicio, el final, las pausas, el alcance y el efecto en los demás ya vienen en la evidencia. |
 | `ops-network-investigator` | Solo en un ataque, con la red activada, si el estado del borde deja una duda que cambia la contención: por dónde entró, qué regla falló o qué bloquear. |
 | `ops-code-correlator` | El tipo es código o despliegue y sin leer más código no hay causa. Espera su respuesta antes de pedir la solución. En los demás casos no lo lances: `ops-solution-proposer` ya lee el código y explica el mecanismo, el control que falta y los campos que devuelve la ruta. |
 | `ops-logs-investigator`, `ops-traces-investigator`, `ops-infra-investigator` | Ninguna candidata se sostiene, o dos empatan y la que falta comprobar es de su área. |

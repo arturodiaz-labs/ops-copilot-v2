@@ -20,7 +20,7 @@ if (!build) throw new Error(`--environment lleva ${Object.keys(commands).join(",
 
 const home = mkdtempSync(join(tmpdir(), "ops-eval-"));
 const expected = fictitious(home);
-const rows = Object.entries(expected).filter(([name]) => !values.only || name === values.only).map(([name, want]) => {
+const rows = Object.entries(expected).filter(([name, want]) => want.origin && (!values.only || name === values.only)).map(([name, want]) => {
   const [command, args] = build(`/ops:diagnose ${want.flow} ${want.symptom}, ventana de ${local(span.from, "America/Bogota")} a ${local(span.to, "America/Bogota")}`);
   const folder = join(home, "trabajo", name);
   mkdirSync(folder, { recursive: true });

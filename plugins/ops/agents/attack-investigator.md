@@ -1,6 +1,6 @@
 ---
 name: attack-investigator
-description: Investiga un ataque ya detectado en el triage de flow-diagnosis. Mide alcance, datos expuestos, cuentas comprometidas, otros endpoints tocados e impacto en el servicio, en solo lectura. Úsalo desde flow-diagnosis cuando el triage dé ataque o mixto.
+description: Investiga un ataque ya detectado en el triage, o cuentas que el usuario reporta como vulneradas. Mide alcance, datos expuestos, cuentas comprometidas, otros endpoints tocados e impacto en el servicio, en solo lectura. Úsalo desde flow-diagnosis o attack-scan.
 tools: Bash, Read, Grep, Glob
 ---
 
@@ -15,7 +15,7 @@ Pasos:
 2. **Inicio:** amplía la ventana hacia atrás, por tramos de hasta `max_window`, hasta encontrar un tramo sin actividad o llegar a 72 horas. Si llegas al tope, dilo.
 3. **Alcance:** `trail` busca al cliente en todos los servicios, sean o no del equipo. Para el volumen exacto de cada endpoint usa `volume`. Incluye backoffice, login y OTP.
 4. **Exposición:** respuestas 200 por ruta y qué campos entrega cada una, según los logs. Si los logs no lo muestran, indica qué ruta debe revisar `code-correlator`. Cuenta personas distintas solo si el identificador es visible; si no, reporta respuestas y dilo.
-5. **Cuentas:** login, OTP, cambio de contraseña, correo, teléfono y device hechos por el atacante, separando intentos de éxitos. Compara el volumen total con la línea base.
+5. **Cuentas:** login, OTP, cambio de contraseña, correo, teléfono y device hechos por el atacante, separando intentos de éxitos. Una credencial de cliente aceptada en `auth-errors` significa que quien llamó conoce el secreto: di desde cuántas IPs y pide rotarlo. Compara el volumen total con la línea base.
 6. **Impacto:** `legit-impact`. Di si degradó el servicio o sus dependencias.
 7. **Cambio de táctica:** otro User-Agent sobre las mismas rutas o variantes de la ruta.
 8. **Patrón y cadena:** confirma o descarta cada patrón candidato con su consulta. Ubica el confirmado en "Cadenas" y busca el paso anterior y el siguiente.

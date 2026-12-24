@@ -14666,12 +14666,12 @@ var operations = define({
   find: { about: "Servicios cuyo nombre contiene un texto.", needs: ["text"], free: true, current: true, columns: { service: "exact" } },
   routes: { about: "Rutas an\xF3malas: suben de volumen, de 4xx o de 5xx frente a la l\xEDnea base.", needs: ["services"], compares: true, columns: { service: "exact", method: "exact", route: "text", samples: "number", ...statuses, base4xx: "number", base5xx: "number" } },
   clients: { about: "Clientes nuevos: User-Agents casi ausentes en la l\xEDnea base. \xDAsala en servicios de entrada.", needs: ["services"], compares: true, columns: { client: "exact", samples: "number", ...statuses, routes: "number", route: "text" } },
-  probing: { about: "Sondeo, payloads y esc\xE1neres en todos los servicios. Usa tramos de 1 hora: escanea mucho.", columns: { service: "exact", kind: "exact", status: "exact", total: "number", routes: "number", ips: "number", client: "exact", examples: "text" } },
+  probing: { about: "Sondeo, bypass por ruta, payloads y esc\xE1neres en todos los servicios. Usa tramos de 1 hora: escanea mucho.", columns: { service: "exact", kind: "exact", status: "exact", samples: "number", total: "number", routes: "number", ips: "number", client: "exact", examples: "text" } },
   "ip-concentration": { about: "Reparto de los requests de una ruta entre IPs.", needs: ["services", "route"], columns: { service: "exact", ips: "number", total: "number", p50: "number", max: "number" } },
   "legit-impact": { about: "Tr\xE1fico de un cliente sospechoso frente al resto, en el tiempo.", needs: ["services", "client"], columns: { time: "time", suspect: "number", suspect_ok: "number", rest: "number", rest_5xx: "number", rest_p95_ms: "number" } },
   trail: { about: "Todo lo que toc\xF3 un cliente, en cualquier servicio.", needs: ["client"], columns: { service: "exact", method: "exact", route: "text", total: "number", ok: "number", ips: "number", first: "time", last: "time" } },
   enumeration: { about: "Clientes que recorren muchos recursos distintos en una misma ruta.", needs: ["services"], columns: { service: "exact", route: "text", ip: "text", total: "number", resources: "number", ok: "number", s401_403: "number", s404: "number" } },
-  "auth-errors": { about: "Errores de inicio de sesi\xF3n frente a la l\xEDnea base.", compares: true, columns: { type: "exact", client: "exact", reason: "text", total: "number", base: "number" } },
+  "auth-errors": { about: "Errores de inicio de sesi\xF3n frente a la l\xEDnea base.", compares: true, columns: { type: "exact", client: "exact", reason: "text", total: "number", base: "number", ips: "number" } },
   destinations: { about: "Dominios externos a los que nadie llamaba en la l\xEDnea base.", compares: true, columns: { destination: "exact", samples: "number", total: "number", services: "number", service: "exact" } },
   images: { about: "Contenedores con im\xE1genes de registros no conocidos.", free: true, current: true, columns: { namespace: "exact", service: "exact", image: "exact", containers: "number", first: "time" } },
   "node-access": { about: "Pods con acceso al nodo, fuera de los namespaces de plataforma.", free: true, current: true, columns: { namespace: "exact", service: "exact", pods: "number", first: "time" } },
@@ -14680,6 +14680,7 @@ var operations = define({
   "network-spikes": { about: "Servicios que env\xEDan m\xE1s del triple de datos que en la l\xEDnea base.", compares: true, free: true, columns: { namespace: "exact", service: "exact", sent_mb: "number", base_mb: "number" } },
   "cpu-spikes": { about: "Servicios que usan m\xE1s del triple de CPU que en la l\xEDnea base.", compares: true, free: true, columns: { namespace: "exact", service: "exact", cpu_millicores: "number", base_millicores: "number" } }
 });
+var acceptedCredential = "credencial de cliente aceptada, sin permiso para usarla";
 function cast(rows, columns2) {
   return rows.map((row) => Object.fromEntries(Object.entries(columns2).map(([name2, kind]) => {
     const value = row[name2];
@@ -14722,7 +14723,7 @@ function cached(inner, dir, now2 = Date.now) {
     async run(operation, query) {
       const { current, columns: columns2 } = operations[operation];
       if (current || operation === "affected" || Date.parse(query.to) > now2() - settled) return inner.run(operation, query);
-      const file3 = join4(dir, `${createHash2("sha256").update(JSON.stringify([operation, query])).digest("hex").slice(0, 24)}.json`);
+      const file3 = join4(dir, `${createHash2("sha256").update(JSON.stringify([operation, columns2, query])).digest("hex").slice(0, 24)}.json`);
       if (existsSync3(file3)) return { ...JSON.parse(readFileSync4(file3, "utf8")), scanned_gb: 0, cached: true };
       const result = await inner.run(operation, query);
       if (result.incomplete) return result;
@@ -14758,7 +14759,8 @@ var now = 'v=="now"';
 var base = 'v=="base"';
 var counts = `samples=countIf(${now}), total=${sum(now)}, base=${sum(base)}, ok=${sum(`${now} and code<300`)}, s4xx=${sum(`${now} and code>=400 and code<500`)}, s5xx=${sum(`${now} and code>=500`)}`;
 var contains = (name2, values) => values.map((v) => `contains(${name2}, ${text(v)})`).join(" or ");
-var probes = [";", "..", "/.env", "/.git", "%2e", "swagger", "api-docs", "wp-admin", "xmlrpc"];
+var probes = ["/.env", "/.git", "swagger", "api-docs", "wp-admin", "xmlrpc"];
+var bypasses = ["..", "%2e", "%2f"];
 var payloads = ["%27", "%22", "%3c", "%24%7b", "%23%7b", "%0a", "%00", "jndi", "union%20", "select%20", "sleep(", "etc/passwd", "169.254.169.254"];
 var healthPaths = ["/health", "/healthz", "/livez", "/readyz", "/live", "/ready", "/liveness", "/readiness"];
 var scanners = ["sqlmap", "nuclei", "nikto", "gobuster", "ffuf", "feroxbuster", "masscan", "zgrab", "wpscan", "nmap"];
@@ -14767,8 +14769,13 @@ var authErrors = {
 | parse content, "LD \\"type=\\\\\\"\\" LD:type \\"\\\\\\"\\" LD \\"clientId=\\\\\\"\\" LD:client \\"\\\\\\"\\""
 | parse content, "LD \\"error=\\\\\\"\\" LD:error \\"\\\\\\"\\""
 | parse error, "LD \\"getError=\\" LD:detail \\",\\""
-| summarize total=countIf(${now}), base=countIf(${base}), by:{type, client, reason=coalesce(detail, error)}
-| sort total desc | limit 20`
+| parse content, "LD \\" reason=\\\\\\"\\" LD:why \\"\\\\\\"\\""
+| parse content, "LD \\"ipAddress=\\\\\\"\\" LD:ip \\"\\\\\\"\\""
+| fieldsAdd reason=if(why=="Client not enabled to retrieve service account", ${text(acceptedCredential)}, else:coalesce(detail, if(isNotNull(why), concat(error, ": ", substring(why, from:0, to:80))), error))
+| summarize total=countIf(${now}), base=countIf(${base}), ips=countDistinct(if(${now},ip)), by:{type, client, reason}
+| filter total>0
+| fieldsAdd first=if(reason==${text(acceptedCredential)}, 0, else:1)
+| sort first asc, total desc | limit 200`
 };
 function queries(config) {
   const ip = field(config.client_ip_field ?? "");
@@ -14912,7 +14919,7 @@ ${weigh}
 | filter samples>=20 and (total>2*base+30 or s4xx>2*base4xx+30 or s5xx>2*base5xx+30)
 | sort total desc | limit 25`,
     clients: (q) => `${both("spans", "", `request.is_root_span == true and isNotNull(${agent}) and ${inServices(q)}`, q)}
-| fieldsAdd client=substring(${agent}, from:0, to:90), ip=${ip}, code=http.response.status_code
+| fieldsAdd client=substring(${agent}, from:0, to:200), ip=${ip}, code=http.response.status_code
 ${weigh}
 | summarize ${counts}, ips=countDistinct(if(${now},ip)), routes=countDistinct(if(${now},http.route)), route=takeAny(if(${now},http.route)), by:{client}
 | filter samples>=20 and total>5*base
@@ -14921,14 +14928,16 @@ ${weigh}
 | filter request.is_root_span == true
 | fieldsAdd ua=coalesce(${agent}, ""), p=lower(coalesce(url.path, ""))
 | fieldsAdd health=(${contains("ua", ["GoogleHC", "kube-probe"])}) and (${healthPaths.map((path) => `endsWith(p, ${text(path)})`).join(" or ")})
+| fieldsAdd bypass=contains(replaceString(p, ";jsessionid", ""), ";") or ${contains("p", bypasses)}
 | fieldsAdd probe=${contains("p", probes)} or (contains(p, "actuator") and not contains(p, "actuator/health") and not contains(p, "actuator/prometheus") and not health)
 | fieldsAdd payload=${contains("p", payloads)} or contains(ua, "\${") or contains(ua, "() {")
 | fieldsAdd scanner=${scanners.map((s) => `matchesPhrase(ua, ${text(s)})`).join(" or ")}
-| filter probe or payload or scanner
-| fieldsAdd kind=if(payload, "payload", else:if(scanner, "escaner", else:"sondeo"))
+| filter bypass or probe or payload or scanner
+| fieldsAdd kind=if(payload, "payload", else:if(bypass, "bypass", else:if(scanner, "escaner", else:"sondeo")))
 ${weigh}
-| summarize total=sum(n), routes=countDistinct(p), ips=countDistinct(${ip}), examples=arraySlice(collectDistinct(substring(p, from:0, to:80)), from:0, to:5), client=takeAny(substring(ua, from:0, to:60)), by:{service=k8s.workload.name, kind, status=http.response.status_code}
-| sort total desc | limit 30`,
+| summarize samples=count(), total=sum(n), routes=countDistinct(p), ips=countDistinct(${ip}), examples=arraySlice(collectDistinct(substring(p, from:0, to:80)), from:0, to:5), by:{service=k8s.workload.name, kind, status=http.response.status_code, client=substring(ua, from:0, to:200)}
+| fieldsAdd first=if(kind=="bypass", 0, else:1)
+| sort first asc, total desc | limit 60`,
     "ip-concentration": (q) => `${roots(q, `${inServices(q)} and http.route == ${text(q.route)}`)}
 ${weigh}
 | summarize c=sum(n), by:{service=k8s.workload.name, ip=${ip}}
@@ -16237,7 +16246,8 @@ var case_default = {
           service: { type: "string" },
           flow: { type: "string" },
           services: { type: "string" },
-          cause: { type: "string" }
+          cause: { type: "string" },
+          scan: { enum: ["ATAQUE", "SOSPECHOSO", "NO REVISADO", "SIN SE\xD1ALES"] }
         }
       }
     },
@@ -17260,6 +17270,35 @@ function attackSignals(endpoints) {
     ]
   })).sort((a, b) => b.total - a.total);
 }
+var bypassSamples = 5;
+var bypassRoutes = 2;
+function bypassSignals(probes2, exposed2) {
+  const groups2 = Object.values(Object.groupBy(probes2.filter((p) => p.kind === "bypass" && exposed2(p.service)), (p) => p.service));
+  return groups2.flatMap((group) => {
+    const rows = group;
+    const sum3 = (key, status3) => rows.filter((r) => String(r.status).startsWith(status3)).reduce((n3, r) => n3 + r[key], 0);
+    const passed = rows.filter((r) => String(r.status).startsWith("2")).sort((a, b) => b.total - a.total);
+    const paths = [...new Set(passed.flatMap((r) => r.examples.split(" ")))];
+    const routes = Math.max(paths.length, ...passed.map((r) => r.routes));
+    if (sum3("samples", "2") < bypassSamples || routes < bypassRoutes) return [];
+    const ips = Math.max(...rows.map((r) => r.ips));
+    return [{
+      service: rows[0].service,
+      endpoint: "bypass de autorizaci\xF3n por ruta",
+      client: passed[0].client,
+      confidence: "media",
+      samples: sum3("samples", ""),
+      total: sum3("total", ""),
+      base: 0,
+      ok: sum3("total", "2"),
+      s4xx: sum3("total", "4"),
+      s5xx: sum3("total", "5"),
+      ips,
+      agents: new Set(rows.map((r) => r.client)).size,
+      reasons: [`${sum3("total", "2")} respuestas correctas en ${routes} rutas o m\xE1s que evitan la ruta normal`, `rutas: ${paths.slice(0, 5).join(" ")}`, "un 200 prueba que la p\xE1gina es alcanzable, no que alguien entr\xF3 a una cuenta"]
+    }];
+  });
+}
 var weighted = (rows, count, ms) => {
   const calls2 = rows.reduce((sum3, r) => sum3 + r[count], 0);
   return calls2 ? rows.reduce((sum3, r) => sum3 + r[count] * r[ms], 0) / calls2 : 0;
@@ -17605,7 +17644,7 @@ var digest = {
   deployments: (rows) => rows.filter((r) => rows.filter((o) => o.service === r.service).length > 1),
   routes: (rows) => rows.filter((r) => number(r.total) > number(r.base) * 3).slice(0, 6),
   clients: (rows) => rows.slice(0, 5),
-  probing: (rows) => rows.slice(0, 8),
+  probing: (rows) => [...rows].sort((a, b) => Number(b.kind === "bypass") - Number(a.kind === "bypass") || number(b.total) - number(a.total)).slice(0, 12),
   trail: (rows) => rows.slice(0, 15),
   "legit-impact": (rows) => rows.slice(0, 12)
 };
@@ -17667,6 +17706,16 @@ function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
   };
   return { id, dir, source: source2, save: save2, missing, cost, take, finish, alike, border };
 }
+function slices({ from, to }, minutes3) {
+  const [start, end, step2] = [Date.parse(from), Date.parse(to), minutes3 * 6e4];
+  return Array.from({ length: Math.ceil((end - start) / step2) }, (_, i) => ({ from: new Date(start + i * step2).toISOString(), to: new Date(Math.min(end, start + (i + 1) * step2)).toISOString() }));
+}
+var exposed = (org2, team2) => (service2) => {
+  const suffix = org2.naming?.workload_suffix ?? "";
+  const name2 = suffix && service2.endsWith(suffix) ? service2.slice(0, -suffix.length) : service2;
+  const layers = org2.entry_layers ?? [];
+  return name2 === org2.security?.auth_workload || team2.services.some((s) => s.name === name2 && layers.includes(s.layer)) || name2.split("-").some((part) => layers.includes(part));
+};
 var zonesOf = (org2, service2) => org2.modules.network?.config.zones.filter((z) => z.services?.includes(service2)).map((z) => z.name) ?? [];
 function borderText(found, zone) {
   if (!found) return [];
@@ -17696,7 +17745,7 @@ function activity(rows, from, to, zone) {
 }
 var status = (followed) => followed.filter(([title]) => title.startsWith("actividad real")).flatMap(([title, [seen2]]) => seen2 ? [`estado del ataque${title.slice(title.lastIndexOf(" "))}: ${String(seen2.end).toUpperCase()}. Primer request ${seen2.first}, \xFAltimo ${seen2.last}, pausas: ${seen2.pauses}`] : []);
 async function follow(attack, i, take, window2, attacked2, zone) {
-  const [client] = await take("clients", { services: attacked2 }, window2, `clients-${i + 1}`);
+  const [client] = attack.client ? [{ client: attack.client, samples: attack.samples, total: attack.total, base: attack.base, ok: attack.ok, s4xx: attack.s4xx, s5xx: attack.s5xx, ips: attack.ips }] : await take("clients", { services: attacked2 }, window2, `clients-${i + 1}`);
   if (!client) return [[`cliente nuevo en ${attacked2}`, []]];
   const marker = String(client.client);
   const from = new Date(Date.parse(window2.from) - 3 * hour2).toISOString();
@@ -17753,15 +17802,18 @@ async function evidence(args) {
   const names = ["timeline", "health", "outbound", "error-signatures", "failed-endpoints", "exceptions", "events", "resources", "cluster-changes", "deployments"];
   const quiet2 = ["pool-wait", "queues", "runtime", "network", "nodes"];
   const inward = ["routes", "clients"];
-  const entry = team2.services.filter((s) => services.split(",").includes(s.name) && org2.entry_layers?.includes(s.layer)).map((s) => s.name).join(",");
+  const entry = team2.services.filter((s) => services.split(",").includes(s.name) && org2.entry_layers?.includes(s.layer)).map((s) => s.name).concat(discovered.filter((name2) => name2 === org2.security?.auth_workload)).join(",");
   const before = { from: new Date(Date.parse(window2.from) - 2 * quarter).toISOString(), to: window2.to };
   const [traffic, ...taken] = await Promise.all([
     take("traffic", {}, before),
     ...[...names, ...quiet2].map(async (name2) => [name2, await take(name2, name2 === "nodes" ? {} : { services })]),
     ...inward.map(async (name2) => [name2, entry ? await take(name2, { services: entry }) : []]),
-    take("probing", {}).then((rows2) => ["probing", rows2])
+    Promise.all(slices(window2, 60).map((part, i, { length }) => take("probing", {}, part, length > 1 ? `probing-${i + 1}` : "probing"))).then((all) => ["probing", all.flat()])
   ]);
   const measured = new Map(taken);
+  save2("probing", csv(measured.get("probing"), Object.keys(operations.probing.columns)));
+  const bypass = bypassSignals(measured.get("probing"), exposed(org2, team2)).slice(0, 1);
+  const attacks = [...(judged?.report.attacks ?? []).slice(0, 2), ...bypass];
   if (measured.get("queues").some((r) => number(r.base) >= 50 && number(r.total) < number(r.base) * 0.3)) {
     const week = await take("queues", { services }, window2, "queues-7", 7);
     const usual = (r) => number(week.find((w) => w.queue === r.queue && w.role === r.role && w.service === r.service)?.base);
@@ -17771,6 +17823,7 @@ async function evidence(args) {
   const started = onsets(measured.get("timeline"));
   const spoken = language(target(named2[0], team2, org2).stack);
   const candidates2 = causes({ ...Object.fromEntries(measured), traffic, dependencies: judged?.report.slow_dependencies ?? [], attacks: judged?.report.attacks ?? [], providers, onset: started[0] && String(started[0].since) }, spoken.failures);
+  for (const a of bypass) candidates2.push({ type: "ataque", role: "origen posible", where: `${a.service}, ${a.endpoint}`, evidence: a.reasons.join("; "), discard_if: "la falla empez\xF3 antes o no sigue su volumen: son dos problemas distintos. Tambi\xE9n, si es una prueba de seguridad autorizada" });
   const sections2 = [
     ["qu\xE9 se degrad\xF3 primero", started],
     ...[...names.slice(1), ...inward, "probing"].map((name2) => [name2, digest[name2](measured.get(name2))])
@@ -17791,7 +17844,6 @@ async function evidence(args) {
       missing.push(`affected: ${error.message.slice(0, 160)}`);
     }
   }
-  const attacks = (judged?.report.attacks ?? []).slice(0, 2);
   const followed = (await Promise.all(attacks.map((attack2, i) => follow(attack2, i, take, window2, plain2(attack2.service), zone)))).flat();
   sections2.push(...followed);
   const [attack] = attacks;
@@ -17802,7 +17854,7 @@ async function evidence(args) {
     onset: started[0] && String(started[0].since),
     started: rows("actividad real") && new Date(String(rows("actividad real").first)).toISOString(),
     client: rows("cliente nuevo") && String(rows("cliente nuevo").client),
-    route: attack && measured.get("routes").find((r) => r.service === attack.service)?.route || void 0,
+    route: attack && !attack.client ? measured.get("routes").find((r) => r.service === attack.service)?.route : void 0,
     zones: attack ? zonesOf(org2, plain2(attack.service)) : [],
     find: attack && source2.supports("log-samples") ? async (ray) => (await take("log-samples", { services: plain2(attack.service), text: ray }, window2, "cruce-ray")).length > 0 : void 0
   });
@@ -17816,7 +17868,7 @@ async function evidence(args) {
     service: service2,
     version: measured.get("deployments").filter((r) => plain2(r.service) === service2).map((r) => String(r.version)).at(-1),
     samples: samples.flat().filter((r) => plain2(r.service) === service2).map((r) => String(r.content)),
-    route: attacks.find((a) => plain2(a.service) === service2)?.endpoint
+    route: attacks.find((a) => !a.client && plain2(a.service) === service2)?.endpoint
   }));
   if (process.env.OPS_COPILOT_CASE) missing.push("c\xF3digo: no se lee al repetir un caso");
   else if (incident && org2.modules.code && suspects.length) {
@@ -17836,7 +17888,7 @@ async function evidence(args) {
     ...status(followed),
     ...calm ? [stop] : [],
     `## triage
-${judged ? (0, import_yaml6.stringify)(judged.report, { lineWidth: 0 }).trimEnd() : "no se pudo medir"}`,
+${judged ? (0, import_yaml6.stringify)(bypass.length ? { ...judged.report, result: judged.report.result === "mixto" ? "mixto" : "ataque", attacks: [...judged.report.attacks, ...bypass] } : judged.report, { lineWidth: 0 }).trimEnd() : "no se pudo medir"}`,
     `## causas candidatas
 ${candidates2.length ? (0, import_yaml6.stringify)(candidates2, { lineWidth: 0 }).trimEnd() : "ninguna regla encontr\xF3 una causa: busca en los errores y en las trazas"}`,
     ...seen(past),
@@ -18784,16 +18836,19 @@ function loadPostmortem(args) {
 var import_yaml10 = __toESM(require_dist(), 1);
 import { parseArgs as parseArgs10 } from "node:util";
 var number2 = (value) => Number(value ?? 0);
-function slices({ from, to }, minutes3) {
-  const [start, end, step2] = [Date.parse(from), Date.parse(to), minutes3 * 6e4];
-  return Array.from({ length: Math.ceil((end - start) / step2) }, (_, i) => ({ from: new Date(start + i * step2).toISOString(), to: new Date(Math.min(end, start + (i + 1) * step2)).toISOString() }));
-}
 function verdict(attacks, missing, edge2) {
   if (attacks.length) return "ATAQUE";
   if (edge2 === "contenido en el borde") return "ATAQUE, contenido en el borde. No lleg\xF3 a los servicios";
   if (edge2 === "lleg\xF3 al origen") return "SOSPECHOSO: el borde dej\xF3 pasar un pico que los servicios no muestran como ataque";
   if (missing.length) return "NO REVISADO, salvo que una secci\xF3n muestre un ataque";
   return "SIN SE\xD1ALES, salvo que una secci\xF3n muestre algo distinto de escaneos rechazados o errores del tr\xE1fico leg\xEDtimo";
+}
+function authChanges(rows) {
+  const accepted = rows.filter((r) => r.reason === acceptedCredential);
+  const others = rows.filter((r) => r.reason !== acceptedCredential);
+  const loud = others.filter((r) => number2(r.total) >= 20 && number2(r.total) > number2(r.base) * 2);
+  const rare = others.filter((r) => number2(r.total) < 20 && !number2(r.base));
+  return [...accepted, ...loud, ...rare].slice(0, 30);
 }
 async function scan(args) {
   const option = { type: "string" };
@@ -18805,7 +18860,7 @@ async function scan(args) {
   const { id, dir, source: source2, missing, cost, take, finish, alike, border } = record(telemetry(org2), context2, window2, void 0, "revisi\xF3n");
   const suffix = org2.naming?.workload_suffix ?? "";
   const plain2 = (name2) => suffix && name2.endsWith(suffix) ? name2.slice(0, -suffix.length) : name2;
-  const entry = team2.services.filter((s) => org2.entry_layers?.includes(s.layer)).map((s) => s.name).join(",");
+  const entry = [...team2.services.filter((s) => org2.entry_layers?.includes(s.layer)).map((s) => s.name), ...org2.security?.auth_workload ? [org2.security.auth_workload] : []].join(",");
   async function judge2() {
     const reports2 = [];
     const parts = slices(window2, 30);
@@ -18830,17 +18885,19 @@ async function scan(args) {
     ...whole2.map((name2) => take(name2, {}))
   ]);
   const strongest2 = [...reports.flatMap((r) => r.attacks)].sort((a, b) => b.total - a.total);
-  const attacks = strongest2.filter((a, i) => strongest2.findIndex((o) => o.service === a.service && o.endpoint === a.endpoint) === i);
-  const followed = (await Promise.all(attacks.slice(0, 2).map((attack, i) => follow(attack, i, take, window2, plain2(attack.service), zone)))).flat();
+  const surges = strongest2.filter((a, i) => strongest2.findIndex((o) => o.service === a.service && o.endpoint === a.endpoint) === i);
+  const bypass = bypassSignals(probes2, exposed(org2, team2));
+  const attacks = [...surges, ...bypass];
+  const followed = (await Promise.all([...surges.slice(0, 2), ...bypass.slice(0, 1)].map((attack, i) => follow(attack, i, take, window2, plain2(attack.service), zone)))).flat();
   const activity2 = followed.find(([title]) => title.startsWith("actividad real"))?.[1][0];
-  const atEdge = await border(Promise.resolve({ attacks, measured: reports.length > 0, started: activity2 && new Date(String(activity2.first)).toISOString(), route: attacks[0] && routes.find((r) => r.service === attacks[0].service)?.route, zones: attacks[0] ? zonesOf(org2, plain2(attacks[0].service)) : [] }));
+  const atEdge = await border(Promise.resolve({ attacks, measured: reports.length > 0, started: activity2 && new Date(String(activity2.first)).toISOString(), route: attacks[0] && !attacks[0].client ? routes.find((r) => r.service === attacks[0].service)?.route : void 0, zones: attacks[0] ? zonesOf(org2, plain2(attacks[0].service)) : [] }));
   const slow = reports.flatMap((r) => r.slow_dependencies);
-  const auth = rest[0].filter((r) => number2(r.total) >= 20 && number2(r.total) > number2(r.base) * 2);
+  const auth = authChanges(rest[0]);
   const sections2 = [
     ...followed,
     ["routes", digest.routes(routes)],
     ["clients", digest.clients(clients)],
-    ["probing", [...probes2].sort((a, b) => number2(b.total) - number2(a.total)).slice(0, 10)],
+    ["probing", digest.probing(probes2)],
     ["auth-errors", auth],
     ...whole2.slice(1).map((name2, i) => [name2, rest[i + 1].slice(0, 10)])
   ];

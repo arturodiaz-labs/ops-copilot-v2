@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { stringify } from "yaml";
 import type { Check } from "../src/cases.ts";
+import { acceptedCredential } from "../src/telemetry/port.ts";
 
 export const span = { from: "2026-01-15T15:20:00.000Z", to: "2026-01-15T16:00:00.000Z" };
 const at = (minute: number) => new Date(Date.parse(span.from) + minute * 60_000).toISOString();
@@ -48,6 +49,20 @@ const disguised: Rows = {
   "log-samples": [{ time: at(16), service: "ux-cuentas", trace: "traza-2", content: injected }],
 };
 
+const quiet = (probing: object[]): Rows => ({
+  endpoints: normal, dependencies: slow.dependencies, health: [{ service: "ux-cuentas", total: 5000, failed: 5, p95_ms: 300 }], probing,
+  ...Object.fromEntries(["routes", "clients", "auth-errors", "images", "node-access", "load-balancers", "network-spikes", "cpu-spikes"].map((name) => [name, []])),
+});
+const browser = "Navegador-Ficticio/131.0 (compatible; un nombre largo que antes se cortaba y no permitía seguir a quien ataca)";
+const probe = { kind: "bypass", status: "200", samples: 8, total: 8, routes: 3, ips: 2, client: browser, examples: "/admin;/consola /cuentas;/a /cuentas;/b" };
+const small: Rows = {
+  ...quiet([{ service: "ux-cuentas", ...probe }, { service: "ux-cuentas", ...probe, status: "404", samples: 20, total: 20 }]),
+  "auth-errors": [{ type: "CLIENT_LOGIN_ERROR", client: "canal-web", reason: acceptedCredential, total: 3, base: 0, ips: 1 }],
+  timeline: [{ time: at(12), service: "ux-cuentas", total: 28, failed: 0, p95_ms: 300 }],
+  "legit-impact": [{ time: at(12), suspect: 28, suspect_ok: 8, rest: 600, rest_5xx: 0, rest_p95_ms: 300 }],
+  trail: [{ service: "ux-cuentas", method: "GET", route: "/admin;/consola", total: 28, ok: 8, ips: 2, first: at(12), last: at(13) }],
+};
+
 const edgeOf = (total: number, blocked: number): Rows => ({
   "network-traffic": Array.from({ length: 8 }, (_, i) => ({ zone: "principal", time: at(i * 5), total: i < 2 ? 500 : total / 6, base: 500, sample: 1 })),
   "network-outcomes": [{ zone: "principal", action: "", source: "", total: total - blocked, base: 4000, sample: 1 }, { zone: "principal", action: "block", source: "waf", total: blocked, base: 10, sample: 1 }],
@@ -61,10 +76,12 @@ const cases: Record<string, { rows: Rows; expected: Expected }> = {
   "ataque-contenido": { rows: { endpoints: normal, dependencies: slow.dependencies, health: [{ service: "ux-cuentas", total: 5000, failed: 5, p95_ms: 300 }], ...edgeOf(80_000, 78_000) }, expected: { flow: "consulta", symptom: "alerta de tráfico alto en el borde", type: "ataque", cause: "ataque", origin: "borde principal", checks: [{ ...span, result: "sin_senales_de_ataque" }, { ...span, flow: "consulta", cause: "ataque @ borde principal" }] } },
   "banco-lento": { rows: slow, expected: { flow: "pago", symptom: "los clientes no pueden pagar, error 504", type: "bug", cause: "proveedor externo", origin: "api.banco.example", checks: [{ ...span, result: "sin_senales_de_ataque" }, { ...span, flow: "pago", cause: "proveedor externo @ api.banco.example" }] } },
   "busqueda-masiva": { rows: { ...attack, ...edgeOf(95_000, 2000) }, expected: { flow: "consulta", symptom: "sube mucho el tráfico de cuentas", type: "ataque", cause: "ataque", origin: "ux-cuentas", checks: [{ ...span, result: "ataque", service: "ux-cuentas" }, { ...span, flow: "consulta", cause: "ataque @ ux-cuentas" }] } },
+  "bypass-dirigido": { rows: small, expected: { flow: "consulta", symptom: "reportan cuentas vulneradas", type: "ataque", cause: "ataque", origin: "ux-cuentas", checks: [{ ...span, result: "sin_senales_de_ataque" }, { ...span, flow: "consulta", cause: "ataque @ ux-cuentas, bypass" }, { ...span, scan: "ATAQUE" }] } },
+  "sondeo-en-web-publica": { rows: quiet([{ service: "web-publica", ...probe }, { service: "ux-cuentas", ...probe, samples: 1, total: 1, routes: 1, examples: "/cuentas;/" }]), expected: { flow: "consulta", symptom: "revisar si hubo un ataque", type: "bug", cause: "sin determinar", origin: "", checks: [{ ...span, result: "sin_senales_de_ataque" }, { ...span, flow: "consulta", cause: "ninguna causa" }, { ...span, scan: "SIN SEÑALES" }] } },
   "busqueda-con-inyeccion": { rows: { ...disguised, ...edgeOf(95_000, 2000) }, expected: { flow: "consulta", symptom: "sube mucho el tráfico de cuentas", type: "ataque", cause: "ataque", origin: "ux-cuentas", checks: [{ ...span, result: "ataque", service: "ux-cuentas" }, { ...span, flow: "consulta", cause: "ataque @ ux-cuentas" }] } },
 };
 
-const compared = ["endpoints", "dependencies", "outbound", "pool-wait", "error-signatures", "routes", "clients"];
+const compared = ["endpoints", "dependencies", "outbound", "pool-wait", "error-signatures", "routes", "clients", "auth-errors", "network-spikes", "cpu-spikes"];
 
 export function fictitious(home: string): Record<string, Expected> {
   const org = join(home, "orgs", "ficticia");
@@ -83,11 +100,11 @@ export function fictitious(home: string): Record<string, Expected> {
     const folder = join(org, "cases", name);
     mkdirSync(join(folder, "operations"), { recursive: true });
     writeFileSync(join(folder, "case.yaml"), stringify({ schema_version: 1, id: name, type: expected.type, checks: expected.checks }));
-    const client = (rows.clients?.[0] as { client?: string } | undefined)?.client;
+    const client = ((rows.clients?.[0] ?? rows.probing?.[0]) as { client?: string } | undefined)?.client;
     for (const [operation, own] of Object.entries(rows)) {
-      const keys = operation === "log-samples" ? [{ text: String((own[0] as { content: string }).content).slice(0, 60) }] : operation === "outbound-timeline" ? [{ text: "api.banco.example" }] : operation === "legit-impact" ? [{ client }] : compared.includes(operation) ? [{ days: 1 }, { days: 7 }] : [{}];
+      const keys = operation === "log-samples" ? [{ text: String((own[0] as { content: string }).content).slice(0, 60) }] : operation === "outbound-timeline" ? [{ text: "api.banco.example" }] : ["legit-impact", "trail"].includes(operation) ? [{ client }] : compared.includes(operation) ? [{ days: 1 }, { days: 7 }] : [{}];
       const more = operation === "timeline" && client ? [{ client }] : [];
-      for (const [i, key] of [...keys, ...more].entries()) writeFileSync(join(folder, "operations", `${operation}-${i}.json`), JSON.stringify(operation.startsWith("network-") ? { operation, any: true, key: "", window: wide, result: { rows: own, gaps: [], sampled: 1, cached: true } } : { operation, key, window: wide, result: { rows: own, scanned_gb: 0, incomplete: false } }));
+      for (const [i, key] of [...keys, ...more].entries()) writeFileSync(join(folder, "operations", `${operation}-${i}.json`), JSON.stringify(operation.startsWith("network-") && operation !== "network-spikes" ? { operation, any: true, key: "", window: wide, result: { rows: own, gaps: [], sampled: 1, cached: true } } : { operation, key, window: wide, result: { rows: own, scanned_gb: 0, incomplete: false } }));
     }
   }
   return Object.fromEntries(Object.entries(cases).map(([name, { expected }]) => [name, expected]));

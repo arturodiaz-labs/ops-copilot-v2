@@ -16,7 +16,11 @@ function run(name: string, args: string[]) {
   return spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", env: { ...process.env, OPS_COPILOT_HOME: home, OPS_COPILOT_CASE: name } });
 }
 
-function measured(name: string, { from, to, service, flow, services, cause }: Check): string {
+function measured(name: string, { from, to, service, flow, services, cause, scan }: Check): string {
+  if (scan) {
+    const { stdout, stderr } = run(name, ["scan", "--from", from, "--to", to]);
+    return /^resultado: (.+)$/m.exec(stdout)?.[1] ?? stderr.trim();
+  }
   if (cause) {
     const { stdout, stderr } = run(name, ["evidence", "--from", from, "--to", to, ...(flow ? ["--flow", flow] : []), ...(services ? ["--services", services] : [])]);
     const id = /^evidencia (\S+)/.exec(stdout)?.[1];
@@ -33,9 +37,10 @@ try {
   for (const name of readdirSync(cases).filter((f) => existsSync(join(cases, f, "case.yaml")))) {
     for (const check of (load(join(cases, name, "case.yaml")) as { checks?: Check[] }).checks ?? []) {
       const found = measured(name, check);
-      const ok = check.cause ? found.startsWith(check.cause) : found === check.result;
+      const start = check.scan ?? check.cause;
+      const ok = start ? found.startsWith(start) : found === check.result;
       if (!ok) failed++;
-      console.log(`${ok ? "ok   " : "FALLA"} ${name} ${check.from}: ${found}${ok ? "" : `, se esperaba ${check.cause ?? check.result}`}`);
+      console.log(`${ok ? "ok   " : "FALLA"} ${name} ${check.from}: ${found}${ok ? "" : `, se esperaba ${start ?? check.result}`}`);
     }
   }
 } finally {

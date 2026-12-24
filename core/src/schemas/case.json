@@ -26,7 +26,8 @@
           "service": { "type": "string" },
           "flow": { "type": "string" },
           "services": { "type": "string" },
-          "cause": { "type": "string" }
+          "cause": { "type": "string" },
+          "scan": { "enum": ["ATAQUE", "SOSPECHOSO", "NO REVISADO", "SIN SEÑALES"] }
         }
       }
     },

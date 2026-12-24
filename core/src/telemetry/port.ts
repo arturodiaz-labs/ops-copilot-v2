@@ -51,12 +51,12 @@ export const operations = define({
   find: { about: "Servicios cuyo nombre contiene un texto.", needs: ["text"], free: true, current: true, columns: { service: "exact" } },
   routes: { about: "Rutas anómalas: suben de volumen, de 4xx o de 5xx frente a la línea base.", needs: ["services"], compares: true, columns: { service: "exact", method: "exact", route: "text", samples: "number", ...statuses, base4xx: "number", base5xx: "number" } },
   clients: { about: "Clientes nuevos: User-Agents casi ausentes en la línea base. Úsala en servicios de entrada.", needs: ["services"], compares: true, columns: { client: "exact", samples: "number", ...statuses, routes: "number", route: "text" } },
-  probing: { about: "Sondeo, payloads y escáneres en todos los servicios. Usa tramos de 1 hora: escanea mucho.", columns: { service: "exact", kind: "exact", status: "exact", total: "number", routes: "number", ips: "number", client: "exact", examples: "text" } },
+  probing: { about: "Sondeo, bypass por ruta, payloads y escáneres en todos los servicios. Usa tramos de 1 hora: escanea mucho.", columns: { service: "exact", kind: "exact", status: "exact", samples: "number", total: "number", routes: "number", ips: "number", client: "exact", examples: "text" } },
   "ip-concentration": { about: "Reparto de los requests de una ruta entre IPs.", needs: ["services", "route"], columns: { service: "exact", ips: "number", total: "number", p50: "number", max: "number" } },
   "legit-impact": { about: "Tráfico de un cliente sospechoso frente al resto, en el tiempo.", needs: ["services", "client"], columns: { time: "time", suspect: "number", suspect_ok: "number", rest: "number", rest_5xx: "number", rest_p95_ms: "number" } },
   trail: { about: "Todo lo que tocó un cliente, en cualquier servicio.", needs: ["client"], columns: { service: "exact", method: "exact", route: "text", total: "number", ok: "number", ips: "number", first: "time", last: "time" } },
   enumeration: { about: "Clientes que recorren muchos recursos distintos en una misma ruta.", needs: ["services"], columns: { service: "exact", route: "text", ip: "text", total: "number", resources: "number", ok: "number", s401_403: "number", s404: "number" } },
-  "auth-errors": { about: "Errores de inicio de sesión frente a la línea base.", compares: true, columns: { type: "exact", client: "exact", reason: "text", total: "number", base: "number" } },
+  "auth-errors": { about: "Errores de inicio de sesión frente a la línea base.", compares: true, columns: { type: "exact", client: "exact", reason: "text", total: "number", base: "number", ips: "number" } },
   destinations: { about: "Dominios externos a los que nadie llamaba en la línea base.", compares: true, columns: { destination: "exact", samples: "number", total: "number", services: "number", service: "exact" } },
   images: { about: "Contenedores con imágenes de registros no conocidos.", free: true, current: true, columns: { namespace: "exact", service: "exact", image: "exact", containers: "number", first: "time" } },
   "node-access": { about: "Pods con acceso al nodo, fuera de los namespaces de plataforma.", free: true, current: true, columns: { namespace: "exact", service: "exact", pods: "number", first: "time" } },
@@ -67,6 +67,8 @@ export const operations = define({
 });
 
 export type OperationName = keyof typeof operations;
+
+export const acceptedCredential = "credencial de cliente aceptada, sin permiso para usarla";
 
 export function cast(rows: Row[], columns: Record<string, Kind>): Row[] {
   return rows.map((row) => Object.fromEntries(Object.entries(columns).map(([name, kind]) => {
