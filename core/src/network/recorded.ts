@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { UserError } from "../home.ts";
 import type { Network, NetworkOperation, NetworkQuery, NetworkResult } from "./port.ts";
 
-type Recording = { operation: string; key: unknown; window: { from: string; to: string }; result: NetworkResult };
+type Recording = { any?: boolean; operation: string; key: unknown; window: { from: string; to: string }; result: NetworkResult };
 const prefix = "network-";
 const keyOf = ({ from, to, base, services, ...rest }: NetworkQuery) => JSON.stringify(Object.entries(rest).filter(([, v]) => v).sort());
 
@@ -29,7 +29,7 @@ export function recordedNetwork(dir: string): Network | undefined {
     name: "caso grabado",
     async run(operation: NetworkOperation, query) {
       const shared = (r: Recording) => Math.min(Date.parse(r.window.to), Date.parse(query.to)) - Math.max(Date.parse(r.window.from), Date.parse(query.from));
-      const best = all.filter((r) => r.operation === prefix + operation && r.key === keyOf(query)).sort((a, b) => shared(b) - shared(a))[0];
+      const best = all.filter((r) => r.operation === prefix + operation && (r.any || r.key === keyOf(query))).sort((a, b) => shared(b) - shared(a))[0];
       if (!best || shared(best) < (Date.parse(query.to) - Date.parse(query.from)) / 2) return { rows: [], gaps: [{ what: operation, why: "sin dato", detail: "el caso no lo tiene grabado" }], sampled: 0, cached: true };
       return { ...best.result, cached: true };
     },

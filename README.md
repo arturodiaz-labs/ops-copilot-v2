@@ -242,6 +242,18 @@ modules:
 | `cli network off` / `on` | Apaga o activa, sin perder nada |
 | `cli network logout` | Borra el token del llavero. Revócalo también en Cloudflare |
 
+**Qué agrega al diagnóstico**
+
+| Lo que verás | Qué significa |
+|---|---|
+| Contenido en el borde | Hubo un ataque y no llegó a tus servicios |
+| Llegó al origen | Pasó, y los servicios lo vieron o se degradaron |
+| Sin señal en el borde | Pudo entrar directo al origen o desde dentro |
+| Posible falso positivo | Subieron los bloqueos sin subir el tráfico |
+| Sin medir | No se pudo consultar. No prueba que no hubo ataque |
+
+El cruce con los servicios usa el Ray ID si tus logs lo guardan. Si no, usa cliente, ruta y hora, que es una correlación y baja la confianza. Conviene registrar `cf-ray` y `CF-Connecting-IP`.
+
 - **Solo red:** quien no tiene telemetría elige `network` como uso en el setup. Ve el borde, y el impacto en los servicios queda sin medir.
 - **Llavero:** Keychain en Mac y Administrador de credenciales en Windows. Si no hay uno, usa la variable `CLOUDFLARE_API_TOKEN`, que siempre tiene prioridad. Nunca se guarda en texto plano.
 - **Alcance de la protección:** el token no se imprime ni llega al modelo, y Claude Code bloquea los comandos que intentan leerlo. Un programa que corre con tu usuario podría leer tu llavero: por eso el token es de solo lectura, de pocas zonas y con vencimiento.

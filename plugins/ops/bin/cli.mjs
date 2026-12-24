@@ -939,8 +939,8 @@ var require_Collection = __commonJS({
         return this.items.every((node) => {
           if (!identity.isPair(node))
             return false;
-          const n2 = node.value;
-          return n2 == null || allowScalar && identity.isScalar(n2) && n2.value == null && !n2.commentBefore && !n2.comment && !n2.tag;
+          const n3 = node.value;
+          return n3 == null || allowScalar && identity.isScalar(n3) && n3.value == null && !n3.commentBefore && !n3.comment && !n3.tag;
         });
       }
       /**
@@ -1965,7 +1965,7 @@ ${indent}${line2}` : "\n";
           str += ",";
         } else if (ctx.options.trailingComma) {
           if (ctx.options.lineWidth > 0) {
-            reqNewline || (reqNewline = lines2.reduce((sum2, line2) => sum2 + line2.length + 2, 2) + (str.length + 2) > ctx.options.lineWidth);
+            reqNewline || (reqNewline = lines2.reduce((sum3, line2) => sum3 + line2.length + 2, 2) + (str.length + 2) > ctx.options.lineWidth);
           }
           if (reqNewline) {
             str += ",";
@@ -1981,7 +1981,7 @@ ${indent}${line2}` : "\n";
         return start + end;
       } else {
         if (!reqNewline) {
-          const len = lines2.reduce((sum2, line2) => sum2 + line2.length + 2, 2);
+          const len = lines2.reduce((sum3, line2) => sum3 + line2.length + 2, 2);
           reqNewline = ctx.options.lineWidth > 0 && len > ctx.options.lineWidth;
         }
         if (reqNewline) {
@@ -2383,18 +2383,18 @@ var require_stringifyNumber = __commonJS({
       const num = typeof value === "number" ? value : Number(value);
       if (!isFinite(num))
         return isNaN(num) ? ".nan" : num < 0 ? "-.inf" : ".inf";
-      let n2 = Object.is(value, -0) ? "-0" : JSON.stringify(value);
-      if (!format && minFractionDigits && (!tag || tag === "tag:yaml.org,2002:float") && /^-?\d/.test(n2) && !n2.includes("e")) {
-        let i = n2.indexOf(".");
+      let n3 = Object.is(value, -0) ? "-0" : JSON.stringify(value);
+      if (!format && minFractionDigits && (!tag || tag === "tag:yaml.org,2002:float") && /^-?\d/.test(n3) && !n3.includes("e")) {
+        let i = n3.indexOf(".");
         if (i < 0) {
-          i = n2.length;
-          n2 += ".";
+          i = n3.length;
+          n3 += ".";
         }
-        let d = minFractionDigits - (n2.length - i - 1);
+        let d = minFractionDigits - (n3.length - i - 1);
         while (d-- > 0)
-          n2 += "0";
+          n3 += "0";
       }
-      return n2;
+      return n3;
     }
     exports.stringifyNumber = stringifyNumber;
   }
@@ -2638,9 +2638,9 @@ var require_binary = __commonJS({
         type ?? (type = Scalar.Scalar.BLOCK_LITERAL);
         if (type !== Scalar.Scalar.QUOTE_DOUBLE) {
           const lineWidth = Math.max(ctx.options.lineWidth - ctx.indent.length, ctx.options.minContentWidth);
-          const n2 = Math.ceil(str.length / lineWidth);
-          const lines2 = new Array(n2);
-          for (let i = 0, o = 0; i < n2; ++i, o += lineWidth) {
+          const n3 = Math.ceil(str.length / lineWidth);
+          const lines2 = new Array(n3);
+          for (let i = 0, o = 0; i < n3; ++i, o += lineWidth) {
             lines2[i] = str.substr(o, lineWidth);
           }
           str = lines2.join(type === Scalar.Scalar.BLOCK_LITERAL ? "\n" : " ");
@@ -2912,11 +2912,11 @@ var require_int2 = __commonJS({
             str = `0x${str}`;
             break;
         }
-        const n3 = BigInt(str);
-        return sign === "-" ? BigInt(-1) * n3 : n3;
+        const n4 = BigInt(str);
+        return sign === "-" ? BigInt(-1) * n4 : n4;
       }
-      const n2 = parseInt(str, radix);
-      return sign === "-" ? -1 * n2 : n2;
+      const n3 = parseInt(str, radix);
+      return sign === "-" ? -1 * n3 : n3;
     }
     function intStringify(node, radix, prefix2) {
       const { value } = node;
@@ -3065,15 +3065,15 @@ var require_timestamp = __commonJS({
     function parseSexagesimal(str, asBigInt) {
       const sign = str[0];
       const parts = sign === "-" || sign === "+" ? str.substring(1) : str;
-      const num = (n2) => asBigInt ? BigInt(n2) : Number(n2);
+      const num = (n3) => asBigInt ? BigInt(n3) : Number(n3);
       const res = parts.replace(/_/g, "").split(":").reduce((res2, p) => res2 * num(60) + num(p), num(0));
       return sign === "-" ? num(-1) * res : res;
     }
     function stringifySexagesimal(node) {
       let { value } = node;
-      let num = (n2) => n2;
+      let num = (n3) => n3;
       if (typeof value === "bigint")
-        num = (n2) => BigInt(n2);
+        num = (n3) => BigInt(n3);
       else if (isNaN(value) || !isFinite(value))
         return stringifyNumber.stringifyNumber(node);
       let sign = "";
@@ -3093,7 +3093,7 @@ var require_timestamp = __commonJS({
           parts.unshift(value);
         }
       }
-      return sign + parts.map((n2) => String(n2).padStart(2, "0")).join(":").replace(/000000\d*$/, "");
+      return sign + parts.map((n3) => String(n3).padStart(2, "0")).join(":").replace(/000000\d*$/, "");
     }
     var intTime = {
       identify: (value) => typeof value === "bigint" || Number.isInteger(value),
@@ -4564,9 +4564,9 @@ var require_resolve_block_scalar = __commonJS({
         if (!chomp && (ch === "-" || ch === "+"))
           chomp = ch;
         else {
-          const n2 = Number(ch);
-          if (!indent && n2)
-            indent = n2;
+          const n3 = Number(ch);
+          if (!indent && n3)
+            indent = n3;
           else if (error === -1)
             error = offset + i;
         }
@@ -5787,8 +5787,8 @@ var require_lexer = __commonJS({
           return this.buffer[i + 1] === "\n";
         return false;
       }
-      charAt(n2) {
-        return this.buffer[this.pos + n2];
+      charAt(n3) {
+        return this.buffer[this.pos + n3];
       }
       continueScalar(offset) {
         let ch = this.buffer[offset];
@@ -5822,8 +5822,8 @@ var require_lexer = __commonJS({
           end -= 1;
         return this.buffer.substring(this.pos, end);
       }
-      hasChars(n2) {
-        return this.pos + n2 <= this.buffer.length;
+      hasChars(n3) {
+        return this.pos + n3 <= this.buffer.length;
       }
       setNext(state) {
         this.buffer = this.buffer.substring(this.pos);
@@ -5832,8 +5832,8 @@ var require_lexer = __commonJS({
         this.next = state;
         return null;
       }
-      peek(n2) {
-        return this.buffer.substr(this.pos, n2);
+      peek(n3) {
+        return this.buffer.substr(this.pos, n3);
       }
       *parseNext(next) {
         switch (next) {
@@ -5882,8 +5882,8 @@ var require_lexer = __commonJS({
             else
               break;
           }
-          const n2 = (yield* this.pushCount(dirEnd)) + (yield* this.pushSpaces(true));
-          yield* this.pushCount(line2.length - n2);
+          const n3 = (yield* this.pushCount(dirEnd)) + (yield* this.pushSpaces(true));
+          yield* this.pushCount(line2.length - n3);
           this.pushNewline();
           return "stream";
         }
@@ -5921,9 +5921,9 @@ var require_lexer = __commonJS({
         if (!ch1 && !this.atEnd)
           return this.setNext("block-start");
         if ((ch0 === "-" || ch0 === "?" || ch0 === ":") && isEmpty(ch1)) {
-          const n2 = (yield* this.pushCount(1)) + (yield* this.pushSpaces(true));
+          const n3 = (yield* this.pushCount(1)) + (yield* this.pushSpaces(true));
           this.indentNext = this.indentValue + 1;
-          this.indentValue += n2;
+          this.indentValue += n3;
           return "block-start";
         }
         return "doc";
@@ -5933,10 +5933,10 @@ var require_lexer = __commonJS({
         const line2 = this.getLine();
         if (line2 === null)
           return this.setNext("doc");
-        let n2 = yield* this.pushIndicators();
-        switch (line2[n2]) {
+        let n3 = yield* this.pushIndicators();
+        switch (line2[n3]) {
           case "#":
-            yield* this.pushCount(line2.length - n2);
+            yield* this.pushCount(line2.length - n3);
           // fallthrough
           case void 0:
             yield* this.pushNewline();
@@ -5959,9 +5959,9 @@ var require_lexer = __commonJS({
             return yield* this.parseQuotedScalar();
           case "|":
           case ">":
-            n2 += yield* this.parseBlockScalarHeader();
-            n2 += yield* this.pushSpaces(true);
-            yield* this.pushCount(line2.length - n2);
+            n3 += yield* this.parseBlockScalarHeader();
+            n3 += yield* this.pushSpaces(true);
+            yield* this.pushCount(line2.length - n3);
             yield* this.pushNewline();
             return yield* this.parseBlockScalar();
           default:
@@ -5992,18 +5992,18 @@ var require_lexer = __commonJS({
             return yield* this.parseLineStart();
           }
         }
-        let n2 = 0;
-        while (line2[n2] === ",") {
-          n2 += yield* this.pushCount(1);
-          n2 += yield* this.pushSpaces(true);
+        let n3 = 0;
+        while (line2[n3] === ",") {
+          n3 += yield* this.pushCount(1);
+          n3 += yield* this.pushSpaces(true);
           this.flowKey = false;
         }
-        n2 += yield* this.pushIndicators();
-        switch (line2[n2]) {
+        n3 += yield* this.pushIndicators();
+        switch (line2[n3]) {
           case void 0:
             return "flow";
           case "#":
-            yield* this.pushCount(line2.length - n2);
+            yield* this.pushCount(line2.length - n3);
             return "flow";
           case "{":
           case "[":
@@ -6047,10 +6047,10 @@ var require_lexer = __commonJS({
             end = this.buffer.indexOf("'", end + 2);
         } else {
           while (end !== -1) {
-            let n2 = 0;
-            while (this.buffer[end - 1 - n2] === "\\")
-              n2 += 1;
-            if (n2 % 2 === 0)
+            let n3 = 0;
+            while (this.buffer[end - 1 - n3] === "\\")
+              n3 += 1;
+            if (n3 % 2 === 0)
               break;
             end = this.buffer.indexOf('"', end + 1);
           }
@@ -6204,11 +6204,11 @@ var require_lexer = __commonJS({
         yield* this.pushToIndex(end + 1, true);
         return inFlow ? "flow" : "doc";
       }
-      *pushCount(n2) {
-        if (n2 > 0) {
-          yield this.buffer.substr(this.pos, n2);
-          this.pos += n2;
-          return n2;
+      *pushCount(n3) {
+        if (n3 > 0) {
+          yield this.buffer.substr(this.pos, n3);
+          this.pos += n3;
+          return n3;
         }
         return 0;
       }
@@ -6223,16 +6223,16 @@ var require_lexer = __commonJS({
         return 0;
       }
       *pushIndicators() {
-        let n2 = 0;
+        let n3 = 0;
         loop: while (true) {
           switch (this.charAt(0)) {
             case "!":
-              n2 += yield* this.pushTag();
-              n2 += yield* this.pushSpaces(true);
+              n3 += yield* this.pushTag();
+              n3 += yield* this.pushSpaces(true);
               continue loop;
             case "&":
-              n2 += yield* this.pushUntil(isNotAnchorChar);
-              n2 += yield* this.pushSpaces(true);
+              n3 += yield* this.pushUntil(isNotAnchorChar);
+              n3 += yield* this.pushSpaces(true);
               continue loop;
             case "-":
             // this is an error
@@ -6246,15 +6246,15 @@ var require_lexer = __commonJS({
                   this.indentNext = this.indentValue + 1;
                 else if (this.flowKey)
                   this.flowKey = false;
-                n2 += yield* this.pushCount(1);
-                n2 += yield* this.pushSpaces(true);
+                n3 += yield* this.pushCount(1);
+                n3 += yield* this.pushSpaces(true);
                 continue loop;
               }
             }
           }
           break loop;
         }
-        return n2;
+        return n3;
       }
       *pushTag() {
         if (this.charAt(1) === "<") {
@@ -6292,12 +6292,12 @@ var require_lexer = __commonJS({
         do {
           ch = this.buffer[++i];
         } while (ch === " " || allowTabs && ch === "	");
-        const n2 = i - this.pos;
-        if (n2 > 0) {
-          yield this.buffer.substr(this.pos, n2);
+        const n3 = i - this.pos;
+        if (n3 > 0) {
+          yield this.buffer.substr(this.pos, n3);
           this.pos = i;
         }
-        return n2;
+        return n3;
       }
       *pushUntil(test) {
         let i = this.pos;
@@ -6572,8 +6572,8 @@ var require_parser = __commonJS({
         }
         yield* this.pop();
       }
-      peek(n2) {
-        return this.stack[this.stack.length - n2];
+      peek(n3) {
+        return this.stack[this.stack.length - n3];
       }
       *pop(error) {
         const token = error ?? this.stack.pop();
@@ -7841,17 +7841,17 @@ var require_codegen = __commonJS({
         this.nodes = nodes;
       }
       render(opts) {
-        return this.nodes.reduce((code2, n2) => code2 + n2.render(opts), "");
+        return this.nodes.reduce((code2, n3) => code2 + n3.render(opts), "");
       }
       optimizeNodes() {
         const { nodes } = this;
         let i = nodes.length;
         while (i--) {
-          const n2 = nodes[i].optimizeNodes();
-          if (Array.isArray(n2))
-            nodes.splice(i, 1, ...n2);
-          else if (n2)
-            nodes[i] = n2;
+          const n3 = nodes[i].optimizeNodes();
+          if (Array.isArray(n3))
+            nodes.splice(i, 1, ...n3);
+          else if (n3)
+            nodes[i] = n3;
           else
             nodes.splice(i, 1);
         }
@@ -7861,16 +7861,16 @@ var require_codegen = __commonJS({
         const { nodes } = this;
         let i = nodes.length;
         while (i--) {
-          const n2 = nodes[i];
-          if (n2.optimizeNames(names, constants))
+          const n3 = nodes[i];
+          if (n3.optimizeNames(names, constants))
             continue;
-          subtractNames(names, n2.names);
+          subtractNames(names, n3.names);
           nodes.splice(i, 1);
         }
         return nodes.length > 0 ? this : void 0;
       }
       get names() {
-        return this.nodes.reduce((names, n2) => addNames(names, n2.names), {});
+        return this.nodes.reduce((names, n3) => addNames(names, n3.names), {});
       }
     };
     var BlockNode = class extends ParentNode {
@@ -8281,8 +8281,8 @@ var require_codegen = __commonJS({
       endFunc() {
         return this._endBlockNode(Func);
       }
-      optimize(n2 = 1) {
-        while (n2-- > 0) {
+      optimize(n3 = 1) {
+        while (n3-- > 0) {
           this._root.optimizeNodes();
           this._root.optimizeNames(this._root.names, this._constants);
         }
@@ -8296,19 +8296,19 @@ var require_codegen = __commonJS({
         this._nodes.push(node);
       }
       _endBlockNode(N1, N2) {
-        const n2 = this._currNode;
-        if (n2 instanceof N1 || N2 && n2 instanceof N2) {
+        const n3 = this._currNode;
+        if (n3 instanceof N1 || N2 && n3 instanceof N2) {
           this._nodes.pop();
           return this;
         }
         throw new Error(`CodeGen: not in block "${N2 ? `${N1.kind}/${N2.kind}` : N1.kind}"`);
       }
       _elseNode(node) {
-        const n2 = this._currNode;
-        if (!(n2 instanceof If)) {
+        const n3 = this._currNode;
+        if (!(n3 instanceof If)) {
           throw new Error('CodeGen: "else" without "if"');
         }
-        this._currNode = n2.else = node;
+        this._currNode = n3.else = node;
         return this;
       }
       get _root() {
@@ -8325,8 +8325,8 @@ var require_codegen = __commonJS({
     };
     exports.CodeGen = CodeGen;
     function addNames(names, from) {
-      for (const n2 in from)
-        names[n2] = (names[n2] || 0) + (from[n2] || 0);
+      for (const n3 in from)
+        names[n3] = (names[n3] || 0) + (from[n3] || 0);
       return names;
     }
     function addExprNames(names, from) {
@@ -8346,11 +8346,11 @@ var require_codegen = __commonJS({
           items.push(c);
         return items;
       }, []));
-      function replaceName(n2) {
-        const c = constants[n2.str];
-        if (c === void 0 || names[n2.str] !== 1)
-          return n2;
-        delete names[n2.str];
+      function replaceName(n3) {
+        const c = constants[n3.str];
+        if (c === void 0 || names[n3.str] !== 1)
+          return n3;
+        delete names[n3.str];
         return c;
       }
       function canOptimize(e) {
@@ -8358,8 +8358,8 @@ var require_codegen = __commonJS({
       }
     }
     function subtractNames(names, from) {
-      for (const n2 in from)
-        names[n2] = (names[n2] || 0) - (from[n2] || 0);
+      for (const n3 in from)
+        names[n3] = (names[n3] || 0) - (from[n3] || 0);
     }
     function not(x) {
       return typeof x == "boolean" || typeof x == "number" || x === null ? !x : (0, code_1._)`!${par(x)}`;
@@ -14273,7 +14273,7 @@ var require_ajv = __commonJS({
 // src/cli.ts
 var import_yaml10 = __toESM(require_dist(), 1);
 import { execFileSync as execFileSync5 } from "node:child_process";
-import { existsSync as existsSync19, mkdirSync as mkdirSync14, mkdtempSync, renameSync, rmSync as rmSync5, writeFileSync as writeFileSync15, readFileSync as readFileSync20 } from "node:fs";
+import { existsSync as existsSync19, mkdirSync as mkdirSync14, mkdtempSync, renameSync, rmSync as rmSync6, writeFileSync as writeFileSync15, readFileSync as readFileSync20 } from "node:fs";
 import { join as join22, resolve as resolve3 } from "node:path";
 import { parseArgs as parseArgs11 } from "node:util";
 
@@ -14288,6 +14288,7 @@ var agents_default = {
   common: ["Revisi\xF3n", "Confianza", "Falt\xF3"],
   agents: {
     "attack-investigator": ["Patr\xF3n", "Estado", "Ventana real", "Marcador", "Datos expuestos", "Cuentas", "Impacto en clientes", "Vulnerabilidad probable"],
+    "network-investigator": ["Borde", "Lleg\xF3 al origen", "Evidencia", "Preguntas para otras fuentes", "Consultas usadas"],
     "logs-investigator": ["Muestras", "Dependencias se\xF1aladas", "Consultas"],
     "traces-investigator": ["Inicio de degradaci\xF3n", "Traza ejemplo", "Llamada saliente culpable", "Despliegues en la ventana"],
     "infra-investigator": ["Problemas abiertos", "Hallazgo de infra"],
@@ -14385,10 +14386,10 @@ ${errors.map((e) => `- ${e}`).join("\n")}`;
 
 // src/cases.ts
 var import_yaml4 = __toESM(require_dist(), 1);
-import { copyFileSync, cpSync, existsSync as existsSync13, mkdirSync as mkdirSync10, readdirSync as readdirSync11, readFileSync as readFileSync14, writeFileSync as writeFileSync10 } from "node:fs";
+import { copyFileSync, cpSync, existsSync as existsSync14, mkdirSync as mkdirSync11, readdirSync as readdirSync11, readFileSync as readFileSync15, writeFileSync as writeFileSync11 } from "node:fs";
 import { userInfo } from "node:os";
-import { extname, join as join16 } from "node:path";
-import { parseArgs as parseArgs3 } from "node:util";
+import { extname, join as join17 } from "node:path";
+import { parseArgs as parseArgs4 } from "node:util";
 
 // src/ask.ts
 import { mkdirSync as mkdirSync8, writeFileSync as writeFileSync7 } from "node:fs";
@@ -14685,9 +14686,9 @@ function signature(text3) {
 function groupSignatures(rows) {
   const groups2 = Object.values(Object.groupBy(rows, (r) => JSON.stringify([r.service, r.logger, signature(String(r.signature))])));
   return groups2.map((group) => {
-    const sum2 = (key) => group.reduce((n2, r) => n2 + Number(r[key] ?? 0), 0);
+    const sum3 = (key) => group.reduce((n3, r) => n3 + Number(r[key] ?? 0), 0);
     const times2 = (key) => group.map((r) => r[key]).filter((t) => t).map(String).sort();
-    const [total, base3] = [sum2("total"), sum2("base")];
+    const [total, base3] = [sum3("total"), sum3("base")];
     return {
       service: group[0].service,
       logger: group[0].logger,
@@ -14977,7 +14978,7 @@ function podState({ object, ...row }) {
   return {
     ...row,
     phase: waiting ?? status3.phase,
-    restarts: containers.reduce((n2, c) => n2 + c.restartCount, 0),
+    restarts: containers.reduce((n3, c) => n3 + c.restartCount, 0),
     last_exit: ended && `${reason} (c\xF3digo ${ended.exitCode}) ${ended.finishedAt}`,
     started: status3.startTime
   };
@@ -15007,7 +15008,7 @@ function dynatrace(config, security, exec = promisify2(execFile2)) {
     try {
       const { stdout } = await exec("dtctl", args, { maxBuffer: 1 << 28 });
       const { records: records2, metadata = {} } = JSON.parse(stdout);
-      const incomplete = (metadata.notifications ?? []).some((n2) => n2.notificationType === "SCAN_LIMIT_GBYTES");
+      const incomplete = (metadata.notifications ?? []).some((n3) => n3.notificationType === "SCAN_LIMIT_GBYTES");
       return { rows: records2 ?? [], scanned_gb: Number(metadata.scannedBytes ?? 0) / 1e9, incomplete };
     } catch (error) {
       const detail = error.stderr || error.message;
@@ -15263,7 +15264,7 @@ function cloudflare(config, deps) {
   const pick2 = (row, path) => path.split(".").reduce((value, key) => value?.[key], row);
   async function one(operation, query, zone) {
     const { columns: columns2, compares } = networkOperations[operation];
-    const key = [operation, zone.id, query];
+    const key = [operation, zone.id, { ...query, zone: void 0, services: void 0 }];
     const saved = stored(key, Date.parse(query.to) > now2() - settled2 ? 6e4 : 7 * dayMs);
     if (saved) return { ...saved, cached: true };
     const spec = specs[operation];
@@ -15310,7 +15311,8 @@ function cloudflare(config, deps) {
     store(key, result);
     return result;
   }
-  function zonesFor({ host, services }) {
+  function zonesFor({ host, services, zone }) {
+    if (zone) return config.zones.filter((z) => z.name === zone);
     if (host) {
       const own = config.zones.filter((z) => z.hosts?.some((h) => host === h || host.endsWith(`.${h}`)));
       if (own.length) return own;
@@ -15327,7 +15329,7 @@ function cloudflare(config, deps) {
         if (!(error instanceof NetworkError)) throw error;
         return { rows: [], gaps: [{ what: `${operation} en ${zone.name}`, why: error.why, detail: error.message }], sampled: 0, cached: false };
       })));
-      return { rows: all.flatMap((r) => r.rows), gaps: all.flatMap((r) => r.gaps), sampled: Math.max(...all.map((r) => r.sampled)), cached: all.every((r) => r.cached) };
+      return { rows: all.flatMap((r) => r.rows), gaps: all.flatMap((r) => r.gaps), sampled: Math.max(0, ...all.map((r) => r.sampled)), cached: all.every((r) => r.cached) };
     },
     async capabilities() {
       const gaps = [];
@@ -15481,8 +15483,8 @@ function diagnosis() {
   const last = own.sort((a, b) => b.at - a.at)[0];
   return last ? { at: last.at, attack: Boolean(last.attack) } : { at: Date.now() - hour, attack: false };
 }
-function budget(config, extra) {
-  const { at: at3, attack } = diagnosis();
+function budget(config, extra, fresh) {
+  const { at: at3, attack } = fresh ? { at: Date.now(), attack: true } : diagnosis();
   const file3 = join8(root2, `red-${session().replace(/[^\w-]/g, "")}.txt`);
   const spent = existsSync7(file3) ? readFileSync8(file3, "utf8").split("\n").filter(Boolean).map((l) => l.split(" ")).filter(([time]) => Number(time) >= at3) : [];
   const used = { consulta: spent.filter(([, kind]) => kind === "consulta").length, exploraci\u00F3n: spent.filter(([, kind]) => kind === "exploraci\xF3n").length };
@@ -15498,10 +15500,23 @@ function budget(config, extra) {
 }
 
 // src/network/recorded.ts
+import { createHash as createHash4 } from "node:crypto";
 import { existsSync as existsSync8, mkdirSync as mkdirSync6, readdirSync as readdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync5 } from "node:fs";
 import { join as join9 } from "node:path";
 var prefix = "network-";
 var keyOf = ({ from, to, base: base3, services, ...rest }) => JSON.stringify(Object.entries(rest).filter(([, v]) => v).sort());
+function recordNetwork(inner, dir) {
+  return {
+    ...inner,
+    async run(operation, query) {
+      const result = await inner.run(operation, query);
+      const recording = { operation: prefix + operation, key: keyOf(query), window: { from: query.from, to: query.to }, result };
+      mkdirSync6(dir, { recursive: true });
+      writeFileSync5(join9(dir, `${prefix}${operation}-${createHash4("sha256").update(JSON.stringify([recording.key, recording.window])).digest("hex").slice(0, 10)}.json`), JSON.stringify(recording, null, 1), { mode: 384 });
+      return result;
+    }
+  };
+}
 function recordedNetwork(dir) {
   const all = (existsSync8(dir) ? readdirSync7(dir) : []).filter((f) => f.startsWith(prefix)).map((f) => JSON.parse(readFileSync9(join9(dir, f), "utf8")));
   if (!all.length) return;
@@ -15510,7 +15525,7 @@ function recordedNetwork(dir) {
     name: "caso grabado",
     async run(operation, query) {
       const shared = (r) => Math.min(Date.parse(r.window.to), Date.parse(query.to)) - Math.max(Date.parse(r.window.from), Date.parse(query.from));
-      const best = all.filter((r) => r.operation === prefix + operation && r.key === keyOf(query)).sort((a, b) => shared(b) - shared(a))[0];
+      const best = all.filter((r) => r.operation === prefix + operation && (r.any || r.key === keyOf(query))).sort((a, b) => shared(b) - shared(a))[0];
       if (!best || shared(best) < (Date.parse(query.to) - Date.parse(query.from)) / 2) return { rows: [], gaps: [{ what: operation, why: "sin dato", detail: "el caso no lo tiene grabado" }], sampled: 0, cached: true };
       return { ...best.result, cached: true };
     },
@@ -15583,7 +15598,7 @@ function saveToken(account, secret, store) {
 }
 
 // src/telemetry/recorded.ts
-import { createHash as createHash4 } from "node:crypto";
+import { createHash as createHash5 } from "node:crypto";
 import { existsSync as existsSync9, mkdirSync as mkdirSync7, readdirSync as readdirSync8, readFileSync as readFileSync10, writeFileSync as writeFileSync6 } from "node:fs";
 import { join as join10 } from "node:path";
 var params = ["route", "client", "text", "trace", "endpoint", "owner", "filter", "success"];
@@ -15595,7 +15610,7 @@ var window = ({ from, to }) => ({ from, to });
 function recorder(inner, dir) {
   const save = (recording) => {
     mkdirSync7(dir, { recursive: true });
-    const id = createHash4("sha256").update(JSON.stringify([recording.operation, recording.key, recording.window, recording.workloads])).digest("hex").slice(0, 10);
+    const id = createHash5("sha256").update(JSON.stringify([recording.operation, recording.key, recording.window, recording.workloads])).digest("hex").slice(0, 10);
     writeFileSync6(join10(dir, `${recording.operation}-${id}.json`), JSON.stringify(recording, null, 1), { mode: 384 });
     return recording.result;
   };
@@ -15651,7 +15666,7 @@ function telemetry(org2) {
   const live = telemetryModules[name2](config, org2.security ?? {});
   return meteredTelemetry(record2 ? recorder(live, caseDir(record2)) : cached(live, join11(home, "cache", org2.org)));
 }
-function network(org2, extra = false) {
+function network(org2, { extra = false, fresh = false } = {}) {
   const { OPS_COPILOT_CASE: replay } = process.env;
   if (replay) return recordedNetwork(caseDir(replay));
   const module = org2.modules.network;
@@ -15659,7 +15674,7 @@ function network(org2, extra = false) {
   const token = () => currentToken(org2.org)?.token ?? (() => {
     throw new UserError(`No hay un token de red guardado. Ejecuta network login en tu terminal, o define ${variable}`);
   })();
-  return meteredNetwork(cloudflare(module.config, { token, dir: join11(home, "cache", `${org2.org}-red`), spend: budget(module.config, extra) }));
+  return meteredNetwork(cloudflare(module.config, { token, dir: join11(home, "cache", `${org2.org}-red`), spend: budget(module.config, extra, fresh) }));
 }
 function code(org2) {
   if (!org2.modules.code) throw new UserError("La organizaci\xF3n no tiene m\xF3dulo de c\xF3digo. Declara que no se pudo revisar el c\xF3digo");
@@ -16307,7 +16322,7 @@ function validateTeam(team2, org2, uses2) {
   if (report.errors.length) return report;
   const names = team2.services.map((s) => s.name);
   const known2 = /* @__PURE__ */ new Set([...names, ...Object.keys(team2.external_deps ?? {})]);
-  for (const name2 of new Set(names.filter((n2, i) => names.indexOf(n2) !== i))) report.errors.push(`services: '${name2}' est\xE1 repetido`);
+  for (const name2 of new Set(names.filter((n3, i) => names.indexOf(n3) !== i))) report.errors.push(`services: '${name2}' est\xE1 repetido`);
   for (const service2 of team2.services) {
     if (service2.layer && org2.layers && !org2.layers.includes(service2.layer)) report.errors.push(`services.${service2.name}.layer: '${service2.layer}' no est\xE1 en las capas de la organizaci\xF3n`);
   }
@@ -16517,7 +16532,7 @@ guardado en ${values.out}`;
   return lines2.join("\n");
 }
 function tally(rows) {
-  return Object.entries(Object.groupBy(rows, (r) => r.state)).map(([state, group]) => ({ state, people: state === "sin identificar" ? "" : group.length, attempts: group.reduce((n2, r) => n2 + Number(r.total), 0) }));
+  return Object.entries(Object.groupBy(rows, (r) => r.state)).map(([state, group]) => ({ state, people: state === "sin identificar" ? "" : group.length, attempts: group.reduce((n3, r) => n3 + Number(r.total), 0) }));
 }
 function people(rows, zone, head, out) {
   const states = Object.entries(Object.groupBy(rows, (r) => r.state));
@@ -16576,16 +16591,16 @@ function readSpec(text3) {
   if (!nodes.length && !edges.length) return { ...fields2, origin: field2("origin"), nodes, edges };
   if (nodes.length < 2 || nodes.length > 9) throw new UserError("Van de 2 a 9 nodos: id | nombre | clase | detalle | rol");
   if (!edges.length || edges.length > 12) throw new UserError("Van de 1 a 12 flechas: a -> b | etiqueta");
-  const ids = new Set(nodes.map((n2) => n2.id));
+  const ids = new Set(nodes.map((n3) => n3.id));
   if (ids.size !== nodes.length) throw new UserError("Hay ids de nodo repetidos");
-  for (const n2 of nodes) if (!n2.id || !n2.name || !n2.kind || !looks[n2.role]) throw new UserError(`Nodo incompleto o con un rol desconocido: ${Object.values(n2).join(" | ")}. Roles: ${Object.keys(looks).join(", ")}`);
+  for (const n3 of nodes) if (!n3.id || !n3.name || !n3.kind || !looks[n3.role]) throw new UserError(`Nodo incompleto o con un rol desconocido: ${Object.values(n3).join(" | ")}. Roles: ${Object.keys(looks).join(", ")}`);
   for (const e of edges) if (!ids.has(e.from) || !ids.has(e.to) || e.from === e.to) throw new UserError(`La flecha ${e.from} a ${e.to} no une dos nodos`);
-  if (nodes.some((n2) => n2.role === "origen" && /^atacante$/i.test(n2.kind))) throw new UserError("El atacante lleva el rol atacante. El rol origen es para el servicio o la ruta atacada");
-  if (nodes.filter((n2) => n2.role === "origen").length !== 1) throw new UserError("Marca un solo nodo con el rol origen");
-  return { ...fields2, origin: nodes.find((n2) => n2.role === "origen").name, nodes, edges };
+  if (nodes.some((n3) => n3.role === "origen" && /^atacante$/i.test(n3.kind))) throw new UserError("El atacante lleva el rol atacante. El rol origen es para el servicio o la ruta atacada");
+  if (nodes.filter((n3) => n3.role === "origen").length !== 1) throw new UserError("Marca un solo nodo con el rol origen");
+  return { ...fields2, origin: nodes.find((n3) => n3.role === "origen").name, nodes, edges };
 }
 function columns({ nodes, edges }) {
-  const column = new Map(nodes.map((n2) => [n2.id, 0]));
+  const column = new Map(nodes.map((n3) => [n3.id, 0]));
   const visiting = /* @__PURE__ */ new Set();
   const walk = (id, depth) => {
     if (visiting.has(id) || depth && depth <= column.get(id)) return;
@@ -16594,17 +16609,17 @@ function columns({ nodes, edges }) {
     for (const e of edges) if (e.from === id) walk(e.to, depth + 1);
     visiting.delete(id);
   };
-  const roots = nodes.filter((n2) => !edges.some((e) => e.to === n2.id));
-  for (const n2 of roots.length ? roots : [nodes[0]]) walk(n2.id, 0);
+  const roots = nodes.filter((n3) => !edges.some((e) => e.to === n3.id));
+  for (const n3 of roots.length ? roots : [nodes[0]]) walk(n3.id, 0);
   return column;
 }
 function draw(spec) {
   const column = columns(spec);
   const count = Math.max(...column.values()) + 1;
-  const stacks = Array.from({ length: count }, (_, c) => spec.nodes.filter((n2) => column.get(n2.id) === c));
+  const stacks = Array.from({ length: count }, (_, c) => spec.nodes.filter((n3) => column.get(n3.id) === c));
   const tallest = Math.max(...stacks.map((s) => s.length));
   const area = tallest * height + (tallest - 1) * rowGap;
-  const place = new Map(stacks.flatMap((stack, c) => stack.map((n2, i) => [n2.id, { x: left + c * (width + gap), y: top + (area - stack.length * height - (stack.length - 1) * rowGap) / 2 + i * (height + rowGap) }])));
+  const place = new Map(stacks.flatMap((stack, c) => stack.map((n3, i) => [n3.id, { x: left + c * (width + gap), y: top + (area - stack.length * height - (stack.length - 1) * rowGap) / 2 + i * (height + rowGap) }])));
   const near = (e) => column.get(e.to) - column.get(e.from) === 1;
   const port = (list3, e, side) => {
     const other = side === "from" ? "to" : "from";
@@ -16617,7 +16632,7 @@ function draw(spec) {
   const [paths, labels] = [[], []];
   for (const e of spec.edges) {
     const [a, b] = [place.get(e.from), place.get(e.to)];
-    const focal = [e.from, e.to].some((id) => spec.nodes.find((n2) => n2.id === id).role === "origen");
+    const focal = [e.from, e.to].some((id) => spec.nodes.find((n3) => n3.id === id).role === "origen");
     const color = focal ? accent : muted;
     let path;
     let at3;
@@ -16643,13 +16658,13 @@ function draw(spec) {
     const lines2 = wrap(e.label, 21, 2);
     const wide = Math.max(...lines2.map((l) => l.length)) * 5.4 + 8;
     const base3 = at3.y - 6 - (lines2.length - 1) * 11;
-    labels.push(`<rect x="${at3.x - wide / 2}" y="${base3 - 9}" width="${wide}" height="${lines2.length * 11 + 1}" rx="2" fill="${paper}"/>${lines2.map((l, n2) => `<text x="${at3.x}" y="${base3 + n2 * 11}" fill="${color}" font-size="8.5" font-family="var(--font-mono)" text-anchor="middle">${escape2(l)}</text>`).join("")}`);
+    labels.push(`<rect x="${at3.x - wide / 2}" y="${base3 - 9}" width="${wide}" height="${lines2.length * 11 + 1}" rx="2" fill="${paper}"/>${lines2.map((l, n3) => `<text x="${at3.x}" y="${base3 + n3 * 11}" fill="${color}" font-size="8.5" font-family="var(--font-mono)" text-anchor="middle">${escape2(l)}</text>`).join("")}`);
   }
-  const boxes = spec.nodes.map((n2) => {
-    const { x, y } = place.get(n2.id);
-    const look = looks[n2.role ?? "afectado"];
-    const [name2, detail] = [wrap(n2.name, 24, 2), n2.detail ? wrap(n2.detail, 30, 2) : []];
-    const [kind2] = wrap(n2.kind.toUpperCase(), 26, 1);
+  const boxes = spec.nodes.map((n3) => {
+    const { x, y } = place.get(n3.id);
+    const look = looks[n3.role ?? "afectado"];
+    const [name2, detail] = [wrap(n3.name, 24, 2), n3.detail ? wrap(n3.detail, 30, 2) : []];
+    const [kind2] = wrap(n3.kind.toUpperCase(), 26, 1);
     return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="6" fill="${paper}"/><rect x="${x}" y="${y}" width="${width}" height="${height}" rx="6" fill="${look.fill}" stroke="${look.stroke}" stroke-width="1"/>
 <text x="${x + 12}" y="${y + 18}" fill="${look.text}" font-size="7.5" font-family="var(--font-mono)" letter-spacing="0.08em">${escape2(kind2)}</text>
 ${name2.map((l, i) => `<text x="${x + 12}" y="${y + 38 + i * 15}" fill="${ink}" font-size="12" font-weight="600" font-family="var(--font-sans)">${escape2(l)}</text>`).join("")}
@@ -16657,7 +16672,7 @@ ${detail.map((l, i) => `<text x="${x + 12}" y="${y + height - 12 - (detail.lengt
   });
   const wideEnough = Math.max(720, left * 2 + count * width + (count - 1) * gap);
   const line2 = top + area + 32 + (far.length ? far.length * 36 + 12 : 0);
-  const used = Object.keys(looks).filter((r) => spec.nodes.some((n2) => (n2.role ?? "afectado") === r));
+  const used = Object.keys(looks).filter((r) => spec.nodes.some((n3) => (n3.role ?? "afectado") === r));
   const legend = used.map((r, i) => `<rect x="${left + i * 120}" y="${line2 + 16}" width="14" height="10" rx="2" fill="${looks[r].fill}" stroke="${looks[r].stroke}"/><text x="${left + 20 + i * 120}" y="${line2 + 24}" fill="${muted}" font-size="8.5" font-family="var(--font-sans)">${looks[r].label}</text>`);
   if (spec.edges.some((e) => e.probable)) legend.push(`<path d="M ${left + used.length * 120},${line2 + 21} h 28" fill="none" stroke="${muted}" stroke-dasharray="4,3" marker-end="url(#arrow)"/><text x="${left + 36 + used.length * 120}" y="${line2 + 24}" fill="${muted}" font-size="8.5" font-family="var(--font-sans)">Probable, sin confirmar</text>`);
   const marker = (id, color) => `<marker id="${id}" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="${color}"/></marker>`;
@@ -16707,9 +16722,9 @@ ${legend.join("\n")}
 // src/evidence.ts
 var import_yaml3 = __toESM(require_dist(), 1);
 import { randomBytes } from "node:crypto";
-import { existsSync as existsSync11, mkdirSync as mkdirSync9, readdirSync as readdirSync10, readFileSync as readFileSync12, rmSync as rmSync4, statSync as statSync4, writeFileSync as writeFileSync8 } from "node:fs";
-import { join as join14 } from "node:path";
-import { parseArgs as parseArgs2 } from "node:util";
+import { existsSync as existsSync12, mkdirSync as mkdirSync10, readdirSync as readdirSync10, readFileSync as readFileSync13, rmSync as rmSync4, statSync as statSync4, writeFileSync as writeFileSync9 } from "node:fs";
+import { join as join15 } from "node:path";
+import { parseArgs as parseArgs3 } from "node:util";
 
 // src/triage.ts
 var minSamples = 20;
@@ -16729,8 +16744,8 @@ function attackSignals(endpoints) {
   })).sort((a, b) => b.total - a.total);
 }
 var weighted = (rows, count, ms) => {
-  const calls2 = rows.reduce((sum2, r) => sum2 + r[count], 0);
-  return calls2 ? rows.reduce((sum2, r) => sum2 + r[count] * r[ms], 0) / calls2 : 0;
+  const calls2 = rows.reduce((sum3, r) => sum3 + r[count], 0);
+  return calls2 ? rows.reduce((sum3, r) => sum3 + r[count] * r[ms], 0) / calls2 : 0;
 };
 function slowDependencies(usage2) {
   return Object.values(Object.groupBy(usage2, (u) => `${u.kind} ${u.instance}`)).map((group) => {
@@ -16771,7 +16786,7 @@ async function assess(source, window2, gb, zone) {
     window: { from: local(window2.from, zone), to: local(window2.to, zone) },
     compared_with: complete.map((c) => `${c.days} d\xEDas antes`),
     not_compared: compared.filter((c) => !complete.includes(c)).map((c) => `${c.days} d\xEDas antes: l\xEDnea base incompleta`),
-    reviewed: { services: new Set(complete[0].endpoints.map((e) => e.service)).size, requests: complete[0].endpoints.reduce((n2, e) => n2 + e.total, 0) },
+    reviewed: { services: new Set(complete[0].endpoints.map((e) => e.service)).size, requests: complete[0].endpoints.reduce((n3, e) => n3 + e.total, 0) },
     counts: "requests estimados con el factor de muestreo; ips y agents son un m\xEDnimo",
     ...triage(complete.map((c) => c.endpoints), await rows("dependencies", complete[0].days))
   };
@@ -16806,7 +16821,7 @@ function trafficDrop(rows) {
   }, []);
   const longest = runs.sort((a, b) => b.length - a.length)[0];
   if (!longest || longest.length < 2 || !usual) return;
-  const mean = (list3, key) => list3.reduce((sum2, r) => sum2 + n(r[key]), 0) / list3.length;
+  const mean = (list3, key) => list3.reduce((sum3, r) => sum3 + n(r[key]), 0) / list3.length;
   const after = rows.slice(rows.indexOf(longest.at(-1)) + 1, rows.indexOf(longest.at(-1)) + 4);
   const pct = (value, of) => Math.round(100 * value / (of || 1));
   return { from: String(longest[0].time), to: String(longest.at(-1).time), minutes: longest.length, left_pct: pct(mean(longest, "total"), usual), received_left_pct: pct(mean(longest, "received_mb"), received), back_pct: after.length ? pct(Math.max(...after.map((r) => n(r.total))), usual) : 0 };
@@ -16927,6 +16942,282 @@ ${body2}`)].join("\n");
   return { text: read2.filter(Boolean).join("\n\n"), missing };
 }
 
+// src/network/ask.ts
+import { execFileSync as execFileSync2 } from "node:child_process";
+import { mkdirSync as mkdirSync9, readFileSync as readFileSync12, existsSync as existsSync11, writeFileSync as writeFileSync8 } from "node:fs";
+import { join as join14 } from "node:path";
+import { createInterface } from "node:readline/promises";
+import { Writable } from "node:stream";
+import { parseArgs as parseArgs2 } from "node:util";
+var tokenUrl = `https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=${encodeURIComponent(JSON.stringify([{ key: "account_analytics", type: "read" }]))}&accountId=${encodeURIComponent("*")}&zoneId=all&name=ops-copilot`;
+var params2 = ["host", "route", "ip", "client", "action", "ray", "by"];
+var gapLines = (gaps) => gaps.map((g) => `${g.what}: ${g.why}. ${g.detail}${g.alternative ? `. Se us\xF3 ${g.alternative}` : ""}`);
+var stateFile = (org2) => join14(home, "network", `${org2}.json`);
+var readState = (org2) => existsSync11(stateFile(org2)) ? JSON.parse(readFileSync12(stateFile(org2), "utf8")) : {};
+function configured() {
+  const org2 = loadOrg();
+  if (!org2.modules.network) throw new UserError("La organizaci\xF3n no tiene m\xF3dulo de red. Agrega modules.network en org.yaml con sus zonas, o sigue sin \xE9l");
+  return org2;
+}
+var setNetwork = (org2, value) => {
+  const config = readConfig();
+  writeConfig({ ...config, network: { ...config.network, [org2]: value } });
+};
+function expiry(org2, now2 = Date.now()) {
+  const date = readConfig().network?.[org2]?.expires;
+  if (!date) return;
+  const days = Math.ceil((Date.parse(date) - now2) / 864e5);
+  if (days < 0) return `el token de red venci\xF3 el ${date}: renu\xE9valo con network login`;
+  if (days <= 14) return `el token de red vence el ${date}: renu\xE9valo con network login`;
+}
+var probe = (org2, token) => cloudflare(org2.modules.network.config, { token: () => token, dir: join14(home, "cache", `${org2.org}-red`) });
+async function hidden(question) {
+  if (!process.stdin.isTTY) throw new UserError("El token se escribe en tu terminal, nunca en el chat. Abre una terminal, ejecuta t\xFA este mismo comando y pega el token ah\xED");
+  process.stdout.write(question);
+  const ask2 = createInterface({ input: process.stdin, output: new Writable({ write: (_chunk, _encoding, done) => done() }), terminal: true, historySize: 0 });
+  try {
+    return (await ask2.question("")).trim();
+  } finally {
+    ask2.close();
+    process.stdout.write("\n");
+  }
+}
+async function visible(question) {
+  const ask2 = createInterface({ input: process.stdin, output: process.stdout, historySize: 0 });
+  try {
+    return (await ask2.question(question)).trim();
+  } finally {
+    ask2.close();
+  }
+}
+var guide = `Crea un token de solo lectura en Cloudflare:
+1. Tipo: token personalizado.
+2. Permiso: Account > Account Analytics > Read. No hace falta ning\xFAn permiso de edici\xF3n.
+3. Zonas: el enlace propone todas. C\xE1mbialo a solo las zonas que vas a consultar.
+4. Vencimiento: ponle fecha. Si puedes, limita tambi\xE9n las IP desde donde se usa.
+5. Copia el token: solo se muestra una vez.`;
+function browse(url) {
+  const [command2, ...args] = process.platform === "darwin" ? ["open", url] : process.platform === "win32" ? ["rundll32", "url.dll,FileProtocolHandler", url] : ["xdg-open", url];
+  try {
+    execFileSync2(command2, args, { stdio: "ignore", timeout: 1e4 });
+  } catch {
+  }
+}
+async function login(print2) {
+  const org2 = configured();
+  if (!process.stdin.isTTY) await hidden("");
+  if (process.env[variable]) throw new UserError(`La variable ${variable} est\xE1 definida y tiene prioridad. Qu\xEDtala para usar el llavero`);
+  const store = vault();
+  if (!store) throw new UserError(`Este sistema no tiene un llavero compatible. Define la variable ${variable} y ejecuta network on. No se guarda en texto plano`);
+  if (store.get(org2.org)) {
+    const choice = await visible("Ya hay un token guardado. \xBFQu\xE9 hago? [probar / reemplazar / eliminar]: ");
+    if (/^p/i.test(choice)) return void await status(print2);
+    if (/^e/i.test(choice)) return logout(print2);
+    if (!/^r/i.test(choice)) throw new UserError("No cambi\xE9 nada");
+  }
+  print2(guide);
+  print2(`
+Se abre el navegador. Si no abre, usa este enlace:
+${tokenUrl}
+`);
+  browse(tokenUrl);
+  const token = await hidden("Pega el token y presiona Enter (no se ve al escribir): ");
+  if (!token) throw new UserError("No escribiste ning\xFAn token. No cambi\xE9 nada");
+  const zones = await probe(org2, token).verify();
+  for (const z of zones) print2(`${z.ok ? "OK" : "FALLA"} ${z.zone}: ${z.detail}`);
+  if (!zones.some((z) => z.ok)) throw new UserError("El token no se guard\xF3, porque no respondi\xF3 ninguna zona. Corr\xEDgelo y repite el comando, o sigue sin el m\xF3dulo de red");
+  const expires = await visible("Fecha de vencimiento del token, como AAAA-MM-DD. Enter si no tiene: ");
+  if (expires && Number.isNaN(Date.parse(expires))) print2("Fecha no v\xE1lida: no la guard\xE9, y no podr\xE9 avisarte antes de que venza");
+  print2(`Token guardado en: ${saveToken(org2.org, token, store)}`);
+  setNetwork(org2.org, { enabled: true, expires: expires && !Number.isNaN(Date.parse(expires)) ? expires : void 0 });
+  print2("M\xF3dulo de red activado en este equipo. Ejecuta network check para comprobar cada consulta");
+}
+function logout(print2) {
+  const { org: org2 } = configured();
+  const removed = vault()?.remove(org2) ?? false;
+  setNetwork(org2, { enabled: false });
+  print2(`${removed ? "Token eliminado del llavero" : "No hab\xEDa un token en el llavero"}. M\xF3dulo de red apagado. Recuerda revocarlo en Cloudflare: https://dash.cloudflare.com/profile/api-tokens`);
+}
+async function status(print2) {
+  const org2 = configured();
+  const found = currentToken(org2.org);
+  const enabled = readConfig().network?.[org2.org]?.enabled ?? false;
+  print2(`== red: ${org2.modules.network.name}, ${enabled ? "activado" : "apagado"} en este equipo`);
+  if (!found) {
+    print2(`FALTA el token. En tu terminal ejecuta: node "${process.argv[1]}" network login`);
+    return false;
+  }
+  const warning = expiry(org2.org);
+  if (warning) print2(`AVISO: ${warning}`);
+  const source = probe(org2, found.token);
+  const zones = await source.verify();
+  for (const z of zones) print2(`${z.ok ? "OK" : "FALLA"} ${z.zone}: ${z.detail}`);
+  const { rows, gaps } = await source.capabilities();
+  if (rows.length) print2(csv(rows, ["zone", "dataset", "enabled", "days", "hours", "page"]));
+  for (const r of rows.filter((r2) => !r2.enabled)) print2(`LIMITADO en ${r.zone}: sin ${r.dataset}. Los eventos de seguridad se ver\xE1n como una muestra, sin su volumen`);
+  for (const g of gapLines(gaps)) print2(`AVISO ${g}`);
+  return enabled && zones.some((z) => z.ok);
+}
+async function check2(print2) {
+  const org2 = configured();
+  const found = currentToken(org2.org);
+  if (!found) throw new UserError("No hay token. Ejecuta network login en tu terminal");
+  const to = new Date(Math.floor(Date.now() / 3e5) * 3e5 - 9e5);
+  const window2 = { from: new Date(to.getTime() - 9e5).toISOString(), to: to.toISOString() };
+  const state = {};
+  const lines2 = [];
+  for (const [i, zone] of org2.modules.network.config.zones.entries()) {
+    const source = cloudflare({ zones: [{ ...zone, name: `zona-${i + 1}` }] }, { token: () => found.token, dir: join14(home, "cache", `${org2.org}-red-comprobar`) });
+    for (const operation of Object.keys(networkOperations)) {
+      for (const extra of operation === "top" ? ["ip", "asn", "country", "host", "route", "client"].map((by) => ({ by })) : operation === "ray" ? [{ ray: "0000000000000000" }] : [{}]) {
+        const { rows, gaps } = await source.run(operation, { ...window2, base: shift(window2, 1), ...extra });
+        const name2 = "by" in extra ? `${operation} por ${extra.by}` : operation;
+        const failed = gaps.filter((g) => g.what === `${operation} en zona-${i + 1}` && !g.alternative && g.why !== "muestreo");
+        const detail = gaps.map((g) => `${g.why}: ${g.detail}`).join("; ");
+        lines2.push(`${failed.length ? "FALLA" : "OK"} zona-${i + 1} ${name2}: ${rows.length} filas${detail ? `. ${detail}` : ""}`);
+        state[name2] = { ok: !failed.length && (state[name2]?.ok ?? true), at: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), detail: failed[0]?.detail };
+      }
+    }
+  }
+  mkdirSync9(join14(home, "network"), { recursive: true, mode: 448 });
+  writeFileSync8(stateFile(org2.org), JSON.stringify(state, null, 1), { mode: 384 });
+  print2("Reporte para compartir. No trae el token, IP, dominios ni nombres de zona.");
+  for (const line2 of lines2) print2(line2);
+}
+function help2(org2) {
+  const state = readState(org2.org);
+  const mark = (name2) => {
+    const own = Object.entries(state).filter(([key]) => key === name2 || key.startsWith(`${name2} por `));
+    if (!own.length) return "sin validar";
+    return own.every(([, s]) => s.ok) ? `validada el ${own[0][1].at}` : `con fallas el ${own[0][1].at}`;
+  };
+  return [
+    "Todas llevan --from y --to en ISO-8601 con zona horaria. --days elige la l\xEDnea base: 1 o 7 d\xEDas antes. --zone limita a una zona.",
+    ...Object.entries(networkOperations).map(([name2, o]) => `${name2} ${[..."needs" in o ? o.needs.map((p) => `--${p}`) : [], ..."accepts" in o ? o.accepts.map((p) => `[--${p}]`) : []].join(" ")}: ${o.about} C\xF3mo leerla: ${o.read} L\xEDmite: ${o.limits} Estado: ${mark(name2)}.`)
+  ].join("\n");
+}
+async function askNetwork(args, print2) {
+  const option = { type: "string" };
+  const { values, positionals: [verb = "status"] } = parseArgs2({ args, allowPositionals: true, options: { from: option, to: option, host: option, route: option, ip: option, client: option, action: option, ray: option, by: option, days: { type: "string", default: "1" }, services: option, zone: option, extra: { type: "boolean", default: false } } });
+  switch (verb) {
+    case "status":
+      return void (process.exitCode = await status(print2) ? 0 : 1);
+    case "login":
+      return login(print2);
+    case "logout":
+      return logout(print2);
+    case "check":
+      return check2(print2);
+    case "list":
+      return print2(help2(loadOrg()));
+    case "on": {
+      const { org: org3 } = configured();
+      if (!currentToken(org3)) throw new UserError("Falta el token. Ejecuta network login en tu terminal");
+      setNetwork(org3, { ...readConfig().network?.[org3], enabled: true });
+      return print2("M\xF3dulo de red activado en este equipo");
+    }
+    case "off": {
+      const { org: org3 } = configured();
+      setNetwork(org3, { ...readConfig().network?.[org3], enabled: false });
+      return print2("M\xF3dulo de red apagado. El token sigue en el llavero: b\xF3rralo con network logout y rev\xF3calo en Cloudflare si ya no lo usas");
+    }
+  }
+  const spec = networkOperations[verb];
+  if (!spec) throw new UserError(`No existe '${verb}'. Usa network list, status, login, check, on, off o logout`);
+  const org2 = loadOrg();
+  const source = network(org2, { extra: values.extra });
+  if (!source) throw new UserError("El m\xF3dulo de red est\xE1 apagado en este equipo. Declara que el borde no se consult\xF3: eso no significa que no hubo ataque");
+  const missing = spec.needs?.filter((p) => !values[p]);
+  if (missing?.length) throw new UserError(`Falta ${missing.map((p) => `--${p}`).join(", ")}`);
+  const extra = params2.filter((p) => values[p] && !spec.needs?.includes(p) && !spec.accepts?.includes(p));
+  if (extra.length) throw new UserError(`${verb} no usa ${extra.map((p) => `--${p}`).join(", ")}`);
+  if (!/^[1-9]\d?$/.test(values.days)) throw new UserError("--days debe ser un n\xFAmero de d\xEDas");
+  const window2 = readWindow(values.from, values.to, org2.budgets.max_window);
+  const query = { ...window2, ...Object.fromEntries(params2.map((p) => [p, values[p]]).filter(([, v]) => v)), base: spec.compares ? shift(window2, Number(values.days)) : void 0, services: values.services?.split(","), zone: values.zone };
+  const { rows, gaps, cached: cached2 } = await source.run(verb, query);
+  const zone = org2.timezone;
+  const shown = rows.map((r) => ({ ...r, ...r.time ? { time: local(String(r.time), zone) } : {} }));
+  print2(`ventana: ${local(window2.from, zone)} a ${local(window2.to, zone)} | filas: ${shown.length}${cached2 ? " | de cach\xE9" : ""}`);
+  print2(csv(shown, Object.keys(spec.columns)));
+  if (gaps.length) print2(`no medido o con l\xEDmites:
+${gapLines(gaps).join("\n")}`);
+}
+
+// src/network/edge.ts
+var n2 = (value) => Number(value ?? 0);
+var sum2 = (rows, key) => rows.reduce((total, r) => total + n2(r[key]), 0);
+var stops = (action2) => /block|challenge|drop|close|reset|deny/i.test(String(action2 ?? ""));
+function judge(traffic, outcomes, services) {
+  if (!outcomes.length && !traffic.length) return { state: "sin medir", confidence: "baja", reason: "el borde no respondi\xF3. No prueba que no hubo ataque" };
+  const [total, base3] = [sum2(outcomes, "total") || sum2(traffic, "total"), sum2(outcomes, "base") || sum2(traffic, "base")];
+  const stopped = outcomes.filter((r) => stops(r.action));
+  const [blocked, usual] = [sum2(stopped, "total"), sum2(stopped, "base")];
+  const [extra, extraBlocked] = [total - base3, blocked - usual];
+  const spike = extra >= 1e3 && total > base3 * 2;
+  const hit = services.attacks.length > 0;
+  const hurt = hit || Boolean(services.onset);
+  const numbers = `${total} peticiones, base ${base3}; ${blocked} detenidas, base ${usual}`;
+  if (spike && !hurt && extraBlocked >= extra * 0.8) return { state: "contenido en el borde", confidence: services.measured ? "alta" : "media", reason: `${numbers}. ${services.measured ? "Los servicios no se degradaron" : "El impacto en los servicios no se midi\xF3"}` };
+  if (hit && spike) return { state: "lleg\xF3 al origen", confidence: extra - extraBlocked >= sum2(services.attacks, "total") * 0.3 ? "alta" : "media", reason: `${numbers}. Los servicios vieron el mismo ataque` };
+  if (spike) return { state: "lleg\xF3 al origen", confidence: "media", reason: `${numbers}. ${services.measured ? services.onset ? "Los servicios se degradaron en la misma ventana: es una correlaci\xF3n" : "Pasaron sin ser detenidas, y los servicios no se degradaron" : "Pasaron sin ser detenidas. El impacto en los servicios no se midi\xF3"}` };
+  if (hit) return { state: "sin se\xF1al en el borde", confidence: services.zones.length ? "media" : "baja", reason: services.zones.length ? `${numbers}. Puede ser acceso directo al origen o tr\xE1fico interno` : `${numbers}. Ninguna zona declara ese servicio: puede entrar por otra` };
+  if (extraBlocked >= 100 && blocked >= total * 0.05 && blocked > usual * 3) return { state: "posible falso positivo", confidence: "media", reason: `${numbers}. Subieron los bloqueos sin que subiera el tr\xE1fico` };
+  return { state: "borde normal", confidence: "media", reason: `${numbers}${services.onset ? ". Con el borde normal es m\xE1s probable una falla interna" : ""}` };
+}
+var weight = ["lleg\xF3 al origen", "contenido en el borde", "posible falso positivo", "sin se\xF1al en el borde", "borde normal", "sin medir"];
+function strongest(traffic, outcomes, services) {
+  const all = [...new Set([...outcomes, ...traffic].map((r) => String(r.zone)))].filter((z) => !services.zones.length || services.zones.includes(z));
+  const judged = all.map((zone) => ({ zone, ...judge(traffic.filter((r) => r.zone === zone), outcomes.filter((r) => r.zone === zone), services) }));
+  return judged.sort((a, b) => weight.indexOf(a.state) - weight.indexOf(b.state))[0] ?? judge([], [], services);
+}
+function rise(traffic) {
+  const byTime = Object.values(Object.groupBy(traffic, (r) => String(r.time))).map((g) => ({ time: String(g[0].time), total: sum2(g, "total"), base: sum2(g, "base") }));
+  return byTime.sort((a, b) => a.time.localeCompare(b.time)).find((r) => r.total >= 200 && r.total > r.base * 2)?.time;
+}
+async function edge(net, window2, base3, seen2) {
+  const gaps = [];
+  const take = async (operation, query = {}) => {
+    try {
+      const result = await net.run(operation, { ...window2, ...query });
+      gaps.push(...result.gaps);
+      return result.rows;
+    } catch (error) {
+      if (!(error instanceof UserError)) throw error;
+      gaps.push({ what: operation, why: error instanceof NetworkError ? error.why : "permiso", detail: error.message });
+      return [];
+    }
+  };
+  const first = Promise.all([take("traffic", { base: base3 }), take("outcomes", { base: base3 }), take("statuses", { base: base3 })]);
+  const [[traffic, outcomes, statuses2], found] = await Promise.all([first, seen2]);
+  const { zone, ...verdict2 } = strongest(traffic, outcomes, found);
+  const own = (rows) => rows.filter((r) => !zone || r.zone === zone);
+  const sections2 = [["borde: qu\xE9 hizo con las peticiones", own(outcomes).slice(0, 10)], ["borde: c\xF3digos", own(statuses2).filter((r) => n2(r.total) > n2(r.base) * 2 || String(r.edge) >= "500").slice(0, 10)]];
+  let link2 = "no se cruz\xF3";
+  if (verdict2.state !== "borde normal" && verdict2.state !== "sin medir") {
+    const focus = { zone, ...found.route ? { route: found.route } : {} };
+    const [routes, ips, clients, events2] = await Promise.all([take("top", { by: "route", base: base3, zone }), take("top", { by: "ip", base: base3, ...focus }), take("top", { by: "client", base: base3, ...focus }), take("events-summary", focus)]);
+    const fresh = (rows) => rows.filter((r) => n2(r.total) > n2(r.base) * 3).slice(0, 5);
+    sections2.push(["borde: rutas que subieron", fresh(routes)], ["borde: IP con m\xE1s peticiones", ips.slice(0, 5)], ["borde: clientes que subieron", fresh(clients)], ["borde: eventos de seguridad", events2.slice(0, 8)]);
+    if (found.attacks.length) {
+      link2 = found.route && routes.some((r) => r.value === found.route) ? "por ruta y hora: es una correlaci\xF3n, no prueba la causa" : "por hora: es una correlaci\xF3n d\xE9bil";
+      if (found.client && clients.some((r) => String(r.value).includes(found.client) || found.client.includes(String(r.value)))) link2 = "por cliente, ruta y hora: correlaci\xF3n indirecta";
+      const rays = found.find ? (await take("events", focus)).filter((r) => r.ray && !stops(r.action)).slice(0, 2).map((r) => String(r.ray)) : [];
+      const matched = (await Promise.all(rays.map((ray) => found.find(ray)))).some(Boolean);
+      if (matched) link2 = "por Ray ID: directa";
+      else gaps.push({ what: "cruce por Ray ID", why: "header ausente", detail: rays.length ? "los logs no traen esos Ray ID. Recomienda registrar cf-ray y CF-Connecting-IP" : "no hubo eventos que pasaran con Ray ID para comprobarlo", alternative: `cruce ${link2}` });
+    }
+  }
+  const since = rise(own(traffic));
+  const events = [
+    ...since ? [{ time: since, source: "borde", kind: "hecho", what: "sube el tr\xE1fico" }] : [],
+    ...found.started ? [{ time: found.started, source: "servicios", kind: "hecho", what: "primer request del cliente que ataca" }] : [],
+    ...found.onset ? [{ time: found.onset, source: "servicios", kind: "hecho", what: "primera degradaci\xF3n" }] : [],
+    ...since && found.onset ? [{ time: found.onset, source: "servicios", kind: Date.parse(since) <= Date.parse(found.onset) ? "hip\xF3tesis" : "contradicci\xF3n", what: Date.parse(since) <= Date.parse(found.onset) ? "la subida del borde pudo causar la degradaci\xF3n" : "la degradaci\xF3n empez\xF3 antes que la subida del borde: puede haber otra causa" }] : []
+  ].sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
+  const cause = verdict2.state === "contenido en el borde" || verdict2.state === "lleg\xF3 al origen" && !found.attacks.length ? { where: `borde ${zone}`, evidence: verdict2.reason, since } : void 0;
+  return { ...verdict2, link: link2, sections: sections2.filter(([, rows]) => rows.length), gaps, events, cause };
+}
+
 // src/similar.ts
 var steady = (text3) => text3.replace(/\d{3,}/g, "#").replace(/\s+/g, " ").trim();
 var fingerprint = (candidates, errors) => [...new Set([...candidates.filter((c) => c.role === "origen posible").slice(0, 5).map((c) => `${c.type} @ ${c.where}`), ...errors.map((e) => `error @ ${e.service}: ${e.text}`)].map(steady))];
@@ -16965,7 +17256,7 @@ async function similar(signals, cases2) {
 }
 
 // src/evidence.ts
-var root3 = join14(home, "evidence");
+var root3 = join15(home, "evidence");
 var number = (value) => Number(value ?? 0);
 var quarter = 15 * 6e4;
 var hour2 = 36e5;
@@ -16998,29 +17289,30 @@ var digest = {
 };
 var sectionsOf = (dir) => readdirSync10(dir).filter((f) => f.endsWith(".txt")).map((f) => f.replace(/\.txt$/, "")).filter((f) => f !== "resumen").join(", ");
 function evidenceDir(id) {
-  const dir = join14(root3, slug(id, "el id de la evidencia"));
-  if (!existsSync11(dir)) throw new UserError(`No existe la evidencia '${id}'. Se guarda 7 d\xEDas`);
+  const dir = join15(root3, slug(id, "el id de la evidencia"));
+  if (!existsSync12(dir)) throw new UserError(`No existe la evidencia '${id}'. Se guarda 7 d\xEDas`);
   return dir;
 }
-var evidences = () => (existsSync11(root3) ? readdirSync10(root3) : []).filter((id) => existsSync11(join14(root3, id, "meta.json"))).map((id) => ({ id, meta: JSON.parse(readFileSync12(join14(root3, id, "meta.json"), "utf8")) }));
+var evidences = () => (existsSync12(root3) ? readdirSync10(root3) : []).filter((id) => existsSync12(join15(root3, id, "meta.json"))).map((id) => ({ id, meta: JSON.parse(readFileSync13(join15(root3, id, "meta.json"), "utf8")) }));
 function show(id, section) {
   const dir = evidenceDir(id);
-  const file3 = join14(dir, `${section ? slug(section, "la secci\xF3n") : "resumen"}.txt`);
-  if (!existsSync11(file3)) throw new UserError(`Esa evidencia no tiene la secci\xF3n '${section}'. Tiene: ${sectionsOf(dir)}`);
-  return readFileSync12(file3, "utf8").trimEnd();
+  const file3 = join15(dir, `${section ? slug(section, "la secci\xF3n") : "resumen"}.txt`);
+  if (!existsSync12(file3)) throw new UserError(`Esa evidencia no tiene la secci\xF3n '${section}'. Tiene: ${sectionsOf(dir)}`);
+  return readFileSync13(file3, "utf8").trimEnd();
 }
 var seen = (past) => past.length ? [`## casos parecidos ya revisados. Son hip\xF3tesis: compru\xE9balas con los datos de esta ventana. wrong_before es una causa que se propuso y no era
 ${csv(past, Object.keys(past[0]))}`] : [];
 function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
   const id = `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace(/\D/g, "")}-${randomBytes(2).toString("hex")}`;
-  const dir = join14(root3, id);
-  mkdirSync9(dir, { recursive: true, mode: 448 });
-  const source = recorder(inner, join14(dir, "operations"));
-  for (const old of readdirSync10(root3).map((f) => join14(root3, f))) if (Date.now() - statSync4(old).mtimeMs > lifetime3) rmSync4(old, { recursive: true, force: true });
-  const save = (name2, text3) => writeFileSync8(join14(dir, `${name2}.txt`), `${text3}
+  const dir = join15(root3, id);
+  mkdirSync10(dir, { recursive: true, mode: 448 });
+  const source = recorder(inner, join15(dir, "operations"));
+  for (const old of readdirSync10(root3).map((f) => join15(root3, f))) if (Date.now() - statSync4(old).mtimeMs > lifetime3) rmSync4(old, { recursive: true, force: true });
+  const save = (name2, text3) => writeFileSync9(join15(dir, `${name2}.txt`), `${text3}
 `, { mode: 384 });
   const missing = [];
   const cost = { gb: 0 };
+  const gaps = [];
   const at3 = Date.now();
   const take = async (operation, params3, period = window2, name2 = operation, days = 1) => {
     if (!source.supports(operation)) {
@@ -17040,8 +17332,8 @@ function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
     }
   };
   const finish = (text3, marks, started) => {
-    const meta = { ...window2, team: context2.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)], org: context2.org.org, session: session(), at: at3, kind, attack: marks.some((m) => m.startsWith("ataque @")) };
-    writeFileSync8(join14(dir, "meta.json"), JSON.stringify(meta), { mode: 384 });
+    const meta = { ...window2, team: context2.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)], org: context2.org.org, session: session(), at: at3, kind, attack: marks.some((m) => m.startsWith("ataque @")), gaps };
+    writeFileSync9(join15(dir, "meta.json"), JSON.stringify(meta), { mode: 384 });
     save("resumen", text3);
     return text3;
   };
@@ -17049,7 +17341,27 @@ function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
     missing.push(`casos parecidos: ${error.message.slice(0, 160)}`);
     return [];
   });
-  return { id, dir, source, save, missing, cost, take, finish, alike };
+  const border = async (seen2) => {
+    const net = network(context2.org, { fresh: true });
+    if (!net) return;
+    const found = await edge(process.env.OPS_COPILOT_CASE ? net : recordNetwork(net, join15(dir, "operations")), window2, shift(window2, 1), seen2);
+    gaps.push(...found.gaps);
+    missing.push(...gapLines(found.gaps.filter((g) => !g.alternative && g.why !== "muestreo")).map((l) => `red, ${l}`));
+    for (const [title, rows] of found.sections) save(title.replace(/[^\p{L}]+/gu, "-"), csv(rows, Object.keys(rows[0])));
+    return found;
+  };
+  return { id, dir, source, save, missing, cost, take, finish, alike, border };
+}
+var zonesOf = (org2, service2) => org2.modules.network?.config.zones.filter((z) => z.services?.includes(service2)).map((z) => z.name) ?? [];
+function borderText(found, zone) {
+  if (!found) return [];
+  return [
+    [`## borde de red`, `estado: ${found.state} (confianza ${found.confidence})`, `motivo: ${found.reason}`, `cruce con los servicios: ${found.link}`, "Lo detenido en el borde no aparece en los servicios: no es una contradicci\xF3n. Un evento no es una petici\xF3n.", ...found.gaps.length ? [`l\xEDmites: ${gapLines(found.gaps).join("; ")}`] : []].join("\n"),
+    ...found.events.length ? [`## l\xEDnea de tiempo, borde y servicios
+${csv(found.events.map((e) => ({ ...e, time: local(e.time, zone) })), ["time", "source", "kind", "what"])}`] : [],
+    ...found.sections.map(([title, rows]) => `## ${title}
+${csv(rows, Object.keys(rows[0]))}`)
+  ];
 }
 function activity(rows, from, to, zone) {
   const active = rows.filter((r) => number(r.total) > 0).map((r) => Date.parse(String(r.time))).sort((a, b) => a - b);
@@ -17060,14 +17372,14 @@ function activity(rows, from, to, zone) {
   return [{
     first: at3(active[0]),
     last: at3(active.at(-1)),
-    total: rows.reduce((n2, r) => n2 + number(r.total), 0),
+    total: rows.reduce((n3, r) => n3 + number(r.total), 0),
     start: active[0] - Date.parse(from) < margin ? "no se vio el inicio: puede haber empezado antes" : "confirmado: no hay actividad previa en el periodo revisado",
     end: Date.parse(to) - active.at(-1) < margin ? Date.now() - Date.parse(to) < margin ? "sigue activo" : "no se vio el final: puede haber seguido" : "se detuvo; la causa no est\xE1 confirmada",
     pauses: pauses.join("; ") || "ninguna",
     reviewed: `${local(from, zone)} a ${local(to, zone)}`
   }];
 }
-var status = (followed) => followed.filter(([title]) => title.startsWith("actividad real")).flatMap(([title, [seen2]]) => seen2 ? [`estado del ataque${title.slice(title.lastIndexOf(" "))}: ${String(seen2.end).toUpperCase()}. Primer request ${seen2.first}, \xFAltimo ${seen2.last}, pausas: ${seen2.pauses}`] : []);
+var status2 = (followed) => followed.filter(([title]) => title.startsWith("actividad real")).flatMap(([title, [seen2]]) => seen2 ? [`estado del ataque${title.slice(title.lastIndexOf(" "))}: ${String(seen2.end).toUpperCase()}. Primer request ${seen2.first}, \xFAltimo ${seen2.last}, pausas: ${seen2.pauses}`] : []);
 async function follow(attack, i, take, window2, attacked2, zone) {
   const [client] = await take("clients", { services: attacked2 }, window2, `clients-${i + 1}`);
   if (!client) return [[`cliente nuevo en ${attacked2}`, []]];
@@ -17095,7 +17407,7 @@ async function follow(attack, i, take, window2, attacked2, zone) {
 }
 async function evidence(args) {
   const option = { type: "string" };
-  const { values } = parseArgs2({ args, options: { flow: option, services: option, from: option, to: option, id: option, section: option } });
+  const { values } = parseArgs3({ args, options: { flow: option, services: option, from: option, to: option, id: option, section: option } });
   if (values.id) return show(values.id, values.section);
   const context2 = setting();
   const { org: org2, team: team2, budgets } = context2;
@@ -17105,7 +17417,9 @@ async function evidence(args) {
   if (!named.length) throw new UserError("Indica --flow o --services");
   const window2 = readWindow(values.from, values.to, budgets.max_window);
   const zone = org2.timezone;
-  const { id, dir, source, save, missing, cost, take, finish, alike } = record(telemetry(org2), context2, window2, values.flow);
+  const { id, dir, source, save, missing, cost, take, finish, alike, border } = record(telemetry(org2), context2, window2, values.flow);
+  let tell;
+  const bordering = border(new Promise((done) => tell = done));
   const middle = (Date.parse(window2.from) + Date.parse(window2.to)) / 2;
   const short = Date.parse(window2.to) - Date.parse(window2.from) <= quarter ? window2 : { from: new Date(middle - quarter / 2).toISOString(), to: new Date(middle + quarter / 2).toISOString() };
   const [judged, found] = await Promise.all([
@@ -17130,7 +17444,7 @@ async function evidence(args) {
     take("traffic", {}, before),
     ...[...names, ...quiet2].map(async (name2) => [name2, await take(name2, name2 === "nodes" ? {} : { services })]),
     ...inward.map(async (name2) => [name2, entry ? await take(name2, { services: entry }) : []]),
-    take("probing", {}).then((rows) => ["probing", rows])
+    take("probing", {}).then((rows2) => ["probing", rows2])
   ]);
   const measured = new Map(taken);
   if (measured.get("queues").some((r) => number(r.base) >= 50 && number(r.total) < number(r.base) * 0.3)) {
@@ -17148,7 +17462,7 @@ async function evidence(args) {
   ];
   const top2 = digest["error-signatures"](measured.get("error-signatures")).slice(0, 3);
   const samples = await Promise.all(top2.map((r, i) => take("log-samples", { services: plain2(r.service), text: fragment(r.signature) }, window2, `log-samples-${i + 1}`)));
-  sections2.push(["muestra de cada error", samples.flatMap((rows) => rows.slice(0, 1)).map((r) => ({ service: r.service, trace: r.trace, content: String(r.content).slice(0, 700) }))]);
+  sections2.push(["muestra de cada error", samples.flatMap((rows2) => rows2.slice(0, 1)).map((r) => ({ service: r.service, trace: r.trace, content: String(r.content).slice(0, 700) }))]);
   const fresh = measured.get("error-signatures").filter((r) => r.state === "nueva" && number(r.total) >= 10).slice(0, 5);
   if (fresh.length && source.supports("affected")) {
     const failing = measured.get("health").filter((r) => number(r.failed) >= 10).map((r) => plain2(r.service)).filter((s) => named.includes(s));
@@ -17163,8 +17477,23 @@ async function evidence(args) {
     }
   }
   const attacks = (judged?.report.attacks ?? []).slice(0, 2);
-  const followed = (await Promise.all(attacks.map((attack, i) => follow(attack, i, take, window2, plain2(attack.service), zone)))).flat();
+  const followed = (await Promise.all(attacks.map((attack2, i) => follow(attack2, i, take, window2, plain2(attack2.service), zone)))).flat();
   sections2.push(...followed);
+  const [attack] = attacks;
+  const rows = (title) => followed.find(([t]) => t.startsWith(title))?.[1][0];
+  tell({
+    attacks,
+    measured: judged !== void 0,
+    onset: started[0] && String(started[0].since),
+    started: rows("actividad real") && new Date(String(rows("actividad real").first)).toISOString(),
+    client: rows("cliente nuevo") && String(rows("cliente nuevo").client),
+    route: attack && measured.get("routes").find((r) => r.service === attack.service)?.route || void 0,
+    zones: attack ? zonesOf(org2, plain2(attack.service)) : [],
+    find: attack && source.supports("log-samples") ? async (ray) => (await take("log-samples", { services: plain2(attack.service), text: ray }, window2, "cruce-ray")).length > 0 : void 0
+  });
+  const atEdge = await bordering;
+  if (atEdge?.cause) candidates.unshift({ type: "ataque", role: "origen posible", ...atEdge.cause, discard_if: "es una campa\xF1a o un cliente leg\xEDtimo que creci\xF3" });
+  else if (attack && org2.modules.network && !atEdge) missing.push("red: el borde no se consult\xF3, porque el m\xF3dulo est\xE1 apagado en este equipo. No prueba nada sobre lo que se bloque\xF3");
   const incident = Boolean(started.length || attacks.length || candidates.some((c) => c.role === "origen posible"));
   const calm = !incident && judged !== void 0;
   const callers = attacks.length ? [] : slowProviders(measured.get("outbound")).filter((r) => String(r.destination).includes(".")).slice(0, 1).map((r) => plain2(r.service));
@@ -17188,18 +17517,19 @@ async function evidence(args) {
   const drift = { discovered_outside_flow: discovered.filter((name2) => !named.includes(name2)), hops_without_traffic: found.length ? (flow?.hops ?? []).filter((h) => !discovered.includes(h)) : void 0 };
   const text3 = [
     `evidencia ${id} | ${local(window2.from, zone)} a ${local(window2.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
-    `incidente medido: ${incident ? "s\xED" : judged ? "no. Ning\xFAn servicio se degrad\xF3 y ninguna regla encontr\xF3 una causa en esta ventana" : "no se sabe. El triage fall\xF3: no se puede descartar un ataque"}`,
-    ...status(followed),
+    `incidente medido: ${incident ? atEdge?.state === "contenido en el borde" ? "s\xED, en el borde. No lleg\xF3 a los servicios" : "s\xED" : edgeOnly(org2) ? "no en el borde. Los servicios no se midieron: este equipo solo tiene red" : judged ? "no. Ning\xFAn servicio se degrad\xF3 y ninguna regla encontr\xF3 una causa en esta ventana" : "no se sabe. El triage fall\xF3: no se puede descartar un ataque"}`,
+    ...status2(followed),
     ...calm ? [stop] : [],
     `## triage
 ${judged ? (0, import_yaml3.stringify)(judged.report, { lineWidth: 0 }).trimEnd() : "no se pudo medir"}`,
     `## causas candidatas
 ${candidates.length ? (0, import_yaml3.stringify)(candidates, { lineWidth: 0 }).trimEnd() : "ninguna regla encontr\xF3 una causa: busca en los errores y en las trazas"}`,
     ...seen(past),
-    ...sections2.filter(([, rows]) => rows.length).map(([title, rows]) => `## ${title}
-${csv(rows, Object.keys(rows[0]))}`),
+    ...borderText(atEdge, zone),
+    ...sections2.filter(([, rows2]) => rows2.length).map(([title, rows2]) => `## ${title}
+${csv(rows2, Object.keys(rows2[0]))}`),
     `## revisado y sin nada an\xF3malo
-${sections2.filter(([, rows]) => !rows.length).map(([title]) => title).join(", ") || "nada"}`,
+${sections2.filter(([, rows2]) => !rows2.length).map(([title]) => title).join(", ") || "nada"}`,
     `## deriva
 ${(0, import_yaml3.stringify)(drift, { lineWidth: 0 }).trimEnd()}`,
     `## no medido
@@ -17211,13 +17541,13 @@ ${missing.join("\n") || "nada"}`,
 }
 
 // src/repo.ts
-import { execFileSync as execFileSync2 } from "node:child_process";
-import { existsSync as existsSync12, readFileSync as readFileSync13, writeFileSync as writeFileSync9 } from "node:fs";
-import { join as join15 } from "node:path";
+import { execFileSync as execFileSync3 } from "node:child_process";
+import { existsSync as existsSync13, readFileSync as readFileSync14, writeFileSync as writeFileSync10 } from "node:fs";
+import { join as join16 } from "node:path";
 var ignored = [".DS_Store"];
 var limits = { push: 3e5, pull: 8e3 };
 var quiet = { ...process.env, GIT_TERMINAL_PROMPT: "0" };
-var git = (dir, ...args) => execFileSync2("git", ["-C", dir, ...args], { encoding: "utf8", timeout: limits[args[0]] ?? 15e3, stdio: ["ignore", "pipe", "ignore"], env: quiet }).trim();
+var git = (dir, ...args) => execFileSync3("git", ["-C", dir, ...args], { encoding: "utf8", timeout: limits[args[0]] ?? 15e3, stdio: ["ignore", "pipe", "ignore"], env: quiet }).trim();
 var attempt2 = (action2) => {
   try {
     action2();
@@ -17227,7 +17557,7 @@ var attempt2 = (action2) => {
   }
 };
 var remoteOf = (dir) => {
-  if (!existsSync12(join15(dir, ".git"))) return void 0;
+  if (!existsSync13(join16(dir, ".git"))) return void 0;
   try {
     return git(dir, "remote", "get-url", "origin").replace(/\/\/[^/@]*@/, "//");
   } catch {
@@ -17235,15 +17565,15 @@ var remoteOf = (dir) => {
   }
 };
 function protect(dir) {
-  const file3 = join15(dir, ".gitignore");
-  const lines2 = existsSync12(file3) ? readFileSync13(file3, "utf8").split("\n").filter(Boolean) : [];
+  const file3 = join16(dir, ".gitignore");
+  const lines2 = existsSync13(file3) ? readFileSync14(file3, "utf8").split("\n").filter(Boolean) : [];
   const missing = ignored.filter((l) => !lines2.includes(l));
-  if (missing.length) writeFileSync9(file3, `${[...lines2, ...missing].join("\n")}
+  if (missing.length) writeFileSync10(file3, `${[...lines2, ...missing].join("\n")}
 `);
 }
 function pull(dir) {
   if (attempt2(() => git(dir, "pull", "--rebase", "--autostash", "--quiet"))) return true;
-  if (existsSync12(join15(dir, ".git", "rebase-merge")) || existsSync12(join15(dir, ".git", "rebase-apply"))) attempt2(() => git(dir, "rebase", "--abort"));
+  if (existsSync13(join16(dir, ".git", "rebase-merge")) || existsSync13(join16(dir, ".git", "rebase-apply"))) attempt2(() => git(dir, "rebase", "--abort"));
   return false;
 }
 function publish(dir, paths, message) {
@@ -17263,7 +17593,7 @@ var push = (dir) => {
   return send() || pull(dir) && send();
 };
 var webUrl = (url) => url.replace(/^(?:ssh:\/\/)?git@([^:/]+)[:/]/, "https://$1/").replace(/\/\/[^/@]*@/, "//");
-var isPublic = (url) => /^https?:/.test(webUrl(url)) && attempt2(() => execFileSync2("git", ["-c", "credential.helper=", "ls-remote", "--heads", "--", webUrl(url)], { timeout: 15e3, stdio: "ignore", env: { ...quiet, GIT_ASKPASS: "true" } }));
+var isPublic = (url) => /^https?:/.test(webUrl(url)) && attempt2(() => execFileSync3("git", ["-c", "credential.helper=", "ls-remote", "--heads", "--", webUrl(url)], { timeout: 15e3, stdio: "ignore", env: { ...quiet, GIT_ASKPASS: "true" } }));
 function link(dir, url, org2) {
   if (!url) throw new UserError("Indica la url del repositorio privado");
   if (remoteOf(dir)) throw new UserError(`La organizaci\xF3n ya usa ${remoteOf(dir)}`);
@@ -17275,60 +17605,61 @@ function link(dir, url, org2) {
     throw new UserError("No se pudo leer ese repositorio. Revisa la url y tu acceso");
   }
   if (heads) throw new UserError("Ese repositorio ya tiene contenido. Si es el de tu organizaci\xF3n, \xFAnete con org add <url>");
-  if (!existsSync12(join15(dir, ".git"))) git(dir, "init", "--quiet", "-b", "main");
+  if (!existsSync13(join16(dir, ".git"))) git(dir, "init", "--quiet", "-b", "main");
   protect(dir);
   git(dir, "remote", "add", "origin", url);
-  git(dir, "add", "--", ...[".gitignore", "org.yaml", "teams", "cases"].filter((p) => existsSync12(join15(dir, p))));
+  git(dir, "add", "--", ...[".gitignore", "org.yaml", "teams", "cases"].filter((p) => existsSync13(join16(dir, p))));
   if (git(dir, "status", "--porcelain", "--untracked-files=no")) git(dir, "commit", "--quiet", "-m", `Organizaci\xF3n ${org2}`);
   if (!push(dir)) throw new UserError(`Qued\xF3 enlazado, pero no se pudo subir. Revisa tu permiso de escritura y ejecuta org push`);
   return `subido a ${remoteOf(dir)}`;
 }
 
 // src/cases.ts
-var root4 = () => join16(orgDir(), "cases");
-var caseDir2 = (id) => join16(root4(), id);
+var root4 = () => join17(orgDir(), "cases");
+var caseDir2 = (id) => join17(root4(), id);
 function readCase(id) {
-  const file3 = join16(caseDir2(slug(id, "el caso")), "case.yaml");
-  if (!existsSync13(file3)) throw new UserError(`No existe el caso '${id}'. M\xEDralos con case list`);
+  const file3 = join17(caseDir2(slug(id, "el caso")), "case.yaml");
+  if (!existsSync14(file3)) throw new UserError(`No existe el caso '${id}'. M\xEDralos con case list`);
   return load(file3);
 }
-var writeCase = (c) => writeFileSync10(join16(caseDir2(c.id), "case.yaml"), (0, import_yaml4.stringify)(c, { lineWidth: 0 }));
-var publishCase = (id) => publish(orgDir(), [join16("cases", id)], `caso ${id}`);
+var writeCase = (c) => writeFileSync11(join17(caseDir2(c.id), "case.yaml"), (0, import_yaml4.stringify)(c, { lineWidth: 0 }));
+var publishCase = (id) => publish(orgDir(), [join17("cases", id)], `caso ${id}`);
 function allCases() {
-  if (!existsSync13(root4())) return [];
-  return readdirSync11(root4()).filter((f) => existsSync13(join16(caseDir2(f), "case.yaml"))).sort().map((f) => {
-    const text3 = join16(caseDir2(f), "postmortem.md");
-    return { ...load(join16(caseDir2(f), "case.yaml")), id: f, story: existsSync13(text3) ? readFileSync14(text3, "utf8") : "" };
+  if (!existsSync14(root4())) return [];
+  return readdirSync11(root4()).filter((f) => existsSync14(join17(caseDir2(f), "case.yaml"))).sort().map((f) => {
+    const text3 = join17(caseDir2(f), "postmortem.md");
+    return { ...load(join17(caseDir2(f), "case.yaml")), id: f, story: existsSync14(text3) ? readFileSync15(text3, "utf8") : "" };
   });
 }
 function free(name2) {
   let id = name2;
-  for (let n2 = 2; existsSync13(caseDir2(id)); n2++) id = `${name2}-${n2}`;
+  for (let n3 = 2; existsSync14(caseDir2(id)); n3++) id = `${name2}-${n3}`;
   return id;
 }
 function storeCase(evidence2, header, files) {
   const saved = allCases().find((c) => c.evidence === evidence2)?.id;
   const dir = saved ? void 0 : evidenceDir(evidence2);
-  const meta = dir ? JSON.parse(readFileSync14(join16(dir, "meta.json"), "utf8")) : void 0;
+  const meta = dir ? JSON.parse(readFileSync15(join17(dir, "meta.json"), "utf8")) : void 0;
   const zone = loadOrg().timezone;
   const id = saved ?? free(`${local(meta.from, zone).slice(0, 16).replace("T", "-").replace(":", "")}-${meta.flow ?? "revision"}`);
   const folder = caseDir2(id);
-  mkdirSync10(folder, { recursive: true });
+  mkdirSync11(folder, { recursive: true });
   const before = saved ? readCase(saved) : { schema_version: 1, id, status: "propuesto", team: meta.team, flow: meta.flow, window: { from: local(meta.from, zone), to: local(meta.to, zone) }, evidence: evidence2, by: userInfo().username, scanned_gb: meta.gb, started_at: meta.started, fingerprint: meta.fingerprint };
   if (before.status === "propuesto") writeCase({ ...before, ...header });
-  if (dir) cpSync(join16(dir, "operations"), join16(folder, "operations"), { recursive: true });
-  for (const [name2, text3] of Object.entries(files)) writeFileSync10(join16(folder, name2), text3);
-  return [`caso: ${folder}`, ...Object.keys(files).filter((f) => !f.endsWith(".yaml")).map((f) => `${f.startsWith("diagrama") ? "diagrama" : "diagn\xF3stico"}: ${join16(folder, f)}`), publishCase(id)].join("\n");
+  const source = evidences().some((e) => e.id === evidence2) ? evidenceDir(evidence2) : void 0;
+  if (source && existsSync14(join17(source, "operations"))) cpSync(join17(source, "operations"), join17(folder, "operations"), { recursive: true });
+  for (const [name2, text3] of Object.entries(files)) writeFileSync11(join17(folder, name2), text3);
+  return [`caso: ${folder}`, ...Object.keys(files).filter((f) => !f.endsWith(".yaml")).map((f) => `${f.startsWith("diagrama") ? "diagrama" : "diagn\xF3stico"}: ${join17(folder, f)}`), publishCase(id)].join("\n");
 }
 function saveCase(args, input) {
   const option = { type: "string" };
-  const { values } = parseArgs3({ args, options: { evidence: option, attach: option } });
+  const { values } = parseArgs4({ args, options: { evidence: option, attach: option } });
   if (!values.evidence) throw new UserError("Indica --evidence <id>");
   if (values.attach) {
     const saved = allCases().find((c) => c.evidence === values.evidence);
     if (!saved) throw new UserError("Ese diagn\xF3stico no tiene un caso guardado");
-    if (extname(values.attach) !== ".html" || !existsSync13(values.attach)) throw new UserError("--attach lleva un archivo .html que exista");
-    const file3 = join16(caseDir2(saved.id), "diagrama-detallado.html");
+    if (extname(values.attach) !== ".html" || !existsSync14(values.attach)) throw new UserError("--attach lleva un archivo .html que exista");
+    const file3 = join17(caseDir2(saved.id), "diagrama-detallado.html");
     copyFileSync(values.attach, file3);
     return [`caso: ${caseDir2(saved.id)}`, `diagrama: ${file3}`, publishCase(saved.id)].join("\n");
   }
@@ -17338,9 +17669,9 @@ function saveCase(args, input) {
 
 // src/cost/report.ts
 var import_yaml5 = __toESM(require_dist(), 1);
-import { existsSync as existsSync15, mkdirSync as mkdirSync11, readdirSync as readdirSync12, readFileSync as readFileSync15, writeFileSync as writeFileSync11 } from "node:fs";
-import { join as join18 } from "node:path";
-import { parseArgs as parseArgs4 } from "node:util";
+import { existsSync as existsSync16, mkdirSync as mkdirSync12, readdirSync as readdirSync12, readFileSync as readFileSync16, writeFileSync as writeFileSync12 } from "node:fs";
+import { join as join19 } from "node:path";
+import { parseArgs as parseArgs5 } from "node:util";
 
 // src/template.ts
 function note2(schema, required2) {
@@ -17393,11 +17724,11 @@ var prompt = (t) => t.input + t.cache_read + t.cache_write_5m + t.cache_write_1h
 var add = (all, t) => Object.fromEntries(Object.keys(none).map((k) => [k, all[k] + t[k]]));
 
 // src/cost/prices.ts
-import { existsSync as existsSync14 } from "node:fs";
-import { join as join17 } from "node:path";
-var pricesFiles = () => [join17(orgDir(), "prices.yaml"), join17(home, "prices.yaml")];
+import { existsSync as existsSync15 } from "node:fs";
+import { join as join18 } from "node:path";
+var pricesFiles = () => [join18(orgDir(), "prices.yaml"), join18(home, "prices.yaml")];
 function loadPrices() {
-  const file3 = pricesFiles().find((f) => existsSync14(f));
+  const file3 = pricesFiles().find((f) => existsSync15(f));
   if (!file3) return;
   const data = load(file3);
   const errors = check("prices", data);
@@ -17411,24 +17742,24 @@ function charge(use, prices) {
   if (!row) return;
   const parts = [[use.input, row.input], [use.output, row.output], [use.cache_read, row.cache_read], [use.cache_write_5m, row.cache_write_5m], [use.cache_write_1h, row.cache_write_1h]];
   if (parts.some(([tokens, price]) => tokens > 0 && price === void 0)) return;
-  return parts.reduce((sum2, [tokens, price]) => sum2 + tokens * (price ?? 0) / 1e6, 0);
+  return parts.reduce((sum3, [tokens, price]) => sum3 + tokens * (price ?? 0) / 1e6, 0);
 }
 
 // src/cost/report.ts
 var round2 = (value, digits = 4) => Number(value.toFixed(digits));
-var history = (org2 = readConfig().org) => join18(home, "history", org2);
+var history = (org2 = readConfig().org) => join19(home, "history", org2);
 function shares(uses2, by, prices) {
   return Object.entries(Object.groupBy(uses2, (u) => u[by])).map(([name2, own]) => {
     const amounts = own.map((u) => charge(u, prices));
     const times2 = own.map((u) => u.at);
-    return { name: name2, ...own.reduce(add, none), amount: amounts.includes(void 0) ? null : round2(amounts.reduce((n2, a) => n2 + a, 0)), seconds: Math.round((Math.max(...times2) - Math.min(...times2)) / 1e3) };
+    return { name: name2, ...own.reduce(add, none), amount: amounts.includes(void 0) ? null : round2(amounts.reduce((n3, a) => n3 + a, 0)), seconds: Math.round((Math.max(...times2) - Math.min(...times2)) / 1e3) };
   }).sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0) || prompt(b) - prompt(a));
 }
 function spentBy(all, prices) {
   return Object.entries(Object.groupBy(all, (c) => c.source)).map(([source, own]) => {
     const sized = own.filter((c) => c.bytes !== void 0);
-    const gib = sized.length ? round2(sized.reduce((n2, c) => n2 + c.bytes, 0) / 2 ** 30, 2) : null;
-    return { source, queries: own.length, cached: own.filter((c) => c.cached).length, failed: own.filter((c) => c.failed).length, gib, seconds: Math.round(own.reduce((n2, c) => n2 + c.ms, 0) / 1e3), amount: source === "telemetr\xEDa" && prices?.telemetry && gib !== null ? round2(gib * prices.telemetry.per_gib) : null };
+    const gib = sized.length ? round2(sized.reduce((n3, c) => n3 + c.bytes, 0) / 2 ** 30, 2) : null;
+    return { source, queries: own.length, cached: own.filter((c) => c.cached).length, failed: own.filter((c) => c.failed).length, gib, seconds: Math.round(own.reduce((n3, c) => n3 + c.ms, 0) / 1e3), amount: source === "telemetr\xEDa" && prices?.telemetry && gib !== null ? round2(gib * prices.telemetry.per_gib) : null };
   });
 }
 function compute(reading, all, prices) {
@@ -17443,7 +17774,7 @@ function compute(reading, all, prices) {
     models: models2,
     agents: shares(reading.uses, "agent", prices),
     sources: spentBy(all, prices),
-    money: { amount: known2 ? round2(models2.reduce((n2, m) => n2 + m.amount, 0)) : null, currency: prices?.currency, status: known2 ? "estimado" : "no disponible", billing: prices?.billing, prices: prices?.version, without_price: missing }
+    money: { amount: known2 ? round2(models2.reduce((n3, m) => n3 + m.amount, 0)) : null, currency: prices?.currency, status: known2 ? "estimado" : "no disponible", billing: prices?.billing, prices: prices?.version, without_price: missing }
   };
 }
 var whole = (value) => Math.round(value).toLocaleString("es").replace(/\u00a0/g, ".");
@@ -17452,7 +17783,7 @@ function line(c) {
   const { money, tokens: t, agents } = c;
   const what = money.amount === null ? `no disponible${money.without_price.length ? ` (falta el precio de ${money.without_price.join(", ")})` : ""}` : `${money.currency} ${money.amount.toFixed(2)} (${money.billing === "suscripcion" ? "equivalente estimado, no es un cobro" : "estimado"})`;
   const top2 = agents[0];
-  const all = agents.reduce((n2, a) => n2 + (a.amount ?? prompt(a) + a.output), 0);
+  const all = agents.reduce((n3, a) => n3 + (a.amount ?? prompt(a) + a.output), 0);
   const window2 = c.context_window_tokens ? ` (${Math.round(100 * c.context_max_tokens / c.context_window_tokens)} %)` : "";
   const queries2 = c.sources.map((s) => `${s.source} ${s.queries}${s.cached ? ` (${s.cached} de cach\xE9)` : ""}${s.gib === null ? "" : `, ${s.gib} GiB`}${s.amount === null ? "" : `, ${money.currency} ${s.amount.toFixed(2)}`}`).join("; ");
   return [
@@ -17501,8 +17832,8 @@ function settle(event, own) {
       ...compute(reading, calls(event.session_id, reading.from, reading.open ? Date.now() : reading.to), prices),
       context_window_tokens: event.context_window?.context_window_size
     };
-    mkdirSync11(history(), { recursive: true, mode: 448 });
-    writeFileSync11(join18(history(), `${id}.json`), JSON.stringify(cost), { mode: 384 });
+    mkdirSync12(history(), { recursive: true, mode: 448 });
+    writeFileSync12(join19(history(), `${id}.json`), JSON.stringify(cost), { mode: 384 });
     if (cost.case) keep(cost);
     if (reading.open && !event.background_tasks?.some((t) => t.status === "running")) shown = line(cost);
   }
@@ -17513,8 +17844,8 @@ function keep(cost) {
   const saved = readCase(id);
   const { money, tokens, seconds, models: models2, environment } = cost;
   writeCase({ ...saved, cost: { ...money, tokens, seconds, models: models2.map((m) => m.name), environment } });
-  const file3 = join18(caseDir2(id), "diagnostico.md");
-  if (existsSync15(file3)) writeFileSync11(file3, `${readFileSync15(file3, "utf8").replace(/\n## Costo\n[\s\S]*$/, "").trimEnd()}
+  const file3 = join19(caseDir2(id), "diagnostico.md");
+  if (existsSync16(file3)) writeFileSync12(file3, `${readFileSync16(file3, "utf8").replace(/\n## Costo\n[\s\S]*$/, "").trimEnd()}
 
 ## Costo
 
@@ -17523,7 +17854,7 @@ ${line(cost)}
 }
 function records() {
   const dir = history();
-  return existsSync15(dir) ? readdirSync12(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync15(join18(dir, f), "utf8"))).sort((a, b) => a.at.localeCompare(b.at)) : [];
+  return existsSync16(dir) ? readdirSync12(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync16(join19(dir, f), "utf8"))).sort((a, b) => a.at.localeCompare(b.at)) : [];
 }
 var groups = {
   tipo: (c) => c.type,
@@ -17534,13 +17865,13 @@ var groups = {
 };
 function costCommand(args) {
   const option = { type: "string" };
-  const { values, positionals: [verb = "last", name2] } = parseArgs4({ args, allowPositionals: true, options: { by: { type: "string", default: "tipo" }, from: option, to: option } });
+  const { values, positionals: [verb = "last", name2] } = parseArgs5({ args, allowPositionals: true, options: { by: { type: "string", default: "tipo" }, from: option, to: option } });
   if (verb === "prices") {
-    const found = pricesFiles().find((f) => existsSync15(f));
+    const found = pricesFiles().find((f) => existsSync16(f));
     if (name2 !== "new") return found ? `${found}, versi\xF3n ${loadPrices().version}` : "no hay tabla de precios: el costo sale como no disponible. Cr\xE9ala con cost prices new";
     if (found) throw new UserError(`Ya existe ${found}`);
     const file3 = pricesFiles()[0];
-    writeFileSync11(file3, template(pricesSchema, {}));
+    writeFileSync12(file3, template(pricesSchema, {}));
     return file3;
   }
   const all = records();
@@ -17559,7 +17890,7 @@ ${(0, import_yaml5.stringify)(found, { lineWidth: 0 }).trimEnd()}`;
   const shown = all.filter((c) => (!values.from || c.at >= new Date(values.from).toISOString()) && (!values.to || c.at <= new Date(values.to).toISOString()));
   const rows = Object.entries(Object.groupBy(shown, (c) => `${group(c, zone)}|${c.money.currency ?? ""}`)).map(([key, own]) => {
     const priced = own.filter((c) => c.money.amount !== null);
-    const total = priced.reduce((n2, c) => n2 + c.money.amount, 0);
+    const total = priced.reduce((n3, c) => n3 + c.money.amount, 0);
     return {
       [values.by]: key.split("|")[0],
       diagnosticos: own.length,
@@ -17568,8 +17899,8 @@ ${(0, import_yaml5.stringify)(found, { lineWidth: 0 }).trimEnd()}`;
       total: priced.length ? total : "no disponible",
       promedio: priced.length ? total / priced.length : "",
       sin_precio: own.length - priced.length,
-      minutos_promedio: own.reduce((n2, c) => n2 + c.seconds, 0) / own.length / 60,
-      gib: own.flatMap((c) => c.sources).reduce((n2, s) => n2 + (s.gib ?? 0), 0)
+      minutos_promedio: own.reduce((n3, c) => n3 + c.seconds, 0) / own.length / 60,
+      gib: own.flatMap((c) => c.sources).reduce((n3, s) => n3 + (s.gib ?? 0), 0)
     };
   });
   return rows.length ? csv(rows, Object.keys(rows[0])) : "No hay diagn\xF3sticos en ese periodo";
@@ -17577,15 +17908,15 @@ ${(0, import_yaml5.stringify)(found, { lineWidth: 0 }).trimEnd()}`;
 
 // src/diagnosis.ts
 var import_yaml6 = __toESM(require_dist(), 1);
-import { existsSync as existsSync16, readFileSync as readFileSync16, writeFileSync as writeFileSync12 } from "node:fs";
-import { join as join19 } from "node:path";
-import { parseArgs as parseArgs5 } from "node:util";
+import { existsSync as existsSync17, readFileSync as readFileSync17, rmSync as rmSync5, writeFileSync as writeFileSync13 } from "node:fs";
+import { join as join20 } from "node:path";
+import { parseArgs as parseArgs6 } from "node:util";
 var retries = 2;
 var attacked = (d) => d.type === "ataque" || d.type === "mixto";
 var nameOf = (gap2) => gap2.split(":")[0].trim();
 var unavailable = (gap2) => /no disponible en esta organización|no se lee al repetir/.test(gap2);
 var readSpecOf = (d, window2) => readSpec([`type: ${attacked(d) ? "ataque" : "falla"}`, `title: ${d.title}`, `window: ${window2}`, `cause: ${d.cause.summary.replace(/\s+/g, " ")}`, `confidence: ${d.confidence}`, d.diagram].join("\n"));
-function review(data, { sections: sections2, missing }) {
+function review(data, { sections: sections2, missing, gaps = [] }) {
   const errors = check("diagnosis", data);
   if (errors.length) return errors;
   const d = data;
@@ -17596,7 +17927,8 @@ function review(data, { sections: sections2, missing }) {
   if (d.confidence === "alta" && relevant.length) errors.push(`confidence: no puede ser alta si '${relevant[0].what}' afecta una conclusi\xF3n. B\xE1jala, o quita affects si no la cambia`);
   if (d.confidence === "alta" && d.contradictions?.length) errors.push("confidence: no puede ser alta con contradicciones sin resolver");
   if (d.confidence === "alta" && d.cause.type === "sin determinar") errors.push("confidence: no puede ser alta sin una causa");
-  const known2 = [...sections2, "triage", "slow_dependencies", "estado del ataque", "qu\xE9 se degrad\xF3", "causas candidatas", "codigo", "casos parecidos", "persona"];
+  if (d.missing.some((m) => m.why === "plan") && !gaps.some((g) => g.why === "plan")) errors.push("missing: la evidencia no confirma que sea por el plan. Usa plan o permiso, o la causa que muestra la evidencia");
+  const known2 = [...sections2, "borde", "l\xEDnea de tiempo", "triage", "slow_dependencies", "estado del ataque", "qu\xE9 se degrad\xF3", "causas candidatas", "codigo", "casos parecidos", "persona"];
   for (const [i, { source }] of d.facts.entries()) if (!known2.some((s) => source.toLowerCase().includes(s.toLowerCase()))) errors.push(`facts.${i}.source: '${source}' no est\xE1 en la evidencia. Usa una de estas: ${known2.join(", ")}`);
   const told = JSON.stringify(d.missing).toLowerCase();
   for (const gap2 of missing.filter((g) => !unavailable(g))) if (!told.includes(nameOf(gap2).toLowerCase())) errors.push(`missing: falta reportar '${nameOf(gap2)}'. La evidencia dice: ${gap2}`);
@@ -17636,10 +17968,10 @@ function render2(d, meta, window2, skipped) {
   ].join("\n\n");
 }
 function saveDiagnosis(args, input) {
-  const { values } = parseArgs5({ args, options: { evidence: { type: "string" } } });
+  const { values } = parseArgs6({ args, options: { evidence: { type: "string" } } });
   if (!values.evidence) throw new UserError("Indica --evidence <id>");
   const dir = evidenceDir(values.evidence);
-  const meta = JSON.parse(readFileSync16(join19(dir, "meta.json"), "utf8"));
+  const meta = JSON.parse(readFileSync17(join20(dir, "meta.json"), "utf8"));
   const zone = loadOrg().timezone;
   const window2 = `${local(meta.from, zone)} a ${local(meta.to, zone)}`;
   const text3 = mask(input()).replace(/^```\w*\n|\n```\s*$/g, "");
@@ -17648,17 +17980,18 @@ function saveDiagnosis(args, input) {
   let errors;
   try {
     data = (0, import_yaml6.parse)(text3);
-    errors = review(data, { sections: sectionsOf(dir).split(", "), missing: gaps });
+    errors = review(data, { sections: sectionsOf(dir).split(", "), missing: gaps, gaps: meta.gaps });
   } catch (error) {
     errors = [`No es YAML v\xE1lido: ${error.message.split("\n")[0]}. Pon entre comillas los textos con dos puntos`];
   }
-  const tries = join19(dir, "intentos");
-  const used = existsSync16(tries) ? Number(readFileSync16(tries, "utf8")) : 0;
+  const tries = join20(dir, "intentos");
+  const used = existsSync17(tries) ? Number(readFileSync17(tries, "utf8")) : 0;
   if (errors.length && used < retries) {
-    writeFileSync12(tries, String(used + 1), { mode: 384 });
+    writeFileSync13(tries, String(used + 1), { mode: 384 });
     throw new UserError(`El diagn\xF3stico no es v\xE1lido. Corrige y repite el comando completo (quedan ${retries - used - 1 || "0"} correcciones; despu\xE9s se guarda sin validar):
 ${errors.map((e) => `- ${e}`).join("\n")}`);
   }
+  if (!errors.length) rmSync5(tries, { force: true });
   const usable = !check("diagnosis", data).length;
   const body2 = usable ? render2(data, meta, window2, gaps.filter(unavailable)) : `# Diagn\xF3stico sin validar
 
@@ -17754,207 +18087,6 @@ function migrateTeam(v1) {
   };
 }
 
-// src/network/ask.ts
-import { execFileSync as execFileSync3 } from "node:child_process";
-import { mkdirSync as mkdirSync12, readFileSync as readFileSync17, existsSync as existsSync17, writeFileSync as writeFileSync13 } from "node:fs";
-import { join as join20 } from "node:path";
-import { createInterface } from "node:readline/promises";
-import { Writable } from "node:stream";
-import { parseArgs as parseArgs6 } from "node:util";
-var tokenUrl = `https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=${encodeURIComponent(JSON.stringify([{ key: "account_analytics", type: "read" }]))}&accountId=${encodeURIComponent("*")}&zoneId=all&name=ops-copilot`;
-var params2 = ["host", "route", "ip", "client", "action", "ray", "by"];
-var gapLines = (gaps) => gaps.map((g) => `${g.what}: ${g.why}. ${g.detail}${g.alternative ? `. Se us\xF3 ${g.alternative}` : ""}`);
-var stateFile = (org2) => join20(home, "network", `${org2}.json`);
-var readState = (org2) => existsSync17(stateFile(org2)) ? JSON.parse(readFileSync17(stateFile(org2), "utf8")) : {};
-function configured() {
-  const org2 = loadOrg();
-  if (!org2.modules.network) throw new UserError("La organizaci\xF3n no tiene m\xF3dulo de red. Agrega modules.network en org.yaml con sus zonas, o sigue sin \xE9l");
-  return org2;
-}
-var setNetwork = (org2, value) => {
-  const config = readConfig();
-  writeConfig({ ...config, network: { ...config.network, [org2]: value } });
-};
-function expiry(org2, now2 = Date.now()) {
-  const date = readConfig().network?.[org2]?.expires;
-  if (!date) return;
-  const days = Math.ceil((Date.parse(date) - now2) / 864e5);
-  if (days < 0) return `el token de red venci\xF3 el ${date}: renu\xE9valo con network login`;
-  if (days <= 14) return `el token de red vence el ${date}: renu\xE9valo con network login`;
-}
-var probe = (org2, token) => cloudflare(org2.modules.network.config, { token: () => token, dir: join20(home, "cache", `${org2.org}-red`) });
-async function hidden(question) {
-  if (!process.stdin.isTTY) throw new UserError("El token se escribe en tu terminal, nunca en el chat. Abre una terminal, ejecuta t\xFA este mismo comando y pega el token ah\xED");
-  process.stdout.write(question);
-  const ask2 = createInterface({ input: process.stdin, output: new Writable({ write: (_chunk, _encoding, done) => done() }), terminal: true, historySize: 0 });
-  try {
-    return (await ask2.question("")).trim();
-  } finally {
-    ask2.close();
-    process.stdout.write("\n");
-  }
-}
-async function visible(question) {
-  const ask2 = createInterface({ input: process.stdin, output: process.stdout, historySize: 0 });
-  try {
-    return (await ask2.question(question)).trim();
-  } finally {
-    ask2.close();
-  }
-}
-var guide = `Crea un token de solo lectura en Cloudflare:
-1. Tipo: token personalizado.
-2. Permiso: Account > Account Analytics > Read. No hace falta ning\xFAn permiso de edici\xF3n.
-3. Zonas: el enlace propone todas. C\xE1mbialo a solo las zonas que vas a consultar.
-4. Vencimiento: ponle fecha. Si puedes, limita tambi\xE9n las IP desde donde se usa.
-5. Copia el token: solo se muestra una vez.`;
-function browse(url) {
-  const [command2, ...args] = process.platform === "darwin" ? ["open", url] : process.platform === "win32" ? ["rundll32", "url.dll,FileProtocolHandler", url] : ["xdg-open", url];
-  try {
-    execFileSync3(command2, args, { stdio: "ignore", timeout: 1e4 });
-  } catch {
-  }
-}
-async function login(print2) {
-  const org2 = configured();
-  if (!process.stdin.isTTY) await hidden("");
-  if (process.env[variable]) throw new UserError(`La variable ${variable} est\xE1 definida y tiene prioridad. Qu\xEDtala para usar el llavero`);
-  const store = vault();
-  if (!store) throw new UserError(`Este sistema no tiene un llavero compatible. Define la variable ${variable} y ejecuta network on. No se guarda en texto plano`);
-  if (store.get(org2.org)) {
-    const choice = await visible("Ya hay un token guardado. \xBFQu\xE9 hago? [probar / reemplazar / eliminar]: ");
-    if (/^p/i.test(choice)) return void await status2(print2);
-    if (/^e/i.test(choice)) return logout(print2);
-    if (!/^r/i.test(choice)) throw new UserError("No cambi\xE9 nada");
-  }
-  print2(guide);
-  print2(`
-Se abre el navegador. Si no abre, usa este enlace:
-${tokenUrl}
-`);
-  browse(tokenUrl);
-  const token = await hidden("Pega el token y presiona Enter (no se ve al escribir): ");
-  if (!token) throw new UserError("No escribiste ning\xFAn token. No cambi\xE9 nada");
-  const zones = await probe(org2, token).verify();
-  for (const z of zones) print2(`${z.ok ? "OK" : "FALLA"} ${z.zone}: ${z.detail}`);
-  if (!zones.some((z) => z.ok)) throw new UserError("El token no se guard\xF3, porque no respondi\xF3 ninguna zona. Corr\xEDgelo y repite el comando, o sigue sin el m\xF3dulo de red");
-  const expires = await visible("Fecha de vencimiento del token, como AAAA-MM-DD. Enter si no tiene: ");
-  if (expires && Number.isNaN(Date.parse(expires))) print2("Fecha no v\xE1lida: no la guard\xE9, y no podr\xE9 avisarte antes de que venza");
-  print2(`Token guardado en: ${saveToken(org2.org, token, store)}`);
-  setNetwork(org2.org, { enabled: true, expires: expires && !Number.isNaN(Date.parse(expires)) ? expires : void 0 });
-  print2("M\xF3dulo de red activado en este equipo. Ejecuta network check para comprobar cada consulta");
-}
-function logout(print2) {
-  const { org: org2 } = configured();
-  const removed = vault()?.remove(org2) ?? false;
-  setNetwork(org2, { enabled: false });
-  print2(`${removed ? "Token eliminado del llavero" : "No hab\xEDa un token en el llavero"}. M\xF3dulo de red apagado. Recuerda revocarlo en Cloudflare: https://dash.cloudflare.com/profile/api-tokens`);
-}
-async function status2(print2) {
-  const org2 = configured();
-  const found = currentToken(org2.org);
-  const enabled = readConfig().network?.[org2.org]?.enabled ?? false;
-  print2(`== red: ${org2.modules.network.name}, ${enabled ? "activado" : "apagado"} en este equipo`);
-  if (!found) {
-    print2(`FALTA el token. En tu terminal ejecuta: node "${process.argv[1]}" network login`);
-    return false;
-  }
-  const warning = expiry(org2.org);
-  if (warning) print2(`AVISO: ${warning}`);
-  const source = probe(org2, found.token);
-  const zones = await source.verify();
-  for (const z of zones) print2(`${z.ok ? "OK" : "FALLA"} ${z.zone}: ${z.detail}`);
-  const { rows, gaps } = await source.capabilities();
-  if (rows.length) print2(csv(rows, ["zone", "dataset", "enabled", "days", "hours", "page"]));
-  for (const r of rows.filter((r2) => !r2.enabled)) print2(`LIMITADO en ${r.zone}: sin ${r.dataset}. Los eventos de seguridad se ver\xE1n como una muestra, sin su volumen`);
-  for (const g of gapLines(gaps)) print2(`AVISO ${g}`);
-  return enabled && zones.some((z) => z.ok);
-}
-async function check2(print2) {
-  const org2 = configured();
-  const found = currentToken(org2.org);
-  if (!found) throw new UserError("No hay token. Ejecuta network login en tu terminal");
-  const to = new Date(Math.floor(Date.now() / 3e5) * 3e5 - 9e5);
-  const window2 = { from: new Date(to.getTime() - 9e5).toISOString(), to: to.toISOString() };
-  const state = {};
-  const lines2 = [];
-  for (const [i, zone] of org2.modules.network.config.zones.entries()) {
-    const source = cloudflare({ zones: [{ ...zone, name: `zona-${i + 1}` }] }, { token: () => found.token, dir: join20(home, "cache", `${org2.org}-red-comprobar`) });
-    for (const operation of Object.keys(networkOperations)) {
-      for (const extra of operation === "top" ? ["ip", "asn", "country", "host", "route", "client"].map((by) => ({ by })) : operation === "ray" ? [{ ray: "0000000000000000" }] : [{}]) {
-        const { rows, gaps } = await source.run(operation, { ...window2, base: shift(window2, 1), ...extra });
-        const name2 = "by" in extra ? `${operation} por ${extra.by}` : operation;
-        const failed = gaps.filter((g) => g.what === `${operation} en zona-${i + 1}` && !g.alternative && g.why !== "muestreo");
-        const detail = gaps.map((g) => `${g.why}: ${g.detail}`).join("; ");
-        lines2.push(`${failed.length ? "FALLA" : "OK"} zona-${i + 1} ${name2}: ${rows.length} filas${detail ? `. ${detail}` : ""}`);
-        state[name2] = { ok: !failed.length && (state[name2]?.ok ?? true), at: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), detail: failed[0]?.detail };
-      }
-    }
-  }
-  mkdirSync12(join20(home, "network"), { recursive: true, mode: 448 });
-  writeFileSync13(stateFile(org2.org), JSON.stringify(state, null, 1), { mode: 384 });
-  print2("Reporte para compartir. No trae el token, IP, dominios ni nombres de zona.");
-  for (const line2 of lines2) print2(line2);
-}
-function help2(org2) {
-  const state = readState(org2.org);
-  const mark = (name2) => {
-    const own = Object.entries(state).filter(([key]) => key === name2 || key.startsWith(`${name2} por `));
-    if (!own.length) return "sin validar";
-    return own.every(([, s]) => s.ok) ? `validada el ${own[0][1].at}` : `con fallas el ${own[0][1].at}`;
-  };
-  return [
-    "Todas llevan --from y --to en ISO-8601 con zona horaria. --days elige la l\xEDnea base: 1 o 7 d\xEDas antes. --zone limita a una zona.",
-    ...Object.entries(networkOperations).map(([name2, o]) => `${name2} ${[..."needs" in o ? o.needs.map((p) => `--${p}`) : [], ..."accepts" in o ? o.accepts.map((p) => `[--${p}]`) : []].join(" ")}: ${o.about} C\xF3mo leerla: ${o.read} L\xEDmite: ${o.limits} Estado: ${mark(name2)}.`)
-  ].join("\n");
-}
-async function askNetwork(args, print2) {
-  const option = { type: "string" };
-  const { values, positionals: [verb = "status"] } = parseArgs6({ args, allowPositionals: true, options: { from: option, to: option, host: option, route: option, ip: option, client: option, action: option, ray: option, by: option, days: { type: "string", default: "1" }, services: option, zone: option, extra: { type: "boolean", default: false } } });
-  switch (verb) {
-    case "status":
-      return void (process.exitCode = await status2(print2) ? 0 : 1);
-    case "login":
-      return login(print2);
-    case "logout":
-      return logout(print2);
-    case "check":
-      return check2(print2);
-    case "list":
-      return print2(help2(loadOrg()));
-    case "on": {
-      const { org: org3 } = configured();
-      if (!currentToken(org3)) throw new UserError("Falta el token. Ejecuta network login en tu terminal");
-      setNetwork(org3, { ...readConfig().network?.[org3], enabled: true });
-      return print2("M\xF3dulo de red activado en este equipo");
-    }
-    case "off": {
-      const { org: org3 } = configured();
-      setNetwork(org3, { ...readConfig().network?.[org3], enabled: false });
-      return print2("M\xF3dulo de red apagado. El token sigue en el llavero: b\xF3rralo con network logout y rev\xF3calo en Cloudflare si ya no lo usas");
-    }
-  }
-  const spec = networkOperations[verb];
-  if (!spec) throw new UserError(`No existe '${verb}'. Usa network list, status, login, check, on, off o logout`);
-  const org2 = loadOrg();
-  const source = network(org2, values.extra);
-  if (!source) throw new UserError("El m\xF3dulo de red est\xE1 apagado en este equipo. Declara que el borde no se consult\xF3: eso no significa que no hubo ataque");
-  const missing = spec.needs?.filter((p) => !values[p]);
-  if (missing?.length) throw new UserError(`Falta ${missing.map((p) => `--${p}`).join(", ")}`);
-  const extra = params2.filter((p) => values[p] && !spec.needs?.includes(p) && !spec.accepts?.includes(p));
-  if (extra.length) throw new UserError(`${verb} no usa ${extra.map((p) => `--${p}`).join(", ")}`);
-  if (!/^[1-9]\d?$/.test(values.days)) throw new UserError("--days debe ser un n\xFAmero de d\xEDas");
-  const window2 = readWindow(values.from, values.to, org2.budgets.max_window);
-  const query = { ...window2, ...Object.fromEntries(params2.map((p) => [p, values[p]]).filter(([, v]) => v)), base: spec.compares ? shift(window2, Number(values.days)) : void 0, services: values.services?.split(",") };
-  const { rows, gaps, cached: cached2 } = await source.run(verb, query);
-  const zone = org2.timezone;
-  const shown = rows.filter((r) => !values.zone || r.zone === values.zone).map((r) => ({ ...r, ...r.time ? { time: local(String(r.time), zone) } : {} }));
-  print2(`ventana: ${local(window2.from, zone)} a ${local(window2.to, zone)} | filas: ${shown.length}${cached2 ? " | de cach\xE9" : ""}`);
-  print2(csv(shown, Object.keys(spec.columns)));
-  if (gaps.length) print2(`no medido o con l\xEDmites:
-${gapLines(gaps).join("\n")}`);
-}
-
 // src/inspect.ts
 import { parseArgs as parseArgs7 } from "node:util";
 var codeUsage = `Todas llevan --service, que ya resuelve proyecto y repo. --at <commit> lee esa versi\xF3n; sin \xE9l, la rama por defecto.
@@ -18043,7 +18175,7 @@ var fold = (text3) => text3.normalize("NFD").replace(new RegExp("\\p{M}", "gu"),
 function patterns(names) {
   const sections2 = readFileSync18(file, "utf8").split(/^## /m).slice(1);
   const index = sections2.find((s) => s.startsWith("\xCDndice por se\xF1al"));
-  const wanted = names.join(" ").split(",").map((n2) => fold(n2.trim())).filter(Boolean);
+  const wanted = names.join(" ").split(",").map((n3) => fold(n3.trim())).filter(Boolean);
   if (!wanted.length) return `## ${index.trimEnd()}
 
 Ficha de cada uno: patterns "<patr\xF3n>, <patr\xF3n>"`;
@@ -18270,8 +18402,10 @@ function slices({ from, to }, minutes3) {
   const [start, end, step2] = [Date.parse(from), Date.parse(to), minutes3 * 6e4];
   return Array.from({ length: Math.ceil((end - start) / step2) }, (_, i) => ({ from: new Date(start + i * step2).toISOString(), to: new Date(Math.min(end, start + (i + 1) * step2)).toISOString() }));
 }
-function verdict(attacks, missing) {
+function verdict(attacks, missing, edge2) {
   if (attacks.length) return "ATAQUE";
+  if (edge2 === "contenido en el borde") return "ATAQUE, contenido en el borde. No lleg\xF3 a los servicios";
+  if (edge2 === "lleg\xF3 al origen") return "SOSPECHOSO: el borde dej\xF3 pasar un pico que los servicios no muestran como ataque";
   if (missing.length) return "NO REVISADO, salvo que una secci\xF3n muestre un ataque";
   return "SIN SE\xD1ALES, salvo que una secci\xF3n muestre algo distinto de escaneos rechazados o errores del tr\xE1fico leg\xEDtimo";
 }
@@ -18282,11 +18416,11 @@ async function scan(args) {
   const { org: org2, team: team2, budgets } = context2;
   const window2 = readWindow(values.from, values.to, budgets.max_window);
   const zone = org2.timezone;
-  const { id, dir, source, missing, cost, take, finish, alike } = record(telemetry(org2), context2, window2, void 0, "revisi\xF3n");
+  const { id, dir, source, missing, cost, take, finish, alike, border } = record(telemetry(org2), context2, window2, void 0, "revisi\xF3n");
   const suffix = org2.naming?.workload_suffix ?? "";
   const plain2 = (name2) => suffix && name2.endsWith(suffix) ? name2.slice(0, -suffix.length) : name2;
   const entry = team2.services.filter((s) => org2.entry_layers?.includes(s.layer)).map((s) => s.name).join(",");
-  async function judge() {
+  async function judge2() {
     const reports2 = [];
     const parts = slices(window2, 30);
     for (let i = 0; i < parts.length; i += 4) {
@@ -18303,15 +18437,17 @@ async function scan(args) {
   }
   const whole2 = ["auth-errors", "images", "node-access", "load-balancers", "network-spikes", "cpu-spikes"];
   const [{ reports }, routes, clients, probes2, ...rest] = await Promise.all([
-    judge(),
+    judge2(),
     entry ? take("routes", { services: entry }) : [],
     entry ? take("clients", { services: entry }) : [],
     Promise.all(slices(window2, 60).map((part, i) => take("probing", {}, part, `probing-${i + 1}`))).then((all) => all.flat()),
     ...whole2.map((name2) => take(name2, {}))
   ]);
-  const strongest = [...reports.flatMap((r) => r.attacks)].sort((a, b) => b.total - a.total);
-  const attacks = strongest.filter((a, i) => strongest.findIndex((o) => o.service === a.service && o.endpoint === a.endpoint) === i);
+  const strongest2 = [...reports.flatMap((r) => r.attacks)].sort((a, b) => b.total - a.total);
+  const attacks = strongest2.filter((a, i) => strongest2.findIndex((o) => o.service === a.service && o.endpoint === a.endpoint) === i);
   const followed = (await Promise.all(attacks.slice(0, 2).map((attack, i) => follow(attack, i, take, window2, plain2(attack.service), zone)))).flat();
+  const activity2 = followed.find(([title]) => title.startsWith("actividad real"))?.[1][0];
+  const atEdge = await border(Promise.resolve({ attacks, measured: reports.length > 0, started: activity2 && new Date(String(activity2.first)).toISOString(), route: attacks[0] && routes.find((r) => r.service === attacks[0].service)?.route, zones: attacks[0] ? zonesOf(org2, plain2(attacks[0].service)) : [] }));
   const slow = reports.flatMap((r) => r.slow_dependencies);
   const auth = rest[0].filter((r) => number2(r.total) >= 20 && number2(r.total) > number2(r.base) * 2);
   const sections2 = [
@@ -18322,18 +18458,19 @@ async function scan(args) {
     ["auth-errors", auth],
     ...whole2.slice(1).map((name2, i) => [name2, rest[i + 1].slice(0, 10)])
   ];
-  const marks = fingerprint(attacks.map((a) => ({ type: "ataque", role: "origen posible", where: `${a.service}, ${a.endpoint}` })), []);
+  const marks = fingerprint(attacks.map((a) => ({ type: "ataque", role: "origen posible", where: `${a.service}, ${a.endpoint}` })).concat(atEdge?.cause ? [{ type: "ataque", role: "origen posible", where: atEdge.cause.where }] : []), []);
   const past = await alike(marks);
   const text3 = [
     `evidencia ${id} | ${local(window2.from, zone)} a ${local(window2.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
-    `resultado: ${verdict(attacks, missing)}`,
-    ...status(followed),
-    `revisado: ${Math.max(0, ...reports.map((r) => r.reviewed.services))} servicios y ${reports.reduce((n2, r) => n2 + r.reviewed.requests, 0)} requests, frente a ${[...new Set(reports.flatMap((r) => r.compared_with))].join(" y ") || "nada"}`,
+    `resultado: ${verdict(attacks, missing, atEdge?.state)}`,
+    ...status2(followed),
+    `revisado: ${Math.max(0, ...reports.map((r) => r.reviewed.services))} servicios y ${reports.reduce((n3, r) => n3 + r.reviewed.requests, 0)} requests, frente a ${[...new Set(reports.flatMap((r) => r.compared_with))].join(" y ") || "nada"}`,
     `## ataques
 ${attacks.length ? (0, import_yaml9.stringify)(attacks, { lineWidth: 0 }).trimEnd() : "ninguno"}`,
     ...slow.length ? [`## dependencias lentas
 ${(0, import_yaml9.stringify)(slow.slice(0, 3), { lineWidth: 0 }).trimEnd()}`] : [],
     ...seen(past),
+    ...borderText(atEdge, zone),
     ...sections2.filter(([, rows]) => rows.length).map(([title, rows]) => `## ${title}
 ${csv(rows, Object.keys(rows[0]))}`),
     `## revisado y sin nada an\xF3malo
@@ -18533,7 +18670,7 @@ function addOrg(source) {
     renameSync(temp, dir);
     registerOrg(org2, dir);
   } finally {
-    rmSync5(temp, { recursive: true, force: true });
+    rmSync6(temp, { recursive: true, force: true });
   }
 }
 function sync(dir) {
@@ -18674,7 +18811,7 @@ async function setup() {
   const { telemetry: telemetry2, code: code2 } = org2.modules;
   const mode = { check: flags.check, skipLogin: flags["skip-login"] };
   const link2 = (m) => connect(m.name, access[m.name], m.config, mode, print);
-  const edge = uses2.includes("network") && await status2(print).catch((error) => {
+  const edge2 = uses2.includes("network") && await status(print).catch((error) => {
     if (!(error instanceof UserError)) throw error;
     print(`== red
 FALTA: ${error.message}`);
@@ -18683,7 +18820,7 @@ FALTA: ${error.message}`);
   const measured = uses2.some((u) => u !== "network") && telemetry2 !== void 0 && link2(telemetry2);
   const readable = uses2.includes("bugs") && code2 !== void 0 && link2(code2);
   if (flags.diagrams === "yes") ensureDrawer(flags.check, print);
-  const ready = uses2.filter((u) => u === "network" ? edge : measured && (u === "attacks" || readable));
+  const ready = uses2.filter((u) => u === "network" ? edge2 : measured && (u === "attacks" || readable));
   if (ready.join() === "network") print("Solo red: ver\xE1s qu\xE9 pas\xF3 en el borde. El impacto en los servicios queda sin medir");
   else if (!uses2.includes("bugs")) print("Sin acceso al c\xF3digo: en un ataque, la vulnerabilidad queda sin confirmar");
   print(`Listo para: ${ready.join(", ") || "nada"}`);

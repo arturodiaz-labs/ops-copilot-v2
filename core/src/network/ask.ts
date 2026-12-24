@@ -195,7 +195,7 @@ export async function askNetwork(args: string[], print: (text: string) => void):
   const spec = (networkOperations as Record<string, { needs?: NetworkParam[]; accepts?: NetworkParam[]; compares?: boolean; columns: Record<string, unknown> }>)[verb];
   if (!spec) throw new UserError(`No existe '${verb}'. Usa network list, status, login, check, on, off o logout`);
   const org = loadOrg();
-  const source = network(org, values.extra);
+  const source = network(org, { extra: values.extra });
   if (!source) throw new UserError("El módulo de red está apagado en este equipo. Declara que el borde no se consultó: eso no significa que no hubo ataque");
   const missing = spec.needs?.filter((p) => !values[p]);
   if (missing?.length) throw new UserError(`Falta ${missing.map((p) => `--${p}`).join(", ")}`);
@@ -203,10 +203,10 @@ export async function askNetwork(args: string[], print: (text: string) => void):
   if (extra.length) throw new UserError(`${verb} no usa ${extra.map((p) => `--${p}`).join(", ")}`);
   if (!/^[1-9]\d?$/.test(values.days)) throw new UserError("--days debe ser un número de días");
   const window = readWindow(values.from, values.to, org.budgets.max_window);
-  const query: NetworkQuery = { ...window, ...Object.fromEntries(params.map((p) => [p, values[p]]).filter(([, v]) => v)), base: spec.compares ? shift(window, Number(values.days)) : undefined, services: values.services?.split(",") };
+  const query: NetworkQuery = { ...window, ...Object.fromEntries(params.map((p) => [p, values[p]]).filter(([, v]) => v)), base: spec.compares ? shift(window, Number(values.days)) : undefined, services: values.services?.split(","), zone: values.zone };
   const { rows, gaps, cached } = await source.run(verb as NetworkOperation, query);
   const zone = org.timezone as string;
-  const shown = rows.filter((r) => !values.zone || r.zone === values.zone).map((r) => ({ ...r, ...(r.time ? { time: local(String(r.time), zone) } : {}) }));
+  const shown = rows.map((r) => ({ ...r, ...(r.time ? { time: local(String(r.time), zone) } : {}) }));
   print(`ventana: ${local(window.from, zone)} a ${local(window.to, zone)} | filas: ${shown.length}${cached ? " | de caché" : ""}`);
   print(csv(shown, Object.keys(spec.columns)));
   if (gaps.length) print(`no medido o con límites:\n${gapLines(gaps).join("\n")}`);

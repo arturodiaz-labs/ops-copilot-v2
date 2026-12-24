@@ -157,7 +157,7 @@ export function cloudflare(config: CloudflareConfig, deps: Deps): Network {
 
   async function one(operation: NetworkOperation, query: NetworkQuery, zone: Zone): Promise<NetworkResult> {
     const { columns, compares } = networkOperations[operation] as { columns: Record<string, any>; compares?: boolean };
-    const key = [operation, zone.id, query];
+    const key = [operation, zone.id, { ...query, zone: undefined, services: undefined }];
     const saved = stored<NetworkResult>(key, Date.parse(query.to) > now() - settled ? 60_000 : 7 * dayMs);
     if (saved) return { ...saved, cached: true };
 
@@ -208,7 +208,8 @@ export function cloudflare(config: CloudflareConfig, deps: Deps): Network {
     return result;
   }
 
-  function zonesFor({ host, services }: NetworkQuery): Zone[] {
+  function zonesFor({ host, services, zone }: NetworkQuery): Zone[] {
+    if (zone) return config.zones.filter((z) => z.name === zone);
     if (host) {
       const own = config.zones.filter((z) => z.hosts?.some((h) => host === h || host.endsWith(`.${h}`)));
       if (own.length) return own;
@@ -226,7 +227,7 @@ export function cloudflare(config: CloudflareConfig, deps: Deps): Network {
         if (!(error instanceof NetworkError)) throw error;
         return { rows: [], gaps: [{ what: `${operation} en ${zone.name}`, why: error.why, detail: error.message }], sampled: 0, cached: false } as NetworkResult;
       })));
-      return { rows: all.flatMap((r) => r.rows), gaps: all.flatMap((r) => r.gaps), sampled: Math.max(...all.map((r) => r.sampled)), cached: all.every((r) => r.cached) };
+      return { rows: all.flatMap((r) => r.rows), gaps: all.flatMap((r) => r.gaps), sampled: Math.max(0, ...all.map((r) => r.sampled)), cached: all.every((r) => r.cached) };
     },
     async capabilities() {
       const gaps: Gap[] = [];

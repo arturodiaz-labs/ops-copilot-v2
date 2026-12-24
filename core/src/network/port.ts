@@ -1,10 +1,10 @@
 import { UserError } from "../home.ts";
 import type { Kind, Row, Window } from "../telemetry/port.ts";
 
-export type Why = "plan" | "permiso" | "plan o permiso" | "muestreo" | "retención" | "error temporal" | "presupuesto" | "cambio de esquema" | "límite de la fuente" | "sin dato";
+export type Why = "plan" | "permiso" | "plan o permiso" | "muestreo" | "retención" | "error temporal" | "presupuesto" | "cambio de esquema" | "límite de la fuente" | "header ausente" | "sin dato";
 export type Gap = { what: string; why: Why; detail: string; alternative?: string };
 export type NetworkParam = "host" | "route" | "ip" | "client" | "action" | "ray" | "by";
-export type NetworkQuery = Window & Partial<Record<NetworkParam, string>> & { base?: Window; services?: string[] };
+export type NetworkQuery = Window & Partial<Record<NetworkParam, string>> & { base?: Window; services?: string[]; zone?: string };
 export type NetworkResult = { rows: Row[]; gaps: Gap[]; sampled: number; cached: boolean };
 type Operation = { about: string; read: string; limits: string; needs?: NetworkParam[]; accepts?: NetworkParam[]; compares?: boolean; columns: Record<string, Kind> };
 

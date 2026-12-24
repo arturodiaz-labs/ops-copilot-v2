@@ -44,13 +44,13 @@ export function telemetry(org: Org): Telemetry {
   return meteredTelemetry(record ? recorder(live, caseDir(record)) : cached(live, join(home, "cache", org.org)));
 }
 
-export function network(org: Org, extra = false): Network | undefined {
+export function network(org: Org, { extra = false, fresh = false } = {}): Network | undefined {
   const { OPS_COPILOT_CASE: replay } = process.env;
   if (replay) return recordedNetwork(caseDir(replay));
   const module = org.modules.network;
   if (!module || !readConfig().network?.[org.org]?.enabled) return;
   const token = () => currentToken(org.org)?.token ?? (() => { throw new UserError(`No hay un token de red guardado. Ejecuta network login en tu terminal, o define ${variable}`); })();
-  return meteredNetwork(cloudflare(module.config, { token, dir: join(home, "cache", `${org.org}-red`), spend: budget(module.config, extra) }));
+  return meteredNetwork(cloudflare(module.config, { token, dir: join(home, "cache", `${org.org}-red`), spend: budget(module.config, extra, fresh) }));
 }
 
 export function code(org: Org): Code {

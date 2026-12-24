@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { parse, stringify } from "yaml";
@@ -20,7 +20,7 @@ export type Diagnosis = {
   attack?: { pattern: string; status: string; exposed: string; accounts: string; vulnerability: string }; known_issue?: string; similar_case?: string; drift?: string;
   business: { what: string; status: string; who: string; why: string; doing: string; customers: string; owner: string }; diagram?: string;
 };
-export type Context = { sections: string[]; missing: string[] };
+export type Context = { sections: string[]; missing: string[]; gaps?: { why: string }[] };
 
 const retries = 2;
 const attacked = (d: Diagnosis) => d.type === "ataque" || d.type === "mixto";
@@ -30,7 +30,7 @@ export const unavailable = (gap: string) => /no disponible en esta organización
 export const readSpecOf = (d: Diagnosis, window: string) =>
   readSpec([`type: ${attacked(d) ? "ataque" : "falla"}`, `title: ${d.title}`, `window: ${window}`, `cause: ${d.cause.summary.replace(/\s+/g, " ")}`, `confidence: ${d.confidence}`, d.diagram].join("\n"));
 
-export function review(data: unknown, { sections, missing }: Context): string[] {
+export function review(data: unknown, { sections, missing, gaps = [] }: Context): string[] {
   const errors = check("diagnosis", data);
   if (errors.length) return errors;
   const d = data as Diagnosis;
@@ -41,7 +41,8 @@ export function review(data: unknown, { sections, missing }: Context): string[] 
   if (d.confidence === "alta" && relevant.length) errors.push(`confidence: no puede ser alta si '${relevant[0].what}' afecta una conclusión. Bájala, o quita affects si no la cambia`);
   if (d.confidence === "alta" && d.contradictions?.length) errors.push("confidence: no puede ser alta con contradicciones sin resolver");
   if (d.confidence === "alta" && d.cause.type === "sin determinar") errors.push("confidence: no puede ser alta sin una causa");
-  const known = [...sections, "triage", "slow_dependencies", "estado del ataque", "qué se degradó", "causas candidatas", "codigo", "casos parecidos", "persona"];
+  if (d.missing.some((m) => m.why === "plan") && !gaps.some((g) => g.why === "plan")) errors.push("missing: la evidencia no confirma que sea por el plan. Usa plan o permiso, o la causa que muestra la evidencia");
+  const known = [...sections, "borde", "línea de tiempo", "triage", "slow_dependencies", "estado del ataque", "qué se degradó", "causas candidatas", "codigo", "casos parecidos", "persona"];
   for (const [i, { source }] of d.facts.entries()) if (!known.some((s) => source.toLowerCase().includes(s.toLowerCase()))) errors.push(`facts.${i}.source: '${source}' no está en la evidencia. Usa una de estas: ${known.join(", ")}`);
   const told = JSON.stringify(d.missing).toLowerCase();
   for (const gap of missing.filter((g) => !unavailable(g))) if (!told.includes(nameOf(gap).toLowerCase())) errors.push(`missing: falta reportar '${nameOf(gap)}'. La evidencia dice: ${gap}`);
@@ -98,7 +99,7 @@ export function saveDiagnosis(args: string[], input: () => string): string {
   let errors: string[];
   try {
     data = parse(text) as Diagnosis;
-    errors = review(data, { sections: sectionsOf(dir).split(", "), missing: gaps });
+    errors = review(data, { sections: sectionsOf(dir).split(", "), missing: gaps, gaps: meta.gaps });
   } catch (error) {
     errors = [`No es YAML válido: ${(error as Error).message.split("\n")[0]}. Pon entre comillas los textos con dos puntos`];
   }
@@ -109,6 +110,7 @@ export function saveDiagnosis(args: string[], input: () => string): string {
     throw new UserError(`El diagnóstico no es válido. Corrige y repite el comando completo (quedan ${retries - used - 1 || "0"} correcciones; después se guarda sin validar):\n${errors.map((e) => `- ${e}`).join("\n")}`);
   }
 
+  if (!errors.length) rmSync(tries, { force: true });
   const usable = !check("diagnosis", data).length;
   const body = usable ? render(data!, meta, window, gaps.filter(unavailable)) : `# Diagnóstico sin validar\n\n${text}`;
   const warning = errors.length ? `> **No validado.** El formato no cumple el contrato, revísalo antes de usarlo:\n${errors.map((e) => `> - ${e}`).join("\n")}\n\n` : "";
