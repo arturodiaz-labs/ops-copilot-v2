@@ -1,10 +1,9 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { UserError } from "../home.ts";
-import type { Access } from "../setup.ts";
+import type { Access, Run } from "../setup.ts";
 import type { Code, Commit } from "./port.ts";
 
-const exec = promisify(execFile);
 const api = "api-version=7.1";
 const resource = "499b84ac-1321-427f-aa17-267ca6975798";
 
@@ -14,7 +13,7 @@ export const azureDevopsAccess: Access = {
   login: ({ tenant }) => ["az", "login", "--tenant", tenant, "--allow-no-subscriptions"],
 };
 
-export function azureDevops(config: Record<string, string>): Code {
+export function azureDevops(config: Record<string, string>, exec: Run = promisify(execFile)): Code {
   let token: Promise<string> | undefined;
 
   async function login(): Promise<string> {

@@ -1,12 +1,11 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { UserError } from "../home.ts";
-import type { Access } from "../setup.ts";
+import type { Access, Run } from "../setup.ts";
 import { groupSignatures, type OperationName, type Query, type Result, type Row, type Telemetry, type Window } from "./port.ts";
 
 type Config = Record<string, string>;
 
-const exec = promisify(execFile);
 const text = (value: string) => JSON.stringify(value);
 const list = (values: string[]) => `array(${values.map(text).join(", ")})`;
 const field = (name: string) => `\`${name.replaceAll("`", "")}\``;
@@ -277,7 +276,7 @@ export const dynatraceAccess: Access = {
 
 const needsClient: OperationName[] = ["endpoints", "routes", "clients", "probing", "ip-concentration", "legit-impact", "trail", "enumeration"];
 
-export function dynatrace(config: Config, security: Query["security"]): Telemetry {
+export function dynatrace(config: Config, security: Query["security"], exec: Run = promisify(execFile)): Telemetry {
   const known = queries(config);
   const supports = (operation: OperationName) => {
     if (!known[operation]) return false;

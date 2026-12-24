@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
-import { chmodSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { csv, local, readWindow, shift } from "../src/ask.ts";
 import { mask, maskRows, maskSecrets } from "../src/mask.ts";
+import { azureDevops } from "../src/code/azure-devops.ts";
 import { access, codeModules, language, telemetryModules } from "../src/modules.ts";
 import { moduleSchemas } from "../src/schema.ts";
 import { cast, groupSignatures, operations, segments, type Operation, type OperationName, type Query, type Telemetry } from "../src/telemetry/port.ts";
-import { podState } from "../src/telemetry/dynatrace.ts";
+import { dynatrace, podState } from "../src/telemetry/dynatrace.ts";
+import type { Run } from "../src/setup.ts";
 import { recorded, recorder } from "../src/telemetry/recorded.ts";
 
 const names = Object.keys(operations) as OperationName[];
@@ -19,21 +21,17 @@ const query: Query = {
   security: { auth_workload: "login", auth_system: "keycloak", trusted_images: ["registry.example/"] },
 };
 
-const bin = mkdtempSync(join(tmpdir(), "modules-"));
-const log = join(bin, "args.json");
 const object = JSON.stringify({ status: { phase: "Running", startTime: window.from, containerStatuses: [{ restartCount: 2, state: {}, lastState: { terminated: { reason: "OOMKilled", exitCode: 137, finishedAt: window.from } } }] } });
 const row = { ...Object.fromEntries(names.flatMap((n) => Object.entries(columnsOf(n))).sort(([, a], [, b]) => Number(a === "number") - Number(b === "number")).map(([c, kind]) => [c, kind === "number" ? 5 : kind === "time" ? window.from : "x"])), service: "api-svc", object };
-writeFileSync(join(bin, "dtctl"), `#!${process.execPath}
-require("node:fs").writeFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)));
-console.log(JSON.stringify({ records: [${JSON.stringify(row)}], metadata: { scannedBytes: 2e9, notifications: [{ notificationType: "SCAN_LIMIT_GBYTES" }] } }));
-`);
-writeFileSync(join(bin, "az"), `#!${process.execPath}\nconsole.log("token-de-prueba");\n`);
-for (const file of ["dtctl", "az"]) chmodSync(join(bin, file), 0o755);
-process.env.PATH = `${bin}:${process.env.PATH}`;
-const sent = () => JSON.parse(readFileSync(log, "utf8")) as string[];
+let sent: string[] = [];
+const dtctl: Run = async (command, args) => {
+  assert.equal(command, "dtctl");
+  sent = args;
+  return { stdout: JSON.stringify({ records: [row], metadata: { scannedBytes: 2e9, notifications: [{ notificationType: "SCAN_LIMIT_GBYTES" }] } }) };
+};
 
 const config = { context: "acme", environment: "https://acme.example.com", error_filter: "true", client_ip_field: "ip", user_agent_field: "ua", owner_tag_prefix: "owner:", person_pattern: "LD:person" };
-const live = telemetryModules.dynatrace(config, query.security);
+const live = dynatrace(config, query.security, dtctl);
 const recordings = mkdtempSync(join(tmpdir(), "caso-"));
 
 async function battery(source: Telemetry): Promise<void> {
@@ -68,7 +66,7 @@ test("los casos grabados cumplen el mismo contrato", async () => {
 test("la consulta pide todas las columnas del contrato, con tope y sin salir de las comillas", async () => {
   for (const name of names.filter((n) => n !== "pods" && n !== "error-signatures")) {
     await live.run(name, { ...query, workloads: ['a") | fields x //'] });
-    const [, dql, ...rest] = sent();
+    const [, dql, ...rest] = sent;
     for (const column of Object.keys(columnsOf(name))) assert.match(dql, new RegExp(`\\b${column}\\b`), `${name} no pide ${column}`);
     assert.doesNotMatch(dql, /[^\\]"\) \| fields x/);
     if (name === "dependencies") assert.match(dql, /!= "CONNECT"/);
@@ -144,7 +142,7 @@ test("el módulo de código solo lee y resuelve la versión desplegada", async (
       : url.includes("includeContent") ? { content: "hola" } : { value: [{ name: "r" }] };
     return Response.json(body);
   });
-  const code = codeModules["azure-devops"]({ organization: "acme", tenant: "t", build_id_pattern: "build-(\\d+)" });
+  const code = azureDevops({ organization: "acme", tenant: "t", build_id_pattern: "build-(\\d+)" }, async () => ({ stdout: "token-de-prueba\n" }));
   assert.deepEqual(await code.repos("P"), ["r"]);
   assert.equal((await code.version("P", "1.0-build-77")).commit, "abc");
   assert.deepEqual(await code.files("P", "r", "abc"), ["src/a.ts"]);

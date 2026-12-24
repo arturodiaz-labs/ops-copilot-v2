@@ -1,7 +1,8 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, type ExecFileOptions } from "node:child_process";
 
 export type Command = [string, ...string[]];
 type Tool = { command: string; brew: string; windows: Command; url: string };
+export type Run = (command: string, args: string[], options: ExecFileOptions) => Promise<{ stdout: string }>;
 export type Access = {
   tools: Tool[];
   ready(config: Record<string, string>): Command;
