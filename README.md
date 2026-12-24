@@ -808,6 +808,7 @@ Los límites van en `budgets` de `org.yaml`:
 
 - **Solo lectura.** Las operaciones de telemetría y de código no modifican nada.
 - **Enmascarado.** El código oculta documentos, teléfonos, correos, tarjetas, tokens, OTP e IP públicas antes de que el modelo los vea. **No reconoce nombres ni direcciones.**
+- **La skill de `dtctl` no hace falta.** El plugin arma y ejecuta las consultas. Con esa skill instalada, el modelo podría usar `dtctl` por su cuenta, sin enmascarado ni límites. El plugin le indica que no lo haga, pero no lo bloquea.
 - **Identificadores internos.** Los ids de traza y los UUID no se ocultan, y quedan en los casos.
 - **Personas al mando.** Los parches, comandos y SQL son propuestas.
 - **Credenciales.** Las guarda cada herramienta. Nunca se piden en el chat ni van en los archivos.

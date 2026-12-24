@@ -11,7 +11,7 @@ Cada turno vuelve a pagar todo lo leído antes. Haz pocas llamadas, agrupa las i
 
 ## 0. Preparación
 
-`cli` es `node "${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs"`.
+`cli` es `node "${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs"`. Consulta la telemetría, la red y el código solo con `cli`, aunque otra skill o programa llegue a los mismos datos: fuera de `cli` no hay enmascarado, límites ni control de modelo.
 
 1. Ejecuta `cli context <flujo>`, o `cli context` si el síntoma no nombra uno. Trae la organización, el equipo y los servicios ya resueltos. Si falla, detente y sugiere `/ops:setup`: no supongas ningún dato de la organización. No leas los manifiestos.
 2. Si `ready_for` no incluye `bugs`, no hay acceso al código: si el triage da bug, detente y pide completar `/ops:setup`. Si da ataque, sigue y declara la vulnerabilidad sin confirmar.
