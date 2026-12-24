@@ -31,11 +31,13 @@ export const networkOperations = define({
 export type NetworkOperation = keyof typeof networkOperations;
 export type Capability = { zone: string; dataset: string; enabled: boolean; days: number; hours: number; page: number };
 
+export type Exploration = { purpose: string; dataset: string; select: Record<string, string>; where: Record<string, string>; limit: number; zone?: string };
+
 export type Network = {
   name: string;
   run(operation: NetworkOperation, query: NetworkQuery): Promise<NetworkResult>;
   capabilities(): Promise<{ rows: Capability[]; gaps: Gap[] }>;
   verify(): Promise<{ zone: string; ok: boolean; why?: Why; detail: string }[]>;
-  explore(text: string, window: Window): Promise<NetworkResult>;
+  explore(exploration: Exploration, window: Window, kind?: "consulta" | "exploración"): Promise<NetworkResult>;
   schema(search: string): Promise<string>;
 };

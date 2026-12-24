@@ -1,3 +1,4 @@
+import networkQuery from "./schemas/network-query.json" with { type: "json" };
 import org from "./schemas/org.json" with { type: "json" };
 import team from "./schemas/team.json" with { type: "json" };
 import dynatrace from "./schemas/dynatrace.json" with { type: "json" };
@@ -33,6 +34,7 @@ export const diagnosisSchema = diagnosis as Schema;
 export const caseSchema = caseFile as Schema;
 export const postmortemSchema = postmortem as Schema;
 export const pricesSchema = prices as Schema;
+export const networkQuerySchema = networkQuery as Schema;
 export const moduleSchemas: Record<string, Record<string, Schema>> = {
   telemetry: { dynatrace: dynatrace as Schema },
   code: { "azure-devops": azureDevops as Schema },

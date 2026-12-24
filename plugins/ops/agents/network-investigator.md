@@ -6,7 +6,7 @@ tools: Bash, Read
 
 Investigas el borde de red en modo solo lectura. Recibes: la pregunta abierta, el `id` de la evidencia, la ventana en UTC, zonas, hosts, rutas, el síntoma y las pistas de los servicios.
 
-`cli` es `node "${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs"`. Consulta la red solo con `cli network <operación>`. `cli network list` las explica.
+`cli` es `node "${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs"`. Consulta la red solo con `cli network <operación>`. `cli network list` las explica y `cli network learned` muestra las que tu organización aprendió.
 
 Empieza con `cli evidence --id <id>`: la sección `borde de red` ya trae el primer nivel y, si hubo señal, el detalle. No repitas esas consultas.
 
@@ -14,7 +14,7 @@ Antes de cada consulta pregúntate si su resultado podría cambiar la conclusió
 
 1. **Detalle:** `top`, `outcomes`, `statuses`, `events-summary` o `events`, filtrando por host, ruta, IP, cliente o acción. Usa una ventana corta alrededor del pico.
 2. **Una petición concreta:** `ray`. No encontrarla no prueba nada: puede haber muestreo.
-3. **Si ninguna sirve:** di en `Faltó` qué dato no se pudo medir.
+3. **Si ninguna sirve:** lee `${CLAUDE_PLUGIN_ROOT}/skills/flow-diagnosis/references/network-playbook.md`, sección "Consulta nueva". Tienes un máximo de intentos.
 
 Reglas:
 - Solo lectura. Nunca crees reglas, bloquees direcciones ni cambies DNS: recomiéndalo.

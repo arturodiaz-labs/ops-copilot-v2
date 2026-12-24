@@ -50,5 +50,5 @@ export const meteredCode = (inner: Code): Code => Object.fromEntries(Object.entr
 export const meteredNetwork = (inner: Network): Network => ({
   ...inner,
   run: (operation, query) => metered(networkSource, operation, () => inner.run(operation, query), (r) => ({ cached: r.cached })),
-  explore: (text, window) => metered(networkSource, "exploración", () => inner.explore(text, window)),
+  explore: (exploration, window, kind) => metered(networkSource, "exploración", () => inner.explore(exploration, window, kind)),
 });

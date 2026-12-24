@@ -58,6 +58,7 @@ export function storeCase(evidence: string, header: Header, files: Record<string
   if (before.status === "propuesto") writeCase({ ...before, ...header });
   const source = evidences().some((e) => e.id === evidence) ? evidenceDir(evidence) : undefined;
   if (source && existsSync(join(source, "operations"))) cpSync(join(source, "operations"), join(folder, "operations"), { recursive: true });
+  if (source && existsSync(join(source, "consultas.yaml"))) copyFileSync(join(source, "consultas.yaml"), join(folder, "consultas.yaml"));
   for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text);
   return [`caso: ${folder}`, ...Object.keys(files).filter((f) => !f.endsWith(".yaml")).map((f) => `${f.startsWith("diagrama") ? "diagrama" : "diagnóstico"}: ${join(folder, f)}`), publishCase(id)].join("\n");
 }
