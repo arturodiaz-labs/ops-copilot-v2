@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 import { stringify } from "yaml";
 import { local } from "./ask.ts";
 import { draw, readSpec } from "./diagram.ts";
-import { evidenceDir, evidences, type Meta } from "./evidence.ts";
+import { evidenceDir, evidences, type Meta } from "./evidence-store.ts";
 import { orgDir, slug, UserError } from "./home.ts";
 import { load, loadOrg } from "./manifest.ts";
 import { mask } from "./mask.ts";

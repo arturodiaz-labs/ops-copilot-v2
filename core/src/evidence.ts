@@ -7,13 +7,13 @@ import { assess } from "./assess.ts";
 import { csv, local, measure, readWindow, setting, shift, tally, type Params } from "./ask.ts";
 import { allCases } from "./cases.ts";
 import { causes, slowProviders, type Measures } from "./causes.ts";
+import { evidenceDir, root, sectionsOf, type Meta } from "./evidence-store.ts";
 import { facts, type Suspect } from "./facts.ts";
-import { home, slug, UserError } from "./home.ts";
+import { slug, UserError } from "./home.ts";
 import { target, type Org } from "./manifest.ts";
 import { edgeOnly, language, network, telemetry } from "./modules.ts";
-import { gapLines } from "./network/ask.ts";
 import { edge, type Edge, type Services } from "./network/edge.ts";
-import type { Gap } from "./network/port.ts";
+import { gapLines, type Gap } from "./network/port.ts";
 import { recordNetwork } from "./network/recorded.ts";
 import { fingerprint, similar } from "./similar.ts";
 import { recorder } from "./telemetry/recorded.ts";
@@ -21,7 +21,6 @@ import { session } from "./usage.ts";
 import { operations, segments, cast, type OperationName, type Row, type Telemetry, type Window } from "./telemetry/port.ts";
 import type { AttackSignal } from "./triage.ts";
 
-const root = join(home, "evidence");
 const number = (value: unknown) => Number(value ?? 0);
 const quarter = 15 * 60_000;
 const hour = 3_600_000;
@@ -56,19 +55,6 @@ export const digest: Partial<Record<OperationName, (rows: Row[]) => Row[]>> = {
   trail: (rows) => rows.slice(0, 15),
   "legit-impact": (rows) => rows.slice(0, 12),
 };
-
-export const sectionsOf = (dir: string) => readdirSync(dir).filter((f) => f.endsWith(".txt")).map((f) => f.replace(/\.txt$/, "")).filter((f) => f !== "resumen").join(", ");
-
-export type Meta = Window & { team: string; flow?: string; gb: number; started?: string; fingerprint: string[]; missing?: string[]; org?: string; session?: string; at?: number; kind?: string; attack?: boolean; gaps?: Gap[] };
-
-export function evidenceDir(id: string): string {
-  const dir = join(root, slug(id, "el id de la evidencia"));
-  if (!existsSync(dir)) throw new UserError(`No existe la evidencia '${id}'. Se guarda 7 días`);
-  return dir;
-}
-
-export const evidences = (): { id: string; meta: Meta }[] =>
-  (existsSync(root) ? readdirSync(root) : []).filter((id) => existsSync(join(root, id, "meta.json"))).map((id) => ({ id, meta: JSON.parse(readFileSync(join(root, id, "meta.json"), "utf8")) as Meta }));
 
 function show(id: string, section?: string): string {
   const dir = evidenceDir(id);

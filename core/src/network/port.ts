@@ -3,6 +3,8 @@ import type { Kind, Row, Window } from "../telemetry/port.ts";
 
 export type Why = "plan" | "permiso" | "plan o permiso" | "muestreo" | "retención" | "error temporal" | "presupuesto" | "cambio de esquema" | "límite de la fuente" | "header ausente" | "sin dato";
 export type Gap = { what: string; why: Why; detail: string; alternative?: string };
+export const gapLines = (gaps: Gap[]) => gaps.map((g) => `${g.what}: ${g.why}. ${g.detail}${g.alternative ? `. Se usó ${g.alternative}` : ""}`);
+export type Zone = { name: string; id: string; hosts?: string[]; services?: string[] };
 export type NetworkParam = "host" | "route" | "ip" | "client" | "action" | "ray" | "by";
 export type NetworkQuery = Window & Partial<Record<NetworkParam, string>> & { base?: Window; services?: string[]; zone?: string };
 export type NetworkResult = { rows: Row[]; gaps: Gap[]; sampled: number; cached: boolean };

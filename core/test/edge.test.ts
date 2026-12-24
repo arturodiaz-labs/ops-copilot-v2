@@ -95,7 +95,10 @@ function replay(name: string, change?: (home: string, operations: string) => voi
   const run = (args: string[]) => spawnSync(process.execPath, [join(import.meta.dirname, "../src/cli.ts"), ...args, "--from", span.from, "--to", span.to], { encoding: "utf8", env: { ...process.env, OPS_COPILOT_HOME: home, OPS_COPILOT_CASE: name, OPS_COPILOT_KEYCHAIN: "off" } });
   return { home, run };
 }
-const withoutNetwork = (_: string, operations: string) => { for (const f of readdirSync(operations).filter((f) => f.startsWith("network-"))) rmSync(join(operations, f)); };
+const withoutNetwork = (_: string, operations: string) => {
+  for (const f of readdirSync(operations).filter((f) => f.startsWith("network-"))) rmSync(join(operations, f));
+  for (const operation of ["network", "network-spikes"]) writeFileSync(join(operations, `${operation}-servicios.json`), JSON.stringify({ operation, key: {}, window: span, result: { rows: [], scanned_gb: 0, incomplete: false } }));
+};
 
 test("la evidencia y la revisión incluyen el borde, y sin red salen como antes", () => {
   const contained = replay("ataque-contenido").run(["evidence", "--flow", "consulta"]).stdout;
