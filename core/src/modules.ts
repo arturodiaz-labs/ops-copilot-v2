@@ -11,6 +11,7 @@ import { cached } from "./telemetry/cache.ts";
 import { dynatrace, dynatraceAccess } from "./telemetry/dynatrace.ts";
 import type { Security, Telemetry } from "./telemetry/port.ts";
 import { recorded, recorder } from "./telemetry/recorded.ts";
+import { meteredCode, meteredTelemetry } from "./usage.ts";
 
 export const telemetryModules: Record<string, (config: Record<string, string>, security: Security) => Telemetry> = { dynatrace };
 export const codeModules: Record<string, (config: Record<string, string>) => Code> = { "azure-devops": azureDevops };
@@ -24,12 +25,12 @@ export function telemetry(org: Org): Telemetry {
   if (replay) return recorded(caseDir(replay));
   const { name, config } = org.modules.telemetry;
   const live = telemetryModules[name](config, (org.security ?? {}) as Security);
-  return record ? recorder(live, caseDir(record)) : cached(live, join(home, "cache", org.org));
+  return meteredTelemetry(record ? recorder(live, caseDir(record)) : cached(live, join(home, "cache", org.org)));
 }
 
 export function code(org: Org): Code {
   if (!org.modules.code) throw new UserError("La organización no tiene módulo de código. Declara que no se pudo revisar el código");
-  return codeModules[org.modules.code.name](org.modules.code.config);
+  return meteredCode(codeModules[org.modules.code.name](org.modules.code.config));
 }
 
 export const language = (stack?: string): Language => languages[stack ?? ""] ?? generic;

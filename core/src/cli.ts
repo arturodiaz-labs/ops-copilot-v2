@@ -5,6 +5,7 @@ import { parseArgs } from "node:util";
 import { stringify } from "yaml";
 import { agentHook, checkReport } from "./agents.ts";
 import { saveCase } from "./cases.ts";
+import { costCommand, costHook } from "./cost/report.ts";
 import { saveDiagnosis } from "./diagnosis.ts";
 import { ask, readWindow, setting } from "./ask.ts";
 import { assess } from "./assess.ts";
@@ -44,6 +45,7 @@ const usage = `uso:
   case review <caso> --verdict aprobado|corregido|rechazado [--cause <texto>] [--origin <servicio>] [--type bug|incidente|ataque] [--worked <texto>] [--note <texto>]
   postmortem new <caso>
   postmortem load <caso o archivo.md> [--check]
+  cost [last | show <caso o evidencia> | summary [--by tipo|equipo|modelo|mes|entorno] [--from] [--to] | prices [new]]
   diagrams [auto | manual]
   telemetry [list | <operación>]
   code [list | <operación>]
@@ -52,7 +54,7 @@ const usage = `uso:
   modules
   migrate <org> --from <carpeta del plugin V1> [--dir <carpeta>]`;
 
-const forwarded = ["telemetry", "code", "evidence", "scan", "case", "diagnosis", "postmortem"].includes(process.argv[2]);
+const forwarded = ["telemetry", "code", "evidence", "scan", "case", "diagnosis", "postmortem", "cost"].includes(process.argv[2]);
 const wrongFlag = (error: unknown) => (error as NodeJS.ErrnoException).code?.startsWith("ERR_PARSE_ARGS");
 const fail = (error: unknown): void => {
   const command = process.argv[2];
@@ -285,9 +287,12 @@ function agentCheck(agent?: string): void {
 }
 
 function hook(event?: string): void {
-  if (event !== "agent") throw new UserError("Usa hook agent");
-  const answer = agentHook(JSON.parse(stdin()));
-  if (answer) print(answer);
+  const run = { agent: agentHook, stop: costHook }[event ?? ""];
+  if (!run) throw new UserError("Usa hook agent o hook stop");
+  try {
+    const answer = run(JSON.parse(stdin()));
+    if (answer) print(answer);
+  } catch {}
 }
 
 function cases([verb, ...rest]: string[]): string {
@@ -328,6 +333,7 @@ try {
     case "diagnosis": print(saveDiagnosis(process.argv.slice(3), stdin)); break;
     case "agent-check": agentCheck(action); break;
     case "hook": hook(action); break;
+    case "cost": print(costCommand(process.argv.slice(3))); break;
     case "postmortem": print(postmortem(process.argv.slice(3))); break;
     case "diagrams": diagrams(action); break;
     case "telemetry": print(await ask(process.argv.slice(3))); break;

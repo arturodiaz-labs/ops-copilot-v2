@@ -302,13 +302,13 @@ var require_directives = __commonJS({
        * @param onError - May be called even if the action was successful
        * @returns `true` on success
        */
-      add(line, onError) {
+      add(line2, onError) {
         if (this.atNextDocument) {
           this.yaml = { explicit: _Directives.defaultYaml.explicit, version: "1.1" };
           this.tags = Object.assign({}, _Directives.defaultTags);
           this.atNextDocument = false;
         }
-        const parts = line.trim().split(/[ \t]+/);
+        const parts = line2.trim().split(/[ \t]+/);
         const name2 = parts.shift();
         switch (name2) {
           case "%TAG": {
@@ -394,7 +394,7 @@ var require_directives = __commonJS({
         return tag[0] === "!" ? tag : `!<${tag}>`;
       }
       toString(doc) {
-        const lines = this.yaml.explicit ? [`%YAML ${this.yaml.version || "1.2"}`] : [];
+        const lines2 = this.yaml.explicit ? [`%YAML ${this.yaml.version || "1.2"}`] : [];
         const tagEntries = Object.entries(this.tags);
         let tagNames;
         if (doc && tagEntries.length > 0 && identity.isNode(doc.contents)) {
@@ -410,9 +410,9 @@ var require_directives = __commonJS({
           if (handle === "!!" && prefix === "tag:yaml.org,2002:")
             continue;
           if (!doc || tagNames.some((tn) => tn.startsWith(prefix)))
-            lines.push(`%TAG ${handle} ${prefix}`);
+            lines2.push(`%TAG ${handle} ${prefix}`);
         }
-        return lines.join("\n");
+        return lines2.join("\n");
       }
     };
     Directives.defaultYaml = { explicit: false, version: "1.2" };
@@ -435,9 +435,9 @@ var require_anchors = __commonJS({
       }
       return true;
     }
-    function anchorNames(root3) {
+    function anchorNames(root4) {
       const anchors = /* @__PURE__ */ new Set();
-      visit.visit(root3, {
+      visit.visit(root4, {
         Value(_key, node) {
           if (node.anchor)
             anchors.add(node.anchor);
@@ -1505,7 +1505,7 @@ var require_stringify = __commonJS({
         props.push(doc.directives.tagString(tag));
       return props.join(" ");
     }
-    function stringify7(item, ctx, onComment, onChompKeep) {
+    function stringify8(item, ctx, onComment, onChompKeep) {
       if (identity.isPair(item))
         return item.toString(ctx, onComment, onChompKeep);
       if (identity.isAlias(item)) {
@@ -1534,7 +1534,7 @@ var require_stringify = __commonJS({
 ${ctx.indent}${str}`;
     }
     exports.createStringifyContext = createStringifyContext;
-    exports.stringify = stringify7;
+    exports.stringify = stringify8;
   }
 });
 
@@ -1544,7 +1544,7 @@ var require_stringifyPair = __commonJS({
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
-    var stringify7 = require_stringify();
+    var stringify8 = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyPair({ key, value }, ctx, onComment, onChompKeep) {
       const { allNullValues, doc, indent, indentStep, options: { commentString, indentSeq, simpleKeys } } = ctx;
@@ -1566,7 +1566,7 @@ var require_stringifyPair = __commonJS({
       });
       let keyCommentDone = false;
       let chompKeep = false;
-      let str = stringify7.stringify(key, ctx, () => keyCommentDone = true, () => chompKeep = true);
+      let str = stringify8.stringify(key, ctx, () => keyCommentDone = true, () => chompKeep = true);
       if (!explicitKey && !ctx.inFlow && str.length > 1024) {
         if (simpleKeys)
           throw new Error("With simple keys, single line scalar must not span more than 1024 characters");
@@ -1618,7 +1618,7 @@ ${indent}:`;
         ctx.indent = ctx.indent.substring(2);
       }
       let valueCommentDone = false;
-      const valueStr = stringify7.stringify(value, ctx, () => valueCommentDone = true, () => chompKeep = true);
+      const valueStr = stringify8.stringify(value, ctx, () => valueCommentDone = true, () => chompKeep = true);
       let ws = " ";
       if (keyComment || vsb || vcb) {
         ws = vsb ? "\n" : "";
@@ -1759,7 +1759,7 @@ var require_addPairToJSMap = __commonJS({
     "use strict";
     var log = require_log();
     var merge = require_merge();
-    var stringify7 = require_stringify();
+    var stringify8 = require_stringify();
     var identity = require_identity();
     var toJS = require_toJS();
     function addPairToJSMap(ctx, map, { key, value }) {
@@ -1795,7 +1795,7 @@ var require_addPairToJSMap = __commonJS({
       if (typeof jsKey !== "object")
         return String(jsKey);
       if (identity.isNode(key) && ctx?.doc) {
-        const strCtx = stringify7.createStringifyContext(ctx.doc, {});
+        const strCtx = stringify8.createStringifyContext(ctx.doc, {});
         strCtx.anchors = /* @__PURE__ */ new Set();
         for (const node of ctx.anchors.keys())
           strCtx.anchors.add(node.anchor);
@@ -1862,52 +1862,52 @@ var require_stringifyCollection = __commonJS({
   "node_modules/yaml/dist/stringify/stringifyCollection.js"(exports) {
     "use strict";
     var identity = require_identity();
-    var stringify7 = require_stringify();
+    var stringify8 = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyCollection(collection, ctx, options2) {
       const flow = ctx.inFlow ?? collection.flow;
-      const stringify8 = flow ? stringifyFlowCollection : stringifyBlockCollection;
-      return stringify8(collection, ctx, options2);
+      const stringify9 = flow ? stringifyFlowCollection : stringifyBlockCollection;
+      return stringify9(collection, ctx, options2);
     }
     function stringifyBlockCollection({ comment, items }, ctx, { blockItemPrefix, flowChars, itemIndent, onChompKeep, onComment }) {
       const { indent, options: { commentString } } = ctx;
       const itemCtx = Object.assign({}, ctx, { indent: itemIndent, type: null });
       let chompKeep = false;
-      const lines = [];
+      const lines2 = [];
       for (let i = 0; i < items.length; ++i) {
         const item = items[i];
         let comment2 = null;
         if (identity.isNode(item)) {
           if (!chompKeep && item.spaceBefore)
-            lines.push("");
-          addCommentBefore(ctx, lines, item.commentBefore, chompKeep);
+            lines2.push("");
+          addCommentBefore(ctx, lines2, item.commentBefore, chompKeep);
           if (item.comment)
             comment2 = item.comment;
         } else if (identity.isPair(item)) {
           const ik = identity.isNode(item.key) ? item.key : null;
           if (ik) {
             if (!chompKeep && ik.spaceBefore)
-              lines.push("");
-            addCommentBefore(ctx, lines, ik.commentBefore, chompKeep);
+              lines2.push("");
+            addCommentBefore(ctx, lines2, ik.commentBefore, chompKeep);
           }
         }
         chompKeep = false;
-        let str2 = stringify7.stringify(item, itemCtx, () => comment2 = null, () => chompKeep = true);
+        let str2 = stringify8.stringify(item, itemCtx, () => comment2 = null, () => chompKeep = true);
         if (comment2)
           str2 += stringifyComment.lineComment(str2, itemIndent, commentString(comment2));
         if (chompKeep && comment2)
           chompKeep = false;
-        lines.push(blockItemPrefix + str2);
+        lines2.push(blockItemPrefix + str2);
       }
       let str;
-      if (lines.length === 0) {
+      if (lines2.length === 0) {
         str = flowChars.start + flowChars.end;
       } else {
-        str = lines[0];
-        for (let i = 1; i < lines.length; ++i) {
-          const line = lines[i];
-          str += line ? `
-${indent}${line}` : "\n";
+        str = lines2[0];
+        for (let i = 1; i < lines2.length; ++i) {
+          const line2 = lines2[i];
+          str += line2 ? `
+${indent}${line2}` : "\n";
         }
       }
       if (comment) {
@@ -1928,22 +1928,22 @@ ${indent}${line}` : "\n";
       });
       let reqNewline = false;
       let linesAtValue = 0;
-      const lines = [];
+      const lines2 = [];
       for (let i = 0; i < items.length; ++i) {
         const item = items[i];
         let comment = null;
         if (identity.isNode(item)) {
           if (item.spaceBefore)
-            lines.push("");
-          addCommentBefore(ctx, lines, item.commentBefore, false);
+            lines2.push("");
+          addCommentBefore(ctx, lines2, item.commentBefore, false);
           if (item.comment)
             comment = item.comment;
         } else if (identity.isPair(item)) {
           const ik = identity.isNode(item.key) ? item.key : null;
           if (ik) {
             if (ik.spaceBefore)
-              lines.push("");
-            addCommentBefore(ctx, lines, ik.commentBefore, false);
+              lines2.push("");
+            addCommentBefore(ctx, lines2, ik.commentBefore, false);
             if (ik.comment)
               reqNewline = true;
           }
@@ -1959,13 +1959,13 @@ ${indent}${line}` : "\n";
         }
         if (comment)
           reqNewline = true;
-        let str = stringify7.stringify(item, itemCtx, () => comment = null);
-        reqNewline || (reqNewline = lines.length > linesAtValue || str.includes("\n"));
+        let str = stringify8.stringify(item, itemCtx, () => comment = null);
+        reqNewline || (reqNewline = lines2.length > linesAtValue || str.includes("\n"));
         if (i < items.length - 1) {
           str += ",";
         } else if (ctx.options.trailingComma) {
           if (ctx.options.lineWidth > 0) {
-            reqNewline || (reqNewline = lines.reduce((sum2, line) => sum2 + line.length + 2, 2) + (str.length + 2) > ctx.options.lineWidth);
+            reqNewline || (reqNewline = lines2.reduce((sum2, line2) => sum2 + line2.length + 2, 2) + (str.length + 2) > ctx.options.lineWidth);
           }
           if (reqNewline) {
             str += ",";
@@ -1973,35 +1973,35 @@ ${indent}${line}` : "\n";
         }
         if (comment)
           str += stringifyComment.lineComment(str, itemIndent, commentString(comment));
-        lines.push(str);
-        linesAtValue = lines.length;
+        lines2.push(str);
+        linesAtValue = lines2.length;
       }
       const { start, end } = flowChars;
-      if (lines.length === 0) {
+      if (lines2.length === 0) {
         return start + end;
       } else {
         if (!reqNewline) {
-          const len = lines.reduce((sum2, line) => sum2 + line.length + 2, 2);
+          const len = lines2.reduce((sum2, line2) => sum2 + line2.length + 2, 2);
           reqNewline = ctx.options.lineWidth > 0 && len > ctx.options.lineWidth;
         }
         if (reqNewline) {
           let str = start;
-          for (const line of lines)
-            str += line ? `
-${indentStep}${indent}${line}` : "\n";
+          for (const line2 of lines2)
+            str += line2 ? `
+${indentStep}${indent}${line2}` : "\n";
           return `${str}
 ${indent}${end}`;
         } else {
-          return `${start}${fcPadding}${lines.join(" ")}${fcPadding}${end}`;
+          return `${start}${fcPadding}${lines2.join(" ")}${fcPadding}${end}`;
         }
       }
     }
-    function addCommentBefore({ indent, options: { commentString } }, lines, comment, chompKeep) {
+    function addCommentBefore({ indent, options: { commentString } }, lines2, comment, chompKeep) {
       if (comment && chompKeep)
         comment = comment.replace(/^\n+/, "");
       if (comment) {
         const ic = stringifyComment.indentComment(commentString(comment), indent);
-        lines.push(ic.trimStart());
+        lines2.push(ic.trimStart());
       }
     }
     exports.stringifyCollection = stringifyCollection;
@@ -2045,7 +2045,7 @@ var require_YAMLMap = __commonJS({
       static from(schema, obj, ctx) {
         const { keepUndefined, replacer } = ctx;
         const map = new this(schema);
-        const add = (key, value) => {
+        const add2 = (key, value) => {
           if (typeof replacer === "function")
             value = replacer.call(obj, key, value);
           else if (Array.isArray(replacer) && !replacer.includes(key))
@@ -2055,10 +2055,10 @@ var require_YAMLMap = __commonJS({
         };
         if (obj instanceof Map) {
           for (const [key, value] of obj)
-            add(key, value);
+            add2(key, value);
         } else if (obj && typeof obj === "object") {
           for (const key of Object.keys(obj))
-            add(key, obj[key]);
+            add2(key, obj[key]);
         }
         if (typeof schema.sortMapEntries === "function") {
           map.items.sort(schema.sortMapEntries);
@@ -2639,11 +2639,11 @@ var require_binary = __commonJS({
         if (type !== Scalar.Scalar.QUOTE_DOUBLE) {
           const lineWidth = Math.max(ctx.options.lineWidth - ctx.indent.length, ctx.options.minContentWidth);
           const n2 = Math.ceil(str.length / lineWidth);
-          const lines = new Array(n2);
+          const lines2 = new Array(n2);
           for (let i = 0, o = 0; i < n2; ++i, o += lineWidth) {
-            lines[i] = str.substr(o, lineWidth);
+            lines2[i] = str.substr(o, lineWidth);
           }
-          str = lines.join(type === Scalar.Scalar.BLOCK_LITERAL ? "\n" : " ");
+          str = lines2.join(type === Scalar.Scalar.BLOCK_LITERAL ? "\n" : " ");
         }
         return stringifyString.stringifyString({ comment, type, value: str }, ctx, onComment, onChompKeep);
       }
@@ -3320,76 +3320,76 @@ var require_stringifyDocument = __commonJS({
   "node_modules/yaml/dist/stringify/stringifyDocument.js"(exports) {
     "use strict";
     var identity = require_identity();
-    var stringify7 = require_stringify();
+    var stringify8 = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyDocument(doc, options2) {
-      const lines = [];
+      const lines2 = [];
       let hasDirectives = options2.directives === true;
       if (options2.directives !== false && doc.directives) {
         const dir = doc.directives.toString(doc);
         if (dir) {
-          lines.push(dir);
+          lines2.push(dir);
           hasDirectives = true;
         } else if (doc.directives.docStart)
           hasDirectives = true;
       }
       if (hasDirectives)
-        lines.push("---");
-      const ctx = stringify7.createStringifyContext(doc, options2);
+        lines2.push("---");
+      const ctx = stringify8.createStringifyContext(doc, options2);
       const { commentString } = ctx.options;
       if (doc.commentBefore) {
-        if (lines.length !== 1)
-          lines.unshift("");
+        if (lines2.length !== 1)
+          lines2.unshift("");
         const cs = commentString(doc.commentBefore);
-        lines.unshift(stringifyComment.indentComment(cs, ""));
+        lines2.unshift(stringifyComment.indentComment(cs, ""));
       }
       let chompKeep = false;
       let contentComment = null;
       if (doc.contents) {
         if (identity.isNode(doc.contents)) {
           if (doc.contents.spaceBefore && hasDirectives)
-            lines.push("");
+            lines2.push("");
           if (doc.contents.commentBefore) {
             const cs = commentString(doc.contents.commentBefore);
-            lines.push(stringifyComment.indentComment(cs, ""));
+            lines2.push(stringifyComment.indentComment(cs, ""));
           }
           ctx.forceBlockIndent = !!doc.comment;
           contentComment = doc.contents.comment;
         }
         const onChompKeep = contentComment ? void 0 : () => chompKeep = true;
-        let body2 = stringify7.stringify(doc.contents, ctx, () => contentComment = null, onChompKeep);
+        let body2 = stringify8.stringify(doc.contents, ctx, () => contentComment = null, onChompKeep);
         if (contentComment)
           body2 += stringifyComment.lineComment(body2, "", commentString(contentComment));
-        if ((body2[0] === "|" || body2[0] === ">") && lines[lines.length - 1] === "---") {
-          lines[lines.length - 1] = `--- ${body2}`;
+        if ((body2[0] === "|" || body2[0] === ">") && lines2[lines2.length - 1] === "---") {
+          lines2[lines2.length - 1] = `--- ${body2}`;
         } else
-          lines.push(body2);
+          lines2.push(body2);
       } else {
-        lines.push(stringify7.stringify(doc.contents, ctx));
+        lines2.push(stringify8.stringify(doc.contents, ctx));
       }
       if (doc.directives?.docEnd) {
         if (doc.comment) {
           const cs = commentString(doc.comment);
           if (cs.includes("\n")) {
-            lines.push("...");
-            lines.push(stringifyComment.indentComment(cs, ""));
+            lines2.push("...");
+            lines2.push(stringifyComment.indentComment(cs, ""));
           } else {
-            lines.push(`... ${cs}`);
+            lines2.push(`... ${cs}`);
           }
         } else {
-          lines.push("...");
+          lines2.push("...");
         }
       } else {
         let dc = doc.comment;
         if (dc && chompKeep)
           dc = dc.replace(/^\n+/, "");
         if (dc) {
-          if ((!chompKeep || contentComment) && lines[lines.length - 1] !== "")
-            lines.push("");
-          lines.push(stringifyComment.indentComment(commentString(dc), ""));
+          if ((!chompKeep || contentComment) && lines2[lines2.length - 1] !== "")
+            lines2.push("");
+          lines2.push(stringifyComment.indentComment(commentString(dc), ""));
         }
       }
-      return lines.join("\n") + "\n";
+      return lines2.join("\n") + "\n";
     }
     exports.stringifyDocument = stringifyDocument;
   }
@@ -3731,10 +3731,10 @@ var require_errors = __commonJS({
       if (error.pos[0] === -1)
         return;
       error.linePos = error.pos.map((pos) => lc.linePos(pos));
-      const { line, col } = error.linePos[0];
-      error.message += ` at line ${line}, column ${col}`;
+      const { line: line2, col } = error.linePos[0];
+      error.message += ` at line ${line2}, column ${col}`;
       let ci = col - 1;
-      let lineStr = src.substring(lc.lineStarts[line - 1], lc.lineStarts[line]).replace(/[\n\r]+$/, "");
+      let lineStr = src.substring(lc.lineStarts[line2 - 1], lc.lineStarts[line2]).replace(/[\n\r]+$/, "");
       if (ci >= 60 && lineStr.length > 80) {
         const trimStart = Math.min(ci - 39, lineStr.length - 79);
         lineStr = "\u2026" + lineStr.substring(trimStart);
@@ -3742,8 +3742,8 @@ var require_errors = __commonJS({
       }
       if (lineStr.length > 80)
         lineStr = lineStr.substring(0, 79) + "\u2026";
-      if (line > 1 && /^ *$/.test(lineStr.substring(0, ci))) {
-        let prev = src.substring(lc.lineStarts[line - 2], lc.lineStarts[line - 1]);
+      if (line2 > 1 && /^ *$/.test(lineStr.substring(0, ci))) {
+        let prev = src.substring(lc.lineStarts[line2 - 2], lc.lineStarts[line2 - 1]);
         if (prev.length > 80)
           prev = prev.substring(0, 79) + "\u2026\n";
         lineStr = prev + lineStr;
@@ -3751,7 +3751,7 @@ var require_errors = __commonJS({
       if (/[^ ]/.test(lineStr)) {
         let count = 1;
         const end = error.linePos[1];
-        if (end?.line === line && end.col > col) {
+        if (end?.line === line2 && end.col > col) {
           count = Math.max(1, Math.min(end.col - col, 80 - ci));
         }
         const pointer = " ".repeat(ci) + "^".repeat(count);
@@ -4451,17 +4451,17 @@ var require_resolve_block_scalar = __commonJS({
       if (!header)
         return { value: "", type: null, comment: "", range: [start, start, start] };
       const type = header.mode === ">" ? Scalar.Scalar.BLOCK_FOLDED : Scalar.Scalar.BLOCK_LITERAL;
-      const lines = scalar.source ? splitLines(scalar.source) : [];
-      let chompStart = lines.length;
-      for (let i = lines.length - 1; i >= 0; --i) {
-        const content = lines[i][1];
+      const lines2 = scalar.source ? splitLines(scalar.source) : [];
+      let chompStart = lines2.length;
+      for (let i = lines2.length - 1; i >= 0; --i) {
+        const content = lines2[i][1];
         if (content === "" || content === "\r")
           chompStart = i;
         else
           break;
       }
       if (chompStart === 0) {
-        const value2 = header.chomp === "+" && lines.length > 0 ? "\n".repeat(Math.max(1, lines.length - 1)) : "";
+        const value2 = header.chomp === "+" && lines2.length > 0 ? "\n".repeat(Math.max(1, lines2.length - 1)) : "";
         let end2 = start + header.length;
         if (scalar.source)
           end2 += scalar.source.length;
@@ -4471,7 +4471,7 @@ var require_resolve_block_scalar = __commonJS({
       let offset = scalar.offset + header.length;
       let contentStart = 0;
       for (let i = 0; i < chompStart; ++i) {
-        const [indent, content] = lines[i];
+        const [indent, content] = lines2[i];
         if (content === "" || content === "\r") {
           if (header.indent === 0 && indent.length > trimIndent)
             trimIndent = indent.length;
@@ -4491,17 +4491,17 @@ var require_resolve_block_scalar = __commonJS({
         }
         offset += indent.length + content.length + 1;
       }
-      for (let i = lines.length - 1; i >= chompStart; --i) {
-        if (lines[i][0].length > trimIndent)
+      for (let i = lines2.length - 1; i >= chompStart; --i) {
+        if (lines2[i][0].length > trimIndent)
           chompStart = i + 1;
       }
       let value = "";
       let sep = "";
       let prevMoreIndented = false;
       for (let i = 0; i < contentStart; ++i)
-        value += lines[i][0].slice(trimIndent) + "\n";
+        value += lines2[i][0].slice(trimIndent) + "\n";
       for (let i = contentStart; i < chompStart; ++i) {
-        let [indent, content] = lines[i];
+        let [indent, content] = lines2[i];
         offset += indent.length + content.length + 1;
         const crlf = content[content.length - 1] === "\r";
         if (crlf)
@@ -4538,8 +4538,8 @@ var require_resolve_block_scalar = __commonJS({
         case "-":
           break;
         case "+":
-          for (let i = chompStart; i < lines.length; ++i)
-            value += "\n" + lines[i][0].slice(trimIndent);
+          for (let i = chompStart; i < lines2.length; ++i)
+            value += "\n" + lines2[i][0].slice(trimIndent);
           if (value[value.length - 1] !== "\n")
             value += "\n";
           break;
@@ -4614,10 +4614,10 @@ var require_resolve_block_scalar = __commonJS({
       const first = split[0];
       const m = first.match(/^( *)/);
       const line0 = m?.[1] ? [m[1], first.slice(m[1].length)] : ["", first];
-      const lines = [line0];
+      const lines2 = [line0];
       for (let i = 1; i < split.length; i += 2)
-        lines.push([split[i], split[i + 1]]);
-      return lines;
+        lines2.push([split[i], split[i + 1]]);
+      return lines2;
     }
     exports.resolveBlockScalar = resolveBlockScalar;
   }
@@ -4700,8 +4700,8 @@ var require_resolve_flow_scalar = __commonJS({
       return unfoldLines(source.slice(1, -1)).replace(/''/g, "'");
     }
     function unfoldLines(source) {
-      const line = /(.*?)\r?\n/sy;
-      let match = line.exec(source);
+      const line2 = /(.*?)\r?\n/sy;
+      let match = line2.exec(source);
       if (!match)
         return source;
       let trimEnd, trimBoth;
@@ -4714,8 +4714,8 @@ var require_resolve_flow_scalar = __commonJS({
       }
       let res = match[1].replace(trimEnd, "");
       let sep = " ";
-      let pos = line.lastIndex;
-      while (match = line.exec(source)) {
+      let pos = line2.lastIndex;
+      while (match = line2.exec(source)) {
         const lm = match[1].replace(trimBoth, "");
         if (lm === "") {
           if (sep === "\n")
@@ -4726,7 +4726,7 @@ var require_resolve_flow_scalar = __commonJS({
           res += sep + lm;
           sep = " ";
         }
-        pos = line.lastIndex;
+        pos = line2.lastIndex;
       }
       const last = /[ \t]*(.*)/sy;
       last.lastIndex = pos;
@@ -5501,7 +5501,7 @@ var require_cst_scalar = __commonJS({
 var require_cst_stringify = __commonJS({
   "node_modules/yaml/dist/parse/cst-stringify.js"(exports) {
     "use strict";
-    var stringify7 = (cst) => "type" in cst ? stringifyToken(cst) : stringifyItem(cst);
+    var stringify8 = (cst) => "type" in cst ? stringifyToken(cst) : stringifyItem(cst);
     function stringifyToken(token) {
       switch (token.type) {
         case "block-scalar": {
@@ -5554,7 +5554,7 @@ var require_cst_stringify = __commonJS({
         res += stringifyToken(value);
       return res;
     }
-    exports.stringify = stringify7;
+    exports.stringify = stringify8;
   }
 });
 
@@ -5856,40 +5856,40 @@ var require_lexer = __commonJS({
         }
       }
       *parseStream() {
-        let line = this.getLine();
-        if (line === null)
+        let line2 = this.getLine();
+        if (line2 === null)
           return this.setNext("stream");
-        if (line[0] === cst.BOM) {
+        if (line2[0] === cst.BOM) {
           yield* this.pushCount(1);
-          line = line.substring(1);
+          line2 = line2.substring(1);
         }
-        if (line[0] === "%") {
-          let dirEnd = line.length;
-          let cs = line.indexOf("#");
+        if (line2[0] === "%") {
+          let dirEnd = line2.length;
+          let cs = line2.indexOf("#");
           while (cs !== -1) {
-            const ch = line[cs - 1];
+            const ch = line2[cs - 1];
             if (ch === " " || ch === "	") {
               dirEnd = cs - 1;
               break;
             } else {
-              cs = line.indexOf("#", cs + 1);
+              cs = line2.indexOf("#", cs + 1);
             }
           }
           while (true) {
-            const ch = line[dirEnd - 1];
+            const ch = line2[dirEnd - 1];
             if (ch === " " || ch === "	")
               dirEnd -= 1;
             else
               break;
           }
           const n2 = (yield* this.pushCount(dirEnd)) + (yield* this.pushSpaces(true));
-          yield* this.pushCount(line.length - n2);
+          yield* this.pushCount(line2.length - n2);
           this.pushNewline();
           return "stream";
         }
         if (this.atLineEnd()) {
           const sp = yield* this.pushSpaces(true);
-          yield* this.pushCount(line.length - sp);
+          yield* this.pushCount(line2.length - sp);
           yield* this.pushNewline();
           return "stream";
         }
@@ -5930,13 +5930,13 @@ var require_lexer = __commonJS({
       }
       *parseDocument() {
         yield* this.pushSpaces(true);
-        const line = this.getLine();
-        if (line === null)
+        const line2 = this.getLine();
+        if (line2 === null)
           return this.setNext("doc");
         let n2 = yield* this.pushIndicators();
-        switch (line[n2]) {
+        switch (line2[n2]) {
           case "#":
-            yield* this.pushCount(line.length - n2);
+            yield* this.pushCount(line2.length - n2);
           // fallthrough
           case void 0:
             yield* this.pushNewline();
@@ -5961,7 +5961,7 @@ var require_lexer = __commonJS({
           case ">":
             n2 += yield* this.parseBlockScalarHeader();
             n2 += yield* this.pushSpaces(true);
-            yield* this.pushCount(line.length - n2);
+            yield* this.pushCount(line2.length - n2);
             yield* this.pushNewline();
             return yield* this.parseBlockScalar();
           default:
@@ -5981,11 +5981,11 @@ var require_lexer = __commonJS({
           }
           sp += yield* this.pushSpaces(true);
         } while (nl + sp > 0);
-        const line = this.getLine();
-        if (line === null)
+        const line2 = this.getLine();
+        if (line2 === null)
           return this.setNext("flow");
-        if (indent !== -1 && indent < this.indentNext && line[0] !== "#" || indent === 0 && (line.startsWith("---") || line.startsWith("...")) && isEmpty(line[3])) {
-          const atFlowEndMarker = indent === this.indentNext - 1 && this.flowLevel === 1 && (line[0] === "]" || line[0] === "}");
+        if (indent !== -1 && indent < this.indentNext && line2[0] !== "#" || indent === 0 && (line2.startsWith("---") || line2.startsWith("...")) && isEmpty(line2[3])) {
+          const atFlowEndMarker = indent === this.indentNext - 1 && this.flowLevel === 1 && (line2[0] === "]" || line2[0] === "}");
           if (!atFlowEndMarker) {
             this.flowLevel = 0;
             yield cst.FLOW_END;
@@ -5993,17 +5993,17 @@ var require_lexer = __commonJS({
           }
         }
         let n2 = 0;
-        while (line[n2] === ",") {
+        while (line2[n2] === ",") {
           n2 += yield* this.pushCount(1);
           n2 += yield* this.pushSpaces(true);
           this.flowKey = false;
         }
         n2 += yield* this.pushIndicators();
-        switch (line[n2]) {
+        switch (line2[n2]) {
           case void 0:
             return "flow";
           case "#":
-            yield* this.pushCount(line.length - n2);
+            yield* this.pushCount(line2.length - n2);
             return "flow";
           case "{":
           case "[":
@@ -7284,7 +7284,7 @@ var require_public_api = __commonJS({
       }
       return doc.toJS(Object.assign({ reviver: _reviver }, options2));
     }
-    function stringify7(value, replacer, options2) {
+    function stringify8(value, replacer, options2) {
       let _replacer = null;
       if (typeof replacer === "function" || Array.isArray(replacer)) {
         _replacer = replacer;
@@ -7309,7 +7309,7 @@ var require_public_api = __commonJS({
     exports.parse = parse5;
     exports.parseAllDocuments = parseAllDocuments;
     exports.parseDocument = parseDocument;
-    exports.stringify = stringify7;
+    exports.stringify = stringify8;
   }
 });
 
@@ -7493,10 +7493,10 @@ var require_code = __commonJS({
     function interpolate(x) {
       return typeof x == "number" || typeof x == "boolean" || x === null ? x : safeStringify(Array.isArray(x) ? x.join(",") : x);
     }
-    function stringify7(x) {
+    function stringify8(x) {
       return new _Code(safeStringify(x));
     }
-    exports.stringify = stringify7;
+    exports.stringify = stringify8;
     function safeStringify(x) {
       return JSON.stringify(x).replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
     }
@@ -7578,13 +7578,13 @@ var require_scope = __commonJS({
       }
     };
     exports.ValueScopeName = ValueScopeName;
-    var line = (0, code_1._)`\n`;
+    var line2 = (0, code_1._)`\n`;
     var ValueScope = class extends Scope {
       constructor(opts) {
         super(opts);
         this._values = {};
         this._scope = opts.scope;
-        this.opts = { ...opts, _n: opts.lines ? line : code_1.nil };
+        this.opts = { ...opts, _n: opts.lines ? line2 : code_1.nil };
       }
       get() {
         return this._scope;
@@ -8776,15 +8776,15 @@ var require_rules = __commonJS({
     }
     exports.isJSONType = isJSONType;
     function getRules() {
-      const groups = {
+      const groups2 = {
         number: { type: "number", rules: [] },
         string: { type: "string", rules: [] },
         array: { type: "array", rules: [] },
         object: { type: "object", rules: [] }
       };
       return {
-        types: { ...groups, integer: true, boolean: true, null: true },
-        rules: [{ rules: [] }, groups.number, groups.string, groups.array, groups.object],
+        types: { ...groups2, integer: true, boolean: true, null: true },
+        rules: [{ rules: [] }, groups2.number, groups2.string, groups2.array, groups2.object],
         post: { rules: [] },
         all: {},
         keywords: {}
@@ -10229,9 +10229,9 @@ var require_compile = __commonJS({
       if (_sch)
         return _sch;
       const rootId = (0, resolve_1.getFullPath)(this.opts.uriResolver, sch.root.baseId);
-      const { es5, lines } = this.opts.code;
+      const { es5, lines: lines2 } = this.opts.code;
       const { ownProperties } = this.opts;
-      const gen = new codegen_1.CodeGen(this.scope, { es5, lines, ownProperties });
+      const gen = new codegen_1.CodeGen(this.scope, { es5, lines: lines2, ownProperties });
       let _ValidationError;
       if (sch.$async) {
         _ValidationError = gen.scopeValue("Error", {
@@ -10310,22 +10310,22 @@ var require_compile = __commonJS({
       }
     }
     exports.compileSchema = compileSchema;
-    function resolveRef(root3, baseId, ref) {
+    function resolveRef(root4, baseId, ref) {
       var _a;
       ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, ref);
-      const schOrFunc = root3.refs[ref];
+      const schOrFunc = root4.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve4.call(this, root3, ref);
+      let _sch = resolve4.call(this, root4, ref);
       if (_sch === void 0) {
-        const schema = (_a = root3.localRefs) === null || _a === void 0 ? void 0 : _a[ref];
+        const schema = (_a = root4.localRefs) === null || _a === void 0 ? void 0 : _a[ref];
         const { schemaId } = this.opts;
         if (schema)
-          _sch = new SchemaEnv({ schema, schemaId, root: root3, baseId });
+          _sch = new SchemaEnv({ schema, schemaId, root: root4, baseId });
       }
       if (_sch === void 0)
         return;
-      return root3.refs[ref] = inlineOrCompile.call(this, _sch);
+      return root4.refs[ref] = inlineOrCompile.call(this, _sch);
     }
     exports.resolveRef = resolveRef;
     function inlineOrCompile(sch) {
@@ -10343,23 +10343,23 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve4(root3, ref) {
+    function resolve4(root4, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
-      return sch || this.schemas[ref] || resolveSchema.call(this, root3, ref);
+      return sch || this.schemas[ref] || resolveSchema.call(this, root4, ref);
     }
-    function resolveSchema(root3, ref) {
+    function resolveSchema(root4, ref) {
       const p = this.opts.uriResolver.parse(ref);
       const refPath = (0, resolve_1._getFullPath)(this.opts.uriResolver, p);
-      let baseId = (0, resolve_1.getFullPath)(this.opts.uriResolver, root3.baseId, void 0);
-      if (Object.keys(root3.schema).length > 0 && refPath === baseId) {
-        return getJsonPointer.call(this, p, root3);
+      let baseId = (0, resolve_1.getFullPath)(this.opts.uriResolver, root4.baseId, void 0);
+      if (Object.keys(root4.schema).length > 0 && refPath === baseId) {
+        return getJsonPointer.call(this, p, root4);
       }
       const id = (0, resolve_1.normalizeId)(refPath);
       const schOrRef = this.refs[id] || this.schemas[id];
       if (typeof schOrRef == "string") {
-        const sch = resolveSchema.call(this, root3, schOrRef);
+        const sch = resolveSchema.call(this, root4, schOrRef);
         if (typeof (sch === null || sch === void 0 ? void 0 : sch.schema) !== "object")
           return;
         return getJsonPointer.call(this, p, sch);
@@ -10374,7 +10374,7 @@ var require_compile = __commonJS({
         const schId = schema[schemaId];
         if (schId)
           baseId = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schId);
-        return new SchemaEnv({ schema, schemaId, root: root3, baseId });
+        return new SchemaEnv({ schema, schemaId, root: root4, baseId });
       }
       return getJsonPointer.call(this, p, schOrRef);
     }
@@ -10386,7 +10386,7 @@ var require_compile = __commonJS({
       "dependencies",
       "definitions"
     ]);
-    function getJsonPointer(parsedRef, { baseId, schema, root: root3 }) {
+    function getJsonPointer(parsedRef, { baseId, schema, root: root4 }) {
       var _a;
       if (((_a = parsedRef.fragment) === null || _a === void 0 ? void 0 : _a[0]) !== "/")
         return;
@@ -10405,10 +10405,10 @@ var require_compile = __commonJS({
       let env;
       if (typeof schema != "boolean" && schema.$ref && !(0, util_1.schemaHasRulesButRef)(schema, this.RULES)) {
         const $ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schema.$ref);
-        env = resolveSchema.call(this, root3, $ref);
+        env = resolveSchema.call(this, root4, $ref);
       }
       const { schemaId } = this.opts;
-      env = env || new SchemaEnv({ schema, schemaId, root: root3, baseId });
+      env = env || new SchemaEnv({ schema, schemaId, root: root4, baseId });
       if (env.schema !== env.root.schema)
         return env;
       return void 0;
@@ -11243,10 +11243,10 @@ var require_fast_uri = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
-    function resolveComponent(base2, relative, options2, skipNormalization) {
+    function resolveComponent(base3, relative, options2, skipNormalization) {
       const target2 = {};
       if (!skipNormalization) {
-        base2 = parse5(serialize(base2, options2), options2);
+        base3 = parse5(serialize(base3, options2), options2);
         relative = parse5(serialize(relative, options2), options2);
       }
       options2 = options2 || {};
@@ -11266,33 +11266,33 @@ var require_fast_uri = __commonJS({
           target2.query = relative.query;
         } else {
           if (!relative.path) {
-            target2.path = base2.path;
+            target2.path = base3.path;
             if (relative.query !== void 0) {
               target2.query = relative.query;
             } else {
-              target2.query = base2.query;
+              target2.query = base3.query;
             }
           } else {
             if (relative.path[0] === "/") {
               target2.path = removeDotSegments(relative.path);
             } else {
-              const baseHasAuthority = base2.userinfo !== void 0 || base2.host !== void 0 || base2.port !== void 0;
-              if (baseHasAuthority && !base2.path) {
+              const baseHasAuthority = base3.userinfo !== void 0 || base3.host !== void 0 || base3.port !== void 0;
+              if (baseHasAuthority && !base3.path) {
                 target2.path = "/" + relative.path;
-              } else if (!base2.path) {
+              } else if (!base3.path) {
                 target2.path = relative.path;
               } else {
-                target2.path = base2.path.slice(0, base2.path.lastIndexOf("/") + 1) + relative.path;
+                target2.path = base3.path.slice(0, base3.path.lastIndexOf("/") + 1) + relative.path;
               }
-              target2.path = base2.scheme === void 0 && !baseHasAuthority && target2.path[0] !== "/" ? removeDotSegmentsRelative(target2.path) : removeDotSegments(target2.path);
+              target2.path = base3.scheme === void 0 && !baseHasAuthority && target2.path[0] !== "/" ? removeDotSegmentsRelative(target2.path) : removeDotSegments(target2.path);
             }
             target2.query = relative.query;
           }
-          target2.userinfo = base2.userinfo;
-          target2.host = base2.host;
-          target2.port = base2.port;
+          target2.userinfo = base3.userinfo;
+          target2.host = base3.host;
+          target2.port = base3.port;
         }
-        target2.scheme = base2.scheme;
+        target2.scheme = base3.scheme;
       }
       target2.fragment = relative.fragment;
       return target2;
@@ -11738,8 +11738,8 @@ var require_core = __commonJS({
         this._loading = {};
         this._cache = /* @__PURE__ */ new Map();
         opts = this.opts = { ...opts, ...requiredOptions(opts) };
-        const { es5, lines } = this.opts.code;
-        this.scope = new codegen_2.ValueScope({ scope: {}, prefixes: EXT_SCOPE_NAMES, es5, lines });
+        const { es5, lines: lines2 } = this.opts.code;
+        this.scope = new codegen_2.ValueScope({ scope: {}, prefixes: EXT_SCOPE_NAMES, es5, lines: lines2 });
         this.logger = getLogger(opts.logger);
         const formatOpt = opts.validateFormats;
         opts.validateFormats = false;
@@ -11903,8 +11903,8 @@ var require_core = __commonJS({
           keyRef = sch;
         if (sch === void 0) {
           const { schemaId } = this.opts;
-          const root3 = new compile_1.SchemaEnv({ schema: {}, schemaId });
-          sch = compile_1.resolveSchema.call(this, root3, keyRef);
+          const root4 = new compile_1.SchemaEnv({ schema: {}, schemaId });
+          sch = compile_1.resolveSchema.call(this, root4, keyRef);
           if (!sch)
             return;
           this.refs[keyRef] = sch;
@@ -12265,20 +12265,20 @@ var require_ref = __commonJS({
       code(cxt) {
         const { gen, schema: $ref, it } = cxt;
         const { baseId, schemaEnv: env, validateName, opts, self } = it;
-        const { root: root3 } = env;
-        if (($ref === "#" || $ref === "#/") && baseId === root3.baseId)
+        const { root: root4 } = env;
+        if (($ref === "#" || $ref === "#/") && baseId === root4.baseId)
           return callRootRef();
-        const schOrEnv = compile_1.resolveRef.call(self, root3, baseId, $ref);
+        const schOrEnv = compile_1.resolveRef.call(self, root4, baseId, $ref);
         if (schOrEnv === void 0)
           throw new ref_error_1.default(it.opts.uriResolver, baseId, $ref);
         if (schOrEnv instanceof compile_1.SchemaEnv)
           return callValidate(schOrEnv);
         return inlineRefSchema(schOrEnv);
         function callRootRef() {
-          if (env === root3)
+          if (env === root4)
             return callRef(cxt, validateName, env, env.$async);
-          const rootName = gen.scopeValue("root", { ref: root3 });
-          return callRef(cxt, (0, codegen_1._)`${rootName}.validate`, root3, root3.$async);
+          const rootName = gen.scopeValue("root", { ref: root4 });
+          return callRef(cxt, (0, codegen_1._)`${rootName}.validate`, root4, root4.$async);
         }
         function callValidate(sch) {
           const v = getValidate(cxt, sch);
@@ -14271,11 +14271,11 @@ var require_ajv = __commonJS({
 });
 
 // src/cli.ts
-var import_yaml9 = __toESM(require_dist(), 1);
+var import_yaml10 = __toESM(require_dist(), 1);
 import { execFileSync as execFileSync3 } from "node:child_process";
-import { existsSync as existsSync11, mkdirSync as mkdirSync8, mkdtempSync, renameSync, rmSync as rmSync3, writeFileSync as writeFileSync11, readFileSync as readFileSync13 } from "node:fs";
-import { join as join14, resolve as resolve3 } from "node:path";
-import { parseArgs as parseArgs9 } from "node:util";
+import { existsSync as existsSync15, mkdirSync as mkdirSync10, mkdtempSync, renameSync, rmSync as rmSync4, writeFileSync as writeFileSync12, readFileSync as readFileSync16 } from "node:fs";
+import { join as join18, resolve as resolve3 } from "node:path";
+import { parseArgs as parseArgs10 } from "node:util";
 
 // src/agents.ts
 import { existsSync as existsSync2, readFileSync as readFileSync2, writeFileSync as writeFileSync2 } from "node:fs";
@@ -14344,8 +14344,8 @@ var plain = (text2) => text2.replace(/\*\*/g, "").replace(/^\s*[-#>]+\s*/, "").t
 function readReport(text2, labels) {
   const found = {};
   let current = "";
-  for (const line of text2.split("\n")) {
-    const clean = plain(line);
+  for (const line2 of text2.split("\n")) {
+    const clean = plain(line2);
     const label = labels.find((l) => new RegExp(`(^|\\| )${l.replace(/[/()]/g, "\\$&")}( \\([^)]*\\))?:`).test(clean));
     if (label) {
       current = label;
@@ -14385,14 +14385,14 @@ ${errors.map((e) => `- ${e}`).join("\n")}`;
 
 // src/cases.ts
 var import_yaml4 = __toESM(require_dist(), 1);
-import { copyFileSync, cpSync, existsSync as existsSync8, mkdirSync as mkdirSync6, readdirSync as readdirSync6, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
+import { copyFileSync, cpSync, existsSync as existsSync10, mkdirSync as mkdirSync7, readdirSync as readdirSync8, readFileSync as readFileSync11, writeFileSync as writeFileSync8 } from "node:fs";
 import { userInfo } from "node:os";
-import { extname, join as join11 } from "node:path";
+import { extname, join as join13 } from "node:path";
 import { parseArgs as parseArgs3 } from "node:util";
 
 // src/ask.ts
-import { mkdirSync as mkdirSync4, writeFileSync as writeFileSync5 } from "node:fs";
-import { join as join8 } from "node:path";
+import { mkdirSync as mkdirSync5, writeFileSync as writeFileSync5 } from "node:fs";
+import { join as join10 } from "node:path";
 import { parseArgs } from "node:util";
 
 // src/manifest.ts
@@ -14490,7 +14490,7 @@ function maskRows(rows, columns2) {
 }
 
 // src/modules.ts
-import { join as join6 } from "node:path";
+import { join as join8 } from "node:path";
 
 // src/code/azure-devops.ts
 import { execFile } from "node:child_process";
@@ -14522,8 +14522,8 @@ function azureDevops(config, exec = promisify(execFile)) {
     if (response.ok && response.headers.get("content-type")?.includes("json")) return response.json();
     throw new UserError(`El repositorio de c\xF3digo respondi\xF3 ${response.status}: ${response.status === 404 ? "no existe" : "sin acceso o con error"}`);
   }
-  const root3 = (project) => `https://dev.azure.com/${config.organization}/${encodeURIComponent(project)}/_apis`;
-  const git2 = (project, repo) => `${root3(project)}/git/repositories/${encodeURIComponent(repo)}`;
+  const root4 = (project) => `https://dev.azure.com/${config.organization}/${encodeURIComponent(project)}/_apis`;
+  const git2 = (project, repo) => `${root4(project)}/git/repositories/${encodeURIComponent(repo)}`;
   const at3 = (commit) => commit ? `&versionDescriptor.versionType=commit&versionDescriptor.version=${encodeURIComponent(commit)}` : "";
   const buildId = (image) => {
     const id = new RegExp(config.build_id_pattern ?? "^(\\d+)$").exec(image)?.[1];
@@ -14531,9 +14531,9 @@ function azureDevops(config, exec = promisify(execFile)) {
     return id;
   };
   return {
-    repos: async (project) => (await call(`${root3(project)}/git/repositories?${api}`)).value.map((r) => r.name),
+    repos: async (project) => (await call(`${root4(project)}/git/repositories?${api}`)).value.map((r) => r.name),
     async version(project, image) {
-      const build = await call(`${root3(project)}/build/builds/${buildId(image)}?${api}`);
+      const build = await call(`${root4(project)}/build/builds/${buildId(image)}?${api}`);
       return { build: String(build.id), commit: build.sourceVersion, branch: build.sourceBranch, finished: build.finishTime };
     },
     files: async (project, repo, commit) => (await call(`${git2(project, repo)}/items?recursionLevel=full&${api}${at3(commit)}`)).value.filter((f) => !f.isFolder).map((f) => f.path.slice(1)),
@@ -14552,7 +14552,7 @@ function azureDevops(config, exec = promisify(execFile)) {
       return value.map((c) => ({ commit: c.commitId, author: c.author.name, date: c.author.date, message: c.comment }));
     },
     async changes(project, build) {
-      const { value } = await call(`${root3(project)}/build/builds/${buildId(build)}/changes?${api}`);
+      const { value } = await call(`${root4(project)}/build/builds/${buildId(build)}/changes?${api}`);
       return value.map((c) => ({ commit: c.id, author: c.author?.displayName, date: c.timestamp, message: c.message }));
     }
   };
@@ -14569,7 +14569,7 @@ var foreign = /node_modules|site-packages|dist-packages|node:|\/usr\/|\/go\/pkg\
 var generic = {
   name: "generico",
   confidence: "baja",
-  frames: (text2) => formats.flatMap(({ pattern, path, line, symbol }) => [...text2.matchAll(pattern)].map((m) => ({ symbol: m[symbol] ?? m[path], path: m[path].replace(/^file:\/\//, "").replace(/^\/(app|usr\/src\/app|src|workspace)\//, ""), line: Number(m[line]) }))).filter((f) => !foreign.test(f.path)).slice(0, 8),
+  frames: (text2) => formats.flatMap(({ pattern, path, line: line2, symbol }) => [...text2.matchAll(pattern)].map((m) => ({ symbol: m[symbol] ?? m[path], path: m[path].replace(/^file:\/\//, "").replace(/^\/(app|usr\/src\/app|src|workspace)\//, ""), line: Number(m[line2]) }))).filter((f) => !foreign.test(f.path)).slice(0, 8),
   config: /^(?!.*(test|node_modules)).*(config|settings|application|appsettings)[^/]*\.(ya?ml|json|toml|properties|ini|py|ts|js)$/i,
   injection: { "errores de sintaxis SQL": "inyecci\xF3n SQL", "errores al leer XML": "XXE", "errores de plantilla": "inyecci\xF3n de plantillas", "errores de deserializaci\xF3n": "deserializaci\xF3n insegura" },
   failures: [
@@ -14586,9 +14586,9 @@ var javaSpring = {
   name: "java-spring",
   confidence: "alta",
   frames(text2) {
-    const calls = [...text2.matchAll(/\bat (?:[\w.$@-]+\/{1,2})*([\w.$]+)\.([\w$<>]+)\((\w+\.(?:java|kt)):(\d+)\)/g)].filter(([, type]) => !foreign2.test(type)).map(([, type, method, file3, line]) => ({ symbol: `${type}.${method}`, path: [...type.split(".").slice(0, -1), file3].join("/"), line: Number(line) }));
-    if (calls.length) return calls.slice(0, 8);
-    return [...text2.matchAll(/\[((?:[a-z]\w*\.)+)([A-Z]\w+):(\d+)\]/g)].filter(([, pkg]) => !/^(o\.s|o\.a|o\.h|org\.springframework|org\.apache)\./.test(pkg)).map(([, pkg, type, line]) => ({ symbol: pkg + type, path: `${type}.java`, line: Number(line) }));
+    const calls2 = [...text2.matchAll(/\bat (?:[\w.$@-]+\/{1,2})*([\w.$]+)\.([\w$<>]+)\((\w+\.(?:java|kt)):(\d+)\)/g)].filter(([, type]) => !foreign2.test(type)).map(([, type, method, file3, line2]) => ({ symbol: `${type}.${method}`, path: [...type.split(".").slice(0, -1), file3].join("/"), line: Number(line2) }));
+    if (calls2.length) return calls2.slice(0, 8);
+    return [...text2.matchAll(/\[((?:[a-z]\w*\.)+)([A-Z]\w+):(\d+)\]/g)].filter(([, pkg]) => !/^(o\.s|o\.a|o\.h|org\.springframework|org\.apache)\./.test(pkg)).map(([, pkg, type, line2]) => ({ symbol: pkg + type, path: `${type}.java`, line: Number(line2) }));
   },
   config: /src\/main\/resources\/(application|bootstrap)(-(prod|production))?\.(properties|ya?ml)$/,
   injection: {
@@ -14676,18 +14676,18 @@ function signature(text2) {
   return text2.replace(/[0-9a-f]{8}-[0-9a-f-]{27}|\b(?=[a-f]*\d)[0-9a-f]{12,}\b/gi, "#").replace(/\d+/g, "#").trim().slice(0, 120);
 }
 function groupSignatures(rows) {
-  const groups = Object.values(Object.groupBy(rows, (r) => JSON.stringify([r.service, r.logger, signature(String(r.signature))])));
-  return groups.map((group) => {
+  const groups2 = Object.values(Object.groupBy(rows, (r) => JSON.stringify([r.service, r.logger, signature(String(r.signature))])));
+  return groups2.map((group) => {
     const sum2 = (key) => group.reduce((n2, r) => n2 + Number(r[key] ?? 0), 0);
     const times2 = (key) => group.map((r) => r[key]).filter((t) => t).map(String).sort();
-    const [total, base2] = [sum2("total"), sum2("base")];
+    const [total, base3] = [sum2("total"), sum2("base")];
     return {
       service: group[0].service,
       logger: group[0].logger,
       signature: signature(String(group[0].signature)),
       total,
-      base: base2,
-      state: base2 === 0 ? "nueva" : total >= base2 * 3 ? "en alza" : "habitual",
+      base: base3,
+      state: base3 === 0 ? "nueva" : total >= base3 * 3 ? "en alza" : "habitual",
       first: times2("first")[0],
       last: times2("last").at(-1)
     };
@@ -14704,7 +14704,7 @@ function cached(inner, dir, now2 = Date.now) {
       const { current, columns: columns2 } = operations[operation];
       if (current || operation === "affected" || Date.parse(query.to) > now2() - settled) return inner.run(operation, query);
       const file3 = join4(dir, `${createHash2("sha256").update(JSON.stringify([operation, query])).digest("hex").slice(0, 24)}.json`);
-      if (existsSync3(file3)) return { ...JSON.parse(readFileSync4(file3, "utf8")), scanned_gb: 0 };
+      if (existsSync3(file3)) return { ...JSON.parse(readFileSync4(file3, "utf8")), scanned_gb: 0, cached: true };
       const result = await inner.run(operation, query);
       if (result.incomplete) return result;
       mkdirSync2(dir, { recursive: true, mode: 448 });
@@ -14999,9 +14999,9 @@ function dynatrace(config, security, exec = promisify2(execFile2)) {
     if (window2) args.push("--default-timeframe-start", window2.from, "--default-timeframe-end", window2.to);
     try {
       const { stdout } = await exec("dtctl", args, { maxBuffer: 1 << 28 });
-      const { records, metadata = {} } = JSON.parse(stdout);
+      const { records: records2, metadata = {} } = JSON.parse(stdout);
       const incomplete = (metadata.notifications ?? []).some((n2) => n2.notificationType === "SCAN_LIMIT_GBYTES");
-      return { rows: records ?? [], scanned_gb: Number(metadata.scannedBytes ?? 0) / 1e9, incomplete };
+      return { rows: records2 ?? [], scanned_gb: Number(metadata.scannedBytes ?? 0) / 1e9, incomplete };
     } catch (error) {
       const detail = error.stderr || error.message;
       throw new UserError(`Fall\xF3 la consulta de telemetr\xEDa: ${detail.trim().split("\n").slice(0, 3).join(" ")}`);
@@ -15072,28 +15072,129 @@ function recorded(dir) {
   };
 }
 
+// src/usage.ts
+import { appendFileSync, existsSync as existsSync6, mkdirSync as mkdirSync4, readdirSync as readdirSync5, readFileSync as readFileSync7, rmSync as rmSync2, statSync as statSync2 } from "node:fs";
+import { join as join7 } from "node:path";
+
+// src/cost/claude-code.ts
+import { existsSync as existsSync5, readdirSync as readdirSync4, readFileSync as readFileSync6 } from "node:fs";
+import { join as join6 } from "node:path";
+function lines(file3) {
+  return readFileSync6(file3, "utf8").split("\n").flatMap((text2) => {
+    try {
+      return text2 ? [JSON.parse(text2)] : [];
+    } catch {
+      return [];
+    }
+  });
+}
+var texts = ({ message }) => typeof message?.content === "string" ? message.content : (message?.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
+var asked = (l) => l.type === "user" && !l.isMeta && !l.isSidechain && l.toolUseResult === void 0 && (l.origin?.kind ?? "human") === "human" && !(Array.isArray(l.message?.content) && l.message.content.some((b) => b.type === "tool_result")) && !/^(<task-notification>|This session is being continued)/.test(texts(l));
+function uses(all, agent) {
+  const seen2 = /* @__PURE__ */ new Map();
+  for (const { type, timestamp, message } of all) {
+    const u = message?.usage;
+    if (type !== "assistant" || !u || !message.id || !message.model || message.model === "<synthetic>") continue;
+    const written = u.cache_creation ?? {};
+    const hour2 = written.ephemeral_1h_input_tokens ?? 0;
+    seen2.set(message.id, {
+      id: message.id,
+      model: message.model,
+      agent,
+      at: Date.parse(timestamp),
+      input: u.input_tokens ?? 0,
+      output: u.output_tokens ?? 0,
+      reasoning: u.output_tokens_details?.thinking_tokens ?? 0,
+      cache_read: u.cache_read_input_tokens ?? 0,
+      cache_write_1h: hour2,
+      cache_write_5m: written.ephemeral_5m_input_tokens ?? (u.cache_creation_input_tokens ?? 0) - hour2
+    });
+  }
+  return [...seen2.values()];
+}
+var claudeCode = {
+  name: "claude-code",
+  session: (env) => env.CLAUDE_CODE_SESSION_ID,
+  read(transcript, at3) {
+    if (!existsSync5(transcript)) return;
+    const main = lines(transcript);
+    const turns = main.filter(asked).map((l) => Date.parse(l.timestamp)).sort((a, b) => a - b);
+    const from = turns.filter((t) => t <= at3).at(-1);
+    if (from === void 0) return;
+    const next = turns.find((t) => t > at3);
+    const inside = (time) => time >= from && (next === void 0 || time < next);
+    const spent = uses(main, "principal").filter((u) => inside(u.at));
+    const folder = join6(transcript.replace(/\.jsonl$/, ""), "subagents");
+    for (const file3 of existsSync5(folder) ? readdirSync4(folder).filter((f) => /^agent-.*\.jsonl$/.test(f)) : []) {
+      const own = lines(join6(folder, file3));
+      if (!own[0]?.timestamp || !inside(Date.parse(own[0].timestamp))) continue;
+      const meta = join6(folder, file3.replace(/\.jsonl$/, ".meta.json"));
+      const name2 = existsSync5(meta) ? String(JSON.parse(readFileSync6(meta, "utf8")).agentType) : "agente";
+      spent.push(...uses(own, name2.split(":").at(-1)));
+    }
+    const answers = main.filter((l) => l.type === "assistant" && inside(Date.parse(l.timestamp)) && texts(l));
+    return { environment: "claude-code", from, to: Math.max(from, ...spent.map((u) => u.at)), open: next === void 0, uses: spent, last_text: answers.length ? texts(answers.at(-1)) : "" };
+  }
+};
+
+// src/usage.ts
+var root = join7(home, "usage");
+var lifetime2 = 30 * 864e5;
+var session = (env = process.env) => env.OPS_COPILOT_SESSION ?? claudeCode.session(env) ?? "sin-sesion";
+var fileOf = (id) => join7(root, `${id.replace(/[^\w-]/g, "")}.jsonl`);
+function note(call) {
+  try {
+    mkdirSync4(root, { recursive: true, mode: 448 });
+    for (const old of readdirSync5(root).map((f) => join7(root, f))) if (Date.now() - statSync2(old).mtimeMs > lifetime2) rmSync2(old, { force: true });
+    appendFileSync(fileOf(session()), `${JSON.stringify(call)}
+`, { mode: 384 });
+  } catch {
+  }
+}
+function calls(id, from, to) {
+  if (!existsSync6(fileOf(id))) return [];
+  return readFileSync7(fileOf(id), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((c) => c.at >= from && c.at <= to);
+}
+async function metered(source, operation, run, detail = () => ({})) {
+  const at3 = Date.now();
+  try {
+    const result = await run();
+    note({ at: at3, source, operation, ms: Date.now() - at3, ...detail(result) });
+    return result;
+  } catch (error) {
+    note({ at: at3, source, operation, ms: Date.now() - at3, failed: true });
+    throw error;
+  }
+}
+var meteredTelemetry = (inner) => ({
+  ...inner,
+  run: (operation, query) => metered("telemetr\xEDa", operation, () => inner.run(operation, query), (r) => ({ cached: r.cached, bytes: r.scanned_gb * 1e9 })),
+  raw: (...args) => metered("telemetr\xEDa", "raw", () => inner.raw(...args), (r) => ({ bytes: r.scanned_gb * 1e9 }))
+});
+var meteredCode = (inner) => Object.fromEntries(Object.entries(inner).map(([name2, call]) => [name2, (...args) => metered("c\xF3digo", name2, () => call(...args))]));
+
 // src/modules.ts
 var telemetryModules = { dynatrace };
 var codeModules = { "azure-devops": azureDevops };
 var access = { dynatrace: dynatraceAccess, "azure-devops": azureDevopsAccess };
 var languages = { "java-spring": javaSpring };
-var caseDir = (name2) => join6(orgDir(), "cases", slug(name2, "el caso"), "operations");
+var caseDir = (name2) => join8(orgDir(), "cases", slug(name2, "el caso"), "operations");
 function telemetry(org2) {
   const { OPS_COPILOT_CASE: replay, OPS_COPILOT_RECORD: record2 } = process.env;
   if (replay) return recorded(caseDir(replay));
   const { name: name2, config } = org2.modules.telemetry;
   const live = telemetryModules[name2](config, org2.security ?? {});
-  return record2 ? recorder(live, caseDir(record2)) : cached(live, join6(home, "cache", org2.org));
+  return meteredTelemetry(record2 ? recorder(live, caseDir(record2)) : cached(live, join8(home, "cache", org2.org)));
 }
 function code(org2) {
   if (!org2.modules.code) throw new UserError("La organizaci\xF3n no tiene m\xF3dulo de c\xF3digo. Declara que no se pudo revisar el c\xF3digo");
-  return codeModules[org2.modules.code.name](org2.modules.code.config);
+  return meteredCode(codeModules[org2.modules.code.name](org2.modules.code.config));
 }
 var language = (stack) => languages[stack ?? ""] ?? generic;
 
 // src/validate.ts
 var import_ajv = __toESM(require_ajv(), 1);
-import { existsSync as existsSync5, readdirSync as readdirSync4, readFileSync as readFileSync6 } from "node:fs";
+import { existsSync as existsSync7, readdirSync as readdirSync6, readFileSync as readFileSync8 } from "node:fs";
 import { basename as basename2, resolve as resolve2 } from "node:path";
 var import_yaml2 = __toESM(require_dist(), 1);
 
@@ -15537,12 +15638,60 @@ var postmortem_default = {
   }
 };
 
+// src/schemas/prices.json
+var prices_default = {
+  $id: "prices",
+  title: "Tabla de precios",
+  type: "object",
+  additionalProperties: false,
+  required: ["schema_version", "version", "currency", "billing", "models"],
+  properties: {
+    schema_version: { const: 1, default: 1, description: "Versi\xF3n del formato. No la cambies." },
+    version: { type: "string", minLength: 1, description: "Fecha de esta tabla. Queda guardada en cada diagn\xF3stico. Ejemplo: 2026-01-15." },
+    currency: { type: "string", pattern: "^[A-Z]{3}$", default: "USD", description: "Moneda de todos los precios." },
+    billing: { enum: ["consumo", "suscripcion"], default: "consumo", description: "C\xF3mo pagas el modelo. Con suscripcion el monto es un equivalente, no un cobro." },
+    models: {
+      type: "array",
+      description: "Precio por mill\xF3n de tokens de cada modelo. Un modelo que falte sale con costo no disponible.",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["model", "provider", "input", "output", "source", "since"],
+        properties: {
+          model: { type: "string", minLength: 1, description: "Id exacto, sin la fecha final." },
+          provider: { type: "string", minLength: 1, description: "Qui\xE9n lo cobra." },
+          input: { type: "number", minimum: 0, description: "Entrada." },
+          output: { type: "number", minimum: 0, description: "Salida, con razonamiento." },
+          cache_read: { type: "number", minimum: 0, description: "Lectura de cach\xE9." },
+          cache_write_5m: { type: "number", minimum: 0, description: "Escritura de cach\xE9 de 5 minutos." },
+          cache_write_1h: { type: "number", minimum: 0, description: "Escritura de cach\xE9 de 1 hora." },
+          up_to_prompt_tokens: { type: "integer", minimum: 1, description: "Si el precio cambia con el tama\xF1o, hasta cu\xE1ntos tokens de entrada vale esta fila." },
+          source: { type: "string", minLength: 1, description: "P\xE1gina oficial de donde sali\xF3." },
+          since: { type: "string", minLength: 1, description: "Fecha en que se consult\xF3 o entr\xF3 en vigor." }
+        }
+      }
+    },
+    telemetry: {
+      type: "object",
+      additionalProperties: false,
+      required: ["per_gib", "source", "since"],
+      description: "Precio de leer telemetr\xEDa, si tu contrato la cobra por GiB. D\xE9jalo vac\xEDo si no lo sabes.",
+      properties: {
+        per_gib: { type: "number", minimum: 0, description: "Precio por GiB le\xEDdo." },
+        source: { type: "string", description: "Contrato o p\xE1gina." },
+        since: { type: "string", description: "Fecha." }
+      }
+    }
+  }
+};
+
 // src/schema.ts
 var orgSchema = org_default;
 var teamSchema = team_default;
 var diagnosisSchema = diagnosis_default;
 var caseSchema = case_default;
 var postmortemSchema = postmortem_default;
+var pricesSchema = prices_default;
 var moduleSchemas = {
   telemetry: { dynatrace: dynatrace_default },
   code: { "azure-devops": azure_devops_default }
@@ -15563,18 +15712,18 @@ ajv.addFormat("timezone", (zone) => {
     return false;
   }
 });
-for (const schema of [orgSchema, teamSchema, diagnosisSchema, caseSchema, postmortemSchema]) ajv.addSchema(schema);
+for (const schema of [orgSchema, teamSchema, diagnosisSchema, caseSchema, postmortemSchema, pricesSchema]) ajv.addSchema(schema);
 for (const schema of Object.values(moduleSchemas).flatMap(Object.values)) ajv.addSchema(schema);
 var at2 = (path) => path.replace(/^\//, "").replaceAll("/", ".") || "ra\xEDz";
-var join7 = (path, key) => `${path}/${key}`;
+var join9 = (path, key) => `${path}/${key}`;
 function explain(error, prefix) {
   const path = at2(prefix + error.instancePath);
   const { params: params2 } = error;
   switch (error.keyword) {
     case "required":
-      return `Falta el campo obligatorio ${at2(join7(prefix + error.instancePath, params2.missingProperty))}`;
+      return `Falta el campo obligatorio ${at2(join9(prefix + error.instancePath, params2.missingProperty))}`;
     case "additionalProperties":
-      return `Campo desconocido ${at2(join7(prefix + error.instancePath, params2.additionalProperty))}`;
+      return `Campo desconocido ${at2(join9(prefix + error.instancePath, params2.additionalProperty))}`;
     case "enum":
       return `${path}: usa una de estas opciones: ${params2.allowedValues.join(", ")}`;
     case "const":
@@ -15593,37 +15742,37 @@ function check(id, data, prefix = "") {
   const validate2 = ajv.getSchema(id);
   return validate2(data) ? [] : validate2.errors.filter((e) => e.keyword !== "propertyNames").map((e) => explain(e, prefix));
 }
-function completeness(raw, data, uses, path, report) {
+function completeness(raw, data, uses2, path, report) {
   const schema = deref(raw);
-  if (Array.isArray(data)) return data.forEach((item, i) => schema.items && completeness(schema.items, item, uses, join7(path, item?.name ?? item?.id ?? String(i)), report));
+  if (Array.isArray(data)) return data.forEach((item, i) => schema.items && completeness(schema.items, item, uses2, join9(path, item?.name ?? item?.id ?? String(i)), report));
   if (!data || typeof data !== "object") return;
   const values = data;
   for (const [key, rawChild] of Object.entries(schema.properties ?? {})) {
     const child = deref(rawChild);
-    const where = join7(path, key);
+    const where = join9(path, key);
     if (values[key] !== void 0) {
-      completeness(child, values[key], uses, where, report);
+      completeness(child, values[key], uses2, where, report);
       continue;
     }
     if (schema.required?.includes(key)) continue;
-    const use = child["x-required-for"]?.find((u) => uses.includes(u));
+    const use = child["x-required-for"]?.find((u) => uses2.includes(u));
     if (use) report.errors.push(`Falta ${at2(where)}: es obligatorio para ${use === "bugs" ? "bugs" : "ataques"}`);
     else if (child["x-recommended"]) report.warnings.push(`Falta ${at2(where)}: ${child.description}`);
   }
   if (schema["x-key"] && typeof schema.additionalProperties === "object") {
-    for (const [key, value] of Object.entries(values)) completeness(schema.additionalProperties, value, uses, join7(path, key), report);
+    for (const [key, value] of Object.entries(values)) completeness(schema.additionalProperties, value, uses2, join9(path, key), report);
   }
 }
-function validateOrg(org2, uses) {
+function validateOrg(org2, uses2) {
   const report = { errors: check("org", org2), warnings: [] };
-  completeness(orgSchema, org2, uses, "", report);
+  completeness(orgSchema, org2, uses2, "", report);
   for (const [kind, schemas] of Object.entries(moduleSchemas)) {
     const module = org2.modules?.[kind];
     if (!module || !schemas[module.name]) continue;
     const config = module.config ?? {};
     const prefix = `/modules/${kind}/config`;
     report.errors.push(...check(module.name, config, prefix));
-    completeness(schemas[module.name], config, uses, prefix, report);
+    completeness(schemas[module.name], config, uses2, prefix, report);
   }
   if (org2.data_policy && !org2.data_policy.allowed_models) report.warnings.push("Falta data_policy.allowed_models: sin esa lista no hay modelos aprobados para datos de producci\xF3n");
   for (const layer of org2.entry_layers ?? []) {
@@ -15632,9 +15781,9 @@ function validateOrg(org2, uses) {
   return report;
 }
 var minutes = (window2) => parseInt(window2) * (window2.endsWith("h") ? 60 : 1);
-function validateTeam(team2, org2, uses) {
+function validateTeam(team2, org2, uses2) {
   const report = { errors: check("team", team2), warnings: [] };
-  completeness(teamSchema, team2, uses, "", report);
+  completeness(teamSchema, team2, uses2, "", report);
   if (report.errors.length) return report;
   const names = team2.services.map((s) => s.name);
   const known = /* @__PURE__ */ new Set([...names, ...Object.keys(team2.external_deps ?? {})]);
@@ -15667,7 +15816,7 @@ function validateTeam(team2, org2, uses) {
 function validateStructure(dir) {
   const report = { errors: [], warnings: [] };
   const teams = resolve2(dir, "teams");
-  for (const file3 of existsSync5(teams) ? readdirSync4(teams, { recursive: true }).filter((f) => /\.ya?ml$/i.test(f)).sort() : []) {
+  for (const file3 of existsSync7(teams) ? readdirSync6(teams, { recursive: true }).filter((f) => /\.ya?ml$/i.test(f)).sort() : []) {
     if (basename2(file3) !== file3 || !file3.endsWith(".yaml")) {
       report.warnings.push(`teams/${file3.replaceAll("\\", "/")}: se ignora. Los equipos van directo en teams/, con extensi\xF3n .yaml`);
       continue;
@@ -15676,35 +15825,36 @@ function validateStructure(dir) {
     const { team: team2 } = load(resolve2(teams, file3)) ?? {};
     if (team2 && team2 !== name2) report.errors.push(`teams/${file3}: el campo team dice '${team2}'. El archivo debe llamarse ${team2}.yaml, o el campo debe decir '${name2}'`);
   }
+  if (existsSync7(resolve2(dir, "prices.yaml"))) report.errors.push(...check("prices", load(resolve2(dir, "prices.yaml"))).map((e) => `prices.yaml: ${e}`));
   const cases2 = resolve2(dir, "cases");
-  for (const entry of existsSync5(cases2) ? readdirSync4(cases2, { withFileTypes: true }) : []) {
+  for (const entry of existsSync7(cases2) ? readdirSync6(cases2, { withFileTypes: true }) : []) {
     if (!entry.isDirectory()) continue;
-    if (!existsSync5(resolve2(cases2, entry.name, "case.yaml"))) report.warnings.push(`cases/${entry.name}: se ignora, porque no tiene case.yaml`);
+    if (!existsSync7(resolve2(cases2, entry.name, "case.yaml"))) report.warnings.push(`cases/${entry.name}: se ignora, porque no tiene case.yaml`);
     else if (!/^[a-z0-9][a-z0-9-]*$/.test(entry.name)) report.warnings.push(`cases/${entry.name}: no se puede abrir. Usa min\xFAsculas, n\xFAmeros y guiones`);
   }
   return report;
 }
 function validateCases(dir) {
   const report = { errors: [], warnings: [] };
-  const root3 = resolve2(dir, "cases");
-  for (const name2 of existsSync5(root3) ? readdirSync4(root3).filter((f) => existsSync5(resolve2(root3, f, "case.yaml"))).sort() : []) {
+  const root4 = resolve2(dir, "cases");
+  for (const name2 of existsSync7(root4) ? readdirSync6(root4).filter((f) => existsSync7(resolve2(root4, f, "case.yaml"))).sort() : []) {
     const read2 = (file3) => {
-      const path = resolve2(root3, name2, file3);
-      if (!existsSync5(path)) return;
-      const text2 = readFileSync6(path, "utf8");
+      const path = resolve2(root4, name2, file3);
+      if (!existsSync7(path)) return;
+      const text2 = readFileSync8(path, "utf8");
       try {
         return (0, import_yaml2.parse)(file3.endsWith(".md") ? /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/.exec(text2)?.[1] ?? "" : text2) ?? {};
       } catch (error) {
         report.errors.push(`cases/${name2}/${file3}: no es YAML v\xE1lido: ${error.message.split("\n")[0]}`);
       }
     };
-    const add = (file3, errors) => report.errors.push(...errors.map((e) => `cases/${name2}/${file3}: ${e}`));
+    const add2 = (file3, errors) => report.errors.push(...errors.map((e) => `cases/${name2}/${file3}: ${e}`));
     const found = read2("case.yaml");
-    if (found) add("case.yaml", [...check("case", found), ...found.id && found.id !== name2 ? [`id: dice '${found.id}' y la carpeta se llama '${name2}'`] : []]);
+    if (found) add2("case.yaml", [...check("case", found), ...found.id && found.id !== name2 ? [`id: dice '${found.id}' y la carpeta se llama '${name2}'`] : []]);
     const diagnosis = read2("diagnostico.yaml");
-    if (diagnosis && found?.validated !== false) add("diagnostico.yaml", check("diagnosis", diagnosis));
+    if (diagnosis && found?.validated !== false) add2("diagnostico.yaml", check("diagnosis", diagnosis));
     const header = read2("postmortem.md");
-    if (header && found?.closed) add("postmortem.md", check("postmortem", Object.fromEntries(Object.entries(header).filter(([, v]) => v !== null && v !== ""))));
+    if (header && found?.closed) add2("postmortem.md", check("postmortem", Object.fromEntries(Object.entries(header).filter(([, v]) => v !== null && v !== ""))));
     else if (header) report.warnings.push(`cases/${name2}/postmortem.md: est\xE1 sin cargar`);
   }
   return report;
@@ -15758,7 +15908,7 @@ function csv(rows, columns2) {
     const text2 = typeof value === "object" ? JSON.stringify(value) : String(value);
     return /[",\n\r]/.test(text2) ? `"${text2.replaceAll('"', '""')}"` : text2;
   };
-  return [columns2, ...rows.map((r) => columns2.map((c) => r[c]))].map((line) => line.map(cell).join(",")).join("\n");
+  return [columns2, ...rows.map((r) => columns2.map((c) => r[c]))].map((line2) => line2.map(cell).join(",")).join("\n");
 }
 function setting() {
   const org2 = loadOrg();
@@ -15770,13 +15920,13 @@ ${errors.map((e) => `- ${e}`).join("\n")}`);
 }
 function help(org2) {
   const source = telemetry(org2);
-  const lines = Object.entries(operations).map(([name2, { about, needs = [], accepts = [], compares }]) => {
+  const lines2 = Object.entries(operations).map(([name2, { about, needs = [], accepts = [], compares }]) => {
     const flags2 = [...needs.map((p) => `--${p}`), ...accepts.map((p) => `[--${p}]`), ...compares ? ["[--days 1]"] : []];
     return `${name2} ${flags2.join(" ")}: ${about}${source.supports(name2) ? "" : " NO DISPONIBLE en esta organizaci\xF3n."}`;
   });
   const current = Object.entries(operations).filter(([, o]) => o.current).map(([name2]) => name2).join(", ");
   return `Todas llevan --from y --to en ISO-8601 con zona horaria, salvo las de estado actual: ${current}. --services acepta varios nombres separados por coma. --days elige la l\xEDnea base: 1 o 7 d\xEDas antes.
-${lines.join("\n")}
+${lines2.join("\n")}
 raw --query <consulta> [--out archivo.csv]: Consulta libre de solo lectura, en ${source.language}. La ventana y el tope los pone el sistema. \xDAsala solo si ninguna operaci\xF3n sirve. Con --out guarda los datos sin enmascarar en ese archivo local y solo muestra el n\xFAmero de filas.`;
 }
 async function measure(source, { org: org2, team: team2, budgets }, operation, { services, ...params2 }, window2, days = 1) {
@@ -15837,32 +15987,32 @@ guardado en ${values.out}`;
   if (operation === "affected") return people(segments(cast(result.rows, spec.columns)), org2.timezone, (count) => head(result, count, measured), values.out);
   const columns2 = Object.keys(spec.columns);
   const summary = head(result, rows.length, measured);
-  const lines = [spec.current ? summary.replace(/^ventana: [^|]+/, "estado actual, no el de la ventana ") : summary, csv(rows, columns2)];
+  const lines2 = [spec.current ? summary.replace(/^ventana: [^|]+/, "estado actual, no el de la ventana ") : summary, csv(rows, columns2)];
   if (operation === "log-samples") {
     const { name: name2, confidence, frames } = language(targets[0].stack);
     const own = result.rows.flatMap((r) => frames(String(r.content)));
     const unique = [...new Map(own.map((f) => [`${f.path}:${f.line}`, f])).values()].slice(0, 10);
-    if (unique.length) lines.push(`c\xF3digo propio en el stacktrace (m\xF3dulo ${name2}, confianza ${confidence}):`, csv(unique, ["symbol", "path", "line"]));
+    if (unique.length) lines2.push(`c\xF3digo propio en el stacktrace (m\xF3dulo ${name2}, confianza ${confidence}):`, csv(unique, ["symbol", "path", "line"]));
   }
-  return lines.join("\n");
+  return lines2.join("\n");
 }
 function tally(rows) {
   return Object.entries(Object.groupBy(rows, (r) => r.state)).map(([state, group]) => ({ state, people: state === "sin identificar" ? "" : group.length, attempts: group.reduce((n2, r) => n2 + Number(r.total), 0) }));
 }
 function people(rows, zone, head, out) {
   const states = Object.entries(Object.groupBy(rows, (r) => r.state));
-  const lines = [head(rows.length), csv(tally(rows), ["state", "people", "attempts"])];
+  const lines2 = [head(rows.length), csv(tally(rows), ["state", "people", "attempts"])];
   if (out) {
     const columns2 = { ...operations.affected.columns, state: "exact" };
-    mkdirSync4(out, { mode: 448 });
+    mkdirSync5(out, { mode: 448 });
     for (const [state, group] of states) {
-      const file3 = join8(out, `${state.replaceAll(" ", "_").replace("\xF3", "o")}.csv`);
+      const file3 = join10(out, `${state.replaceAll(" ", "_").replace("\xF3", "o")}.csv`);
       writeFileSync5(file3, `${csv(group.map((r) => present(r, columns2, zone)), ["person", "state", "total", "first", "last", "later", "done"])}
 `, { mode: 384, flag: "wx" });
-      lines.push(`guardado en ${file3}`);
+      lines2.push(`guardado en ${file3}`);
     }
   }
-  return lines.join("\n");
+  return lines2.join("\n");
 }
 var present = (row, columns2, zone) => Object.fromEntries(Object.entries(row).map(([name2, value]) => [name2, columns2[name2] === "time" && value ? local(String(value), zone) : typeof value === "string" ? value.slice(0, 3e3) : value]));
 
@@ -15880,23 +16030,23 @@ var looks = {
 };
 var escape2 = (text2) => text2.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 function wrap(text2, size, max) {
-  const lines = text2.split(/(?<=[\s\-_/])|(?<=\.)(?=[a-z])|(?<=[a-z])(?=[A-Z])/).flatMap((part) => part.match(new RegExp(`.{1,${size}}`, "g")) ?? []).reduce((all, part) => {
+  const lines2 = text2.split(/(?<=[\s\-_/])|(?<=\.)(?=[a-z])|(?<=[a-z])(?=[A-Z])/).flatMap((part) => part.match(new RegExp(`.{1,${size}}`, "g")) ?? []).reduce((all, part) => {
     if (all.length && (all.at(-1) + part).trimEnd().length <= size) all[all.length - 1] += part;
     else all.push(part);
     return all;
   }, []).map((l) => l.trim()).filter(Boolean);
-  if (lines.length <= max) return lines;
-  return [...lines.slice(0, max - 1), `${lines[max - 1].slice(0, size - 1).trimEnd()}\u2026`];
+  if (lines2.length <= max) return lines2;
+  return [...lines2.slice(0, max - 1), `${lines2[max - 1].slice(0, size - 1).trimEnd()}\u2026`];
 }
 function readSpec(text2) {
-  const lines = text2.split("\n").map((l) => l.trim()).filter(Boolean);
-  const field2 = (name2) => lines.find((l) => l.startsWith(`${name2}:`))?.slice(name2.length + 1).trim().replace(/^"(.*)"$/, "$1") || (() => {
+  const lines2 = text2.split("\n").map((l) => l.trim()).filter(Boolean);
+  const field2 = (name2) => lines2.find((l) => l.startsWith(`${name2}:`))?.slice(name2.length + 1).trim().replace(/^"(.*)"$/, "$1") || (() => {
     throw new UserError(`Falta ${name2}`);
   })();
-  const rows = lines.filter((l) => l.includes("|")).map((l) => l.replace(/^- /, "").split("|").map((c) => c.trim()));
+  const rows = lines2.filter((l) => l.includes("|")).map((l) => l.replace(/^- /, "").split("|").map((c) => c.trim()));
   const link2 = /^(\S+) (->|\.\.>) (\S+)$/;
   const nodes = rows.filter(([first]) => !link2.test(first)).map(([id, name2, kind, detail, role]) => ({ id, name: name2, kind, detail, role: role || "afectado" }));
-  const edges = [...rows, ...lines.filter((l) => !l.includes("|")).map((l) => [l.replace(/^- /, "")])].flatMap(([first, label]) => {
+  const edges = [...rows, ...lines2.filter((l) => !l.includes("|")).map((l) => [l.replace(/^- /, "")])].flatMap(([first, label]) => {
     const found = link2.exec(first);
     return found ? [{ from: found[1], to: found[3], label, probable: found[2] === "..>" }] : [];
   });
@@ -15970,10 +16120,10 @@ function draw(spec) {
     }
     paths.push(`<path d="${path}" fill="none" stroke="${color}" stroke-width="${focal ? 1.4 : 1.2}"${e.probable ? ' stroke-dasharray="4,3"' : ""} marker-end="url(#${focal ? "arrow-accent" : "arrow"})"/>`);
     if (!e.label) continue;
-    const lines = wrap(e.label, 21, 2);
-    const wide = Math.max(...lines.map((l) => l.length)) * 5.4 + 8;
-    const base2 = at3.y - 6 - (lines.length - 1) * 11;
-    labels.push(`<rect x="${at3.x - wide / 2}" y="${base2 - 9}" width="${wide}" height="${lines.length * 11 + 1}" rx="2" fill="${paper}"/>${lines.map((l, n2) => `<text x="${at3.x}" y="${base2 + n2 * 11}" fill="${color}" font-size="8.5" font-family="var(--font-mono)" text-anchor="middle">${escape2(l)}</text>`).join("")}`);
+    const lines2 = wrap(e.label, 21, 2);
+    const wide = Math.max(...lines2.map((l) => l.length)) * 5.4 + 8;
+    const base3 = at3.y - 6 - (lines2.length - 1) * 11;
+    labels.push(`<rect x="${at3.x - wide / 2}" y="${base3 - 9}" width="${wide}" height="${lines2.length * 11 + 1}" rx="2" fill="${paper}"/>${lines2.map((l, n2) => `<text x="${at3.x}" y="${base3 + n2 * 11}" fill="${color}" font-size="8.5" font-family="var(--font-mono)" text-anchor="middle">${escape2(l)}</text>`).join("")}`);
   }
   const boxes = spec.nodes.map((n2) => {
     const { x, y } = place.get(n2.id);
@@ -15986,10 +16136,10 @@ ${name2.map((l, i) => `<text x="${x + 12}" y="${y + 38 + i * 15}" fill="${ink}" 
 ${detail.map((l, i) => `<text x="${x + 12}" y="${y + height - 12 - (detail.length - 1 - i) * 12}" fill="${muted}" font-size="8.5" font-family="var(--font-mono)">${escape2(l)}</text>`).join("")}`;
   });
   const wideEnough = Math.max(720, left * 2 + count * width + (count - 1) * gap);
-  const line = top + area + 32 + (far.length ? far.length * 36 + 12 : 0);
+  const line2 = top + area + 32 + (far.length ? far.length * 36 + 12 : 0);
   const used = Object.keys(looks).filter((r) => spec.nodes.some((n2) => (n2.role ?? "afectado") === r));
-  const legend = used.map((r, i) => `<rect x="${left + i * 120}" y="${line + 16}" width="14" height="10" rx="2" fill="${looks[r].fill}" stroke="${looks[r].stroke}"/><text x="${left + 20 + i * 120}" y="${line + 24}" fill="${muted}" font-size="8.5" font-family="var(--font-sans)">${looks[r].label}</text>`);
-  if (spec.edges.some((e) => e.probable)) legend.push(`<path d="M ${left + used.length * 120},${line + 21} h 28" fill="none" stroke="${muted}" stroke-dasharray="4,3" marker-end="url(#arrow)"/><text x="${left + 36 + used.length * 120}" y="${line + 24}" fill="${muted}" font-size="8.5" font-family="var(--font-sans)">Probable, sin confirmar</text>`);
+  const legend = used.map((r, i) => `<rect x="${left + i * 120}" y="${line2 + 16}" width="14" height="10" rx="2" fill="${looks[r].fill}" stroke="${looks[r].stroke}"/><text x="${left + 20 + i * 120}" y="${line2 + 24}" fill="${muted}" font-size="8.5" font-family="var(--font-sans)">${looks[r].label}</text>`);
+  if (spec.edges.some((e) => e.probable)) legend.push(`<path d="M ${left + used.length * 120},${line2 + 21} h 28" fill="none" stroke="${muted}" stroke-dasharray="4,3" marker-end="url(#arrow)"/><text x="${left + 36 + used.length * 120}" y="${line2 + 24}" fill="${muted}" font-size="8.5" font-family="var(--font-sans)">Probable, sin confirmar</text>`);
   const marker = (id, color) => `<marker id="${id}" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="${color}"/></marker>`;
   const kind = spec.type === "ataque" ? "Ataque" : "Falla productiva";
   return maskSecrets(`<!DOCTYPE html>
@@ -16017,13 +16167,13 @@ svg { width: 100%; min-width: ${wideEnough}px; display: block; }
 <p class="eyebrow">${kind} \xB7 ${escape2(spec.window)}</p>
 <h1>${escape2(spec.title)}</h1>
 <div class="diagram">
-<svg viewBox="0 0 ${wideEnough} ${line + 48}" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="incidente-title incidente-desc">
+<svg viewBox="0 0 ${wideEnough} ${line2 + 48}" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="incidente-title incidente-desc">
 <title id="incidente-title">${escape2(spec.title)}</title>
 <desc id="incidente-desc">${escape2(spec.cause)}</desc>
 <defs>${marker("arrow", muted)}${marker("arrow-accent", accent)}</defs>
 <rect width="100%" height="100%" fill="${paper}"/>
 ${[...paths, ...boxes, ...labels].join("\n")}
-<line x1="${left}" y1="${line}" x2="${wideEnough - left}" y2="${line}" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+<line x1="${left}" y1="${line2}" x2="${wideEnough - left}" y2="${line2}" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
 ${legend.join("\n")}
 </svg>
 </div>
@@ -16037,8 +16187,8 @@ ${legend.join("\n")}
 // src/evidence.ts
 var import_yaml3 = __toESM(require_dist(), 1);
 import { randomBytes } from "node:crypto";
-import { existsSync as existsSync6, mkdirSync as mkdirSync5, readdirSync as readdirSync5, readFileSync as readFileSync7, rmSync as rmSync2, statSync as statSync2, writeFileSync as writeFileSync6 } from "node:fs";
-import { join as join9 } from "node:path";
+import { existsSync as existsSync8, mkdirSync as mkdirSync6, readdirSync as readdirSync7, readFileSync as readFileSync9, rmSync as rmSync3, statSync as statSync3, writeFileSync as writeFileSync6 } from "node:fs";
+import { join as join11 } from "node:path";
 import { parseArgs as parseArgs2 } from "node:util";
 
 // src/triage.ts
@@ -16059,8 +16209,8 @@ function attackSignals(endpoints) {
   })).sort((a, b) => b.total - a.total);
 }
 var weighted = (rows, count, ms) => {
-  const calls = rows.reduce((sum2, r) => sum2 + r[count], 0);
-  return calls ? rows.reduce((sum2, r) => sum2 + r[count] * r[ms], 0) / calls : 0;
+  const calls2 = rows.reduce((sum2, r) => sum2 + r[count], 0);
+  return calls2 ? rows.reduce((sum2, r) => sum2 + r[count] * r[ms], 0) / calls2 : 0;
 };
 function slowDependencies(usage2) {
   return Object.values(Object.groupBy(usage2, (u) => `${u.kind} ${u.instance}`)).map((group) => {
@@ -16071,7 +16221,7 @@ function slowDependencies(usage2) {
       instance: group[0].instance,
       ms: Math.round(weighted(rows, "total", "ms") * 10) / 10,
       base_ms: Math.round(weighted(rows, "base", "base_ms") * 10) / 10,
-      loaded_by: loaded.map(({ service, total, base: base2 }) => ({ service, total, base: base2 })),
+      loaded_by: loaded.map(({ service, total, base: base3 }) => ({ service, total, base: base3 })),
       victims: rows.filter((r) => !loaded.includes(r) && r.ms > r.base_ms * 3).map((r) => r.service)
     };
   }).filter((d) => d.ms >= 5 && d.base_ms > 0 && d.ms > d.base_ms * 3);
@@ -16143,64 +16293,64 @@ function trafficDrop(rows) {
 }
 function causes(m, failures) {
   const found = [];
-  const add = (type, role, where, evidence2, discard_if, since) => found.push({ type, role, where: String(where), ...since ? { since: String(since) } : {}, evidence: evidence2, discard_if });
+  const add2 = (type, role, where, evidence2, discard_if, since) => found.push({ type, role, where: String(where), ...since ? { since: String(since) } : {}, evidence: evidence2, discard_if });
   const origin = "origen posible";
   const effect = "consecuencia probable";
-  for (const a of m.attacks) add("ataque", origin, `${a.service}, ${a.endpoint}`, a.reasons.join("; "), "el tr\xE1fico es leg\xEDtimo: est\xE1 en known_normal o viene de clientes habituales");
+  for (const a of m.attacks) add2("ataque", origin, `${a.service}, ${a.endpoint}`, a.reasons.join("; "), "el tr\xE1fico es leg\xEDtimo: est\xE1 en known_normal o viene de clientes habituales");
   const drop = trafficDrop(m.traffic);
   const past = drop && m.onset && drop.to < m.onset ? minutes2(drop.to, m.onset) : 0;
-  if (drop && drop.received_left_pct < 60) add("entrada o red del ambiente", past ? "evento previo" : origin, "todo el ambiente", `el tr\xE1fico baj\xF3 a ${drop.left_pct}% de lo habitual y los bytes de red a ${drop.received_left_pct}% durante ${drop.minutes} min; al volver lleg\xF3 a ${drop.back_pct}%${past ? `. Termin\xF3 ${Math.round(past)} min antes de la primera degradaci\xF3n` : ""}`, past ? "es un incidente aparte. Solo ser\xEDa el origen si el rebote satur\xF3 al servicio: su CPU pas\xF3 el 85% antes de los errores" : "los pods estaban ca\xEDdos o hubo errores masivos al empezar el corte: entonces la falla es interna. Si no, revisa balanceador, WAF, DNS y proveedor de red, que no salen en la telemetr\xEDa", drop.from);
-  else if (drop) add("hueco de telemetr\xEDa", origin, "todo el ambiente", `los requests medidos bajaron a ${drop.left_pct}% pero los bytes de red siguieron en ${drop.received_left_pct}%`, "los clientes reportaron un corte a esa hora", drop.from);
+  if (drop && drop.received_left_pct < 60) add2("entrada o red del ambiente", past ? "evento previo" : origin, "todo el ambiente", `el tr\xE1fico baj\xF3 a ${drop.left_pct}% de lo habitual y los bytes de red a ${drop.received_left_pct}% durante ${drop.minutes} min; al volver lleg\xF3 a ${drop.back_pct}%${past ? `. Termin\xF3 ${Math.round(past)} min antes de la primera degradaci\xF3n` : ""}`, past ? "es un incidente aparte. Solo ser\xEDa el origen si el rebote satur\xF3 al servicio: su CPU pas\xF3 el 85% antes de los errores" : "los pods estaban ca\xEDdos o hubo errores masivos al empezar el corte: entonces la falla es interna. Si no, revisa balanceador, WAF, DNS y proveedor de red, que no salen en la telemetr\xEDa", drop.from);
+  else if (drop) add2("hueco de telemetr\xEDa", origin, "todo el ambiente", `los requests medidos bajaron a ${drop.left_pct}% pero los bytes de red siguieron en ${drop.received_left_pct}%`, "los clientes reportaron un corte a esa hora", drop.from);
   const slow = slowProviders(m.outbound);
   for (const r of slow.filter((r2) => external(String(r2.destination)))) {
     const began = providerOnset(m.providers[`${r.service} ${r.destination}`] ?? []);
     const cpu = m.resources.find((c) => c.service === r.service);
     const detail = began ? `. Al empezar, la mediana pas\xF3 de ${round(began.before.p50)} a ${round(began.during.p50)} ms con ${n(began.before.total)} a ${n(began.during.total)} llamadas cada 2 min` : "";
     const own = cpu ? `. CPU m\xE1xima de quien llama: ${round(cpu.cpu_pct)}%` : "";
-    add("proveedor externo", origin, `${r.destination}, llamado por ${r.service}`, `p95 de ${round(r.base_p95_ms)} a ${round(r.p95_ms)} ms, fallos de ${n(r.base_failed)} a ${n(r.failed)} en ${n(r.total)} llamadas${detail}${own}`, "otros destinos externos del mismo servicio tambi\xE9n empeoraron (ser\xEDa red o el propio servicio), o las llamadas al proveedor se dispararon", began?.since);
+    add2("proveedor externo", origin, `${r.destination}, llamado por ${r.service}`, `p95 de ${round(r.base_p95_ms)} a ${round(r.p95_ms)} ms, fallos de ${n(r.base_failed)} a ${n(r.failed)} en ${n(r.total)} llamadas${detail}${own}`, "otros destinos externos del mismo servicio tambi\xE9n empeoraron (ser\xEDa red o el propio servicio), o las llamadas al proveedor se dispararon", began?.since);
   }
   const externals = m.outbound.filter((r) => external(String(r.destination)) && n(r.total) >= 20);
-  if (slow.filter((r) => external(String(r.destination))).length >= 3 && slow.length >= externals.length * 0.6) add("red de salida", origin, "varios destinos externos", `${slow.length} de ${externals.length} destinos empeoraron a la vez`, "todos comparten un solo servicio lento");
+  if (slow.filter((r) => external(String(r.destination))).length >= 3 && slow.length >= externals.length * 0.6) add2("red de salida", origin, "varios destinos externos", `${slow.length} de ${externals.length} destinos empeoraron a la vez`, "todos comparten un solo servicio lento");
   for (const d of m.dependencies) {
     const loaded = d.loaded_by.map((l) => `${l.service} (${l.base} a ${l.total})`).join(", ");
-    add(cache.test(d.kind) ? "cach\xE9" : "base de datos", d.loaded_by.some((l) => m.attacks.some((a) => a.service === l.service)) ? effect : origin, `${d.kind} ${d.instance}`, `latencia media de ${d.base_ms} a ${d.ms} ms. ${loaded ? `Quien aument\xF3 la carga: ${loaded}` : "Nadie aument\xF3 su carga: apunta a la propia instancia, a bloqueos o a una consulta lenta"}`, loaded ? "la carga subi\xF3 despu\xE9s de la lentitud" : "la lentitud es solo de un servicio: revisa sus consultas y su CPU");
+    add2(cache.test(d.kind) ? "cach\xE9" : "base de datos", d.loaded_by.some((l) => m.attacks.some((a) => a.service === l.service)) ? effect : origin, `${d.kind} ${d.instance}`, `latencia media de ${d.base_ms} a ${d.ms} ms. ${loaded ? `Quien aument\xF3 la carga: ${loaded}` : "Nadie aument\xF3 su carga: apunta a la propia instancia, a bloqueos o a una consulta lenta"}`, loaded ? "la carga subi\xF3 despu\xE9s de la lentitud" : "la lentitud es solo de un servicio: revisa sus consultas y su CPU");
   }
-  for (const r of m["pool-wait"].filter((r2) => n(r2.total) >= 10 && n(r2.total) > n(r2.base) * 3)) add("pool de conexiones agotado", effect, `${r.service} hacia ${r.instance}`, `${n(r.total)} esperas de m\xE1s de 1 s por una conexi\xF3n libre, base ${n(r.base)}`, "ninguna otra causa empez\xF3 antes: revisa el tama\xF1o del pool y conexiones que no se devuelven");
+  for (const r of m["pool-wait"].filter((r2) => n(r2.total) >= 10 && n(r2.total) > n(r2.base) * 3)) add2("pool de conexiones agotado", effect, `${r.service} hacia ${r.instance}`, `${n(r.total)} esperas de m\xE1s de 1 s por una conexi\xF3n libre, base ${n(r.base)}`, "ninguna otra causa empez\xF3 antes: revisa el tama\xF1o del pool y conexiones que no se devuelven");
   for (const r of m.queues) {
-    if (n(r.base) >= 50 && n(r.total) < n(r.base) * 0.3) add("cola", origin, `${r.queue || r.system} en ${r.service}`, `${r.role === "consumer" ? "consumo" : "env\xEDo"} de ${n(r.base)} a ${n(r.total)} mensajes`, "todo el tr\xE1fico baj\xF3 igual");
-    else if (n(r.failed) >= 10 || n(r.ms) >= 1e3 && n(r.ms) > n(r.base_ms) * 3) add("cola", origin, `${r.queue || r.system} en ${r.service}`, `${n(r.failed)} fallos, ${round(r.base_ms)} a ${round(r.ms)} ms por mensaje`, "el consumidor espera a otro servicio lento");
+    if (n(r.base) >= 50 && n(r.total) < n(r.base) * 0.3) add2("cola", origin, `${r.queue || r.system} en ${r.service}`, `${r.role === "consumer" ? "consumo" : "env\xEDo"} de ${n(r.base)} a ${n(r.total)} mensajes`, "todo el tr\xE1fico baj\xF3 igual");
+    else if (n(r.failed) >= 10 || n(r.ms) >= 1e3 && n(r.ms) > n(r.base_ms) * 3) add2("cola", origin, `${r.queue || r.system} en ${r.service}`, `${n(r.failed)} fallos, ${round(r.base_ms)} a ${round(r.ms)} ms por mensaje`, "el consumidor espera a otro servicio lento");
   }
   const probes2 = new Map(m["cluster-changes"].filter((r) => String(r.event).includes("failed liveness probe")).map((r) => [r.service, r]));
   for (const r of m.resources) {
-    if (n(r.oom_kills) > 0) add("memoria del contenedor", origin, r.service, `${n(r.oom_kills)} muertes por memoria, uso m\xE1ximo ${round(r.memory_pct)}% del l\xEDmite`, "la memoria subi\xF3 porque se acumularon requests en espera de otra falla");
-    else if (n(r.memory_pct) >= 90) add("memoria del contenedor", origin, r.service, `memoria en ${round(r.memory_pct)}% del l\xEDmite, sin muertes`, "ese porcentaje es habitual en el servicio");
-    if (n(r.cpu_pct) >= 90 && n(r.throttled_pct) >= 25) add("CPU del contenedor", n(r.restarts) || m.attacks.some((a) => a.service === r.service) ? effect : origin, r.service, `CPU en ${round(r.cpu_pct)}% del l\xEDmite y frenada ${round(r.throttled_pct)}%`, "empez\xF3 antes que los reinicios y que los errores", r.saturated_since);
-    if (n(r.restarts) > 0 && !n(r.oom_kills)) add("reinicios de pods", effect, r.service, `${n(r.restarts)} reinicios${probes2.has(r.service) ? ", porque fall\xF3 la comprobaci\xF3n de salud" : ", motivo sin confirmar"}`, "empezaron antes que los errores: revisa arranque, configuraci\xF3n y la comprobaci\xF3n de salud", probes2.get(r.service)?.first);
+    if (n(r.oom_kills) > 0) add2("memoria del contenedor", origin, r.service, `${n(r.oom_kills)} muertes por memoria, uso m\xE1ximo ${round(r.memory_pct)}% del l\xEDmite`, "la memoria subi\xF3 porque se acumularon requests en espera de otra falla");
+    else if (n(r.memory_pct) >= 90) add2("memoria del contenedor", origin, r.service, `memoria en ${round(r.memory_pct)}% del l\xEDmite, sin muertes`, "ese porcentaje es habitual en el servicio");
+    if (n(r.cpu_pct) >= 90 && n(r.throttled_pct) >= 25) add2("CPU del contenedor", n(r.restarts) || m.attacks.some((a) => a.service === r.service) ? effect : origin, r.service, `CPU en ${round(r.cpu_pct)}% del l\xEDmite y frenada ${round(r.throttled_pct)}%`, "empez\xF3 antes que los reinicios y que los errores", r.saturated_since);
+    if (n(r.restarts) > 0 && !n(r.oom_kills)) add2("reinicios de pods", effect, r.service, `${n(r.restarts)} reinicios${probes2.has(r.service) ? ", porque fall\xF3 la comprobaci\xF3n de salud" : ", motivo sin confirmar"}`, "empezaron antes que los errores: revisa arranque, configuraci\xF3n y la comprobaci\xF3n de salud", probes2.get(r.service)?.first);
   }
-  for (const r of m.nodes) add("nodo", origin, r.node, `condici\xF3n ${r.condition}`, "los pods afectados est\xE1n en otros nodos", r.first);
-  for (const r of m["cluster-changes"].filter((r2) => /ImagePull|Error creating|FailedScheduling|Insufficient|Back-off/.test(String(r2.event)))) add("Kubernetes", origin, r.service, `${r.event} (${n(r.total)} veces)`, "el servicio conserva r\xE9plicas sanas suficientes", r.first);
+  for (const r of m.nodes) add2("nodo", origin, r.node, `condici\xF3n ${r.condition}`, "los pods afectados est\xE1n en otros nodos", r.first);
+  for (const r of m["cluster-changes"].filter((r2) => /ImagePull|Error creating|FailedScheduling|Insufficient|Back-off/.test(String(r2.event)))) add2("Kubernetes", origin, r.service, `${r.event} (${n(r.total)} veces)`, "el servicio conserva r\xE9plicas sanas suficientes", r.first);
   const fewer = m["cluster-changes"].flatMap((r) => {
     const [, before, after] = /'replicas'.*from '(\d+)' to '(\d+)'/.exec(String(r.event)) ?? [];
     return Number(after) < Number(before) ? [{ text: `${r.service} de ${before} a ${after}`, first: String(r.first) }] : [];
   });
   if (fewer.length) {
     const first = fewer.map((f) => f.first).sort()[0];
-    add("menos r\xE9plicas", drop && first >= drop.from ? effect : origin, fewer.map((f) => f.text).join(", "), "el autoescalado o un cambio manual quit\xF3 capacidad", "los servicios no perdieron capacidad \xFAtil: CPU baja y sin espera", first);
+    add2("menos r\xE9plicas", drop && first >= drop.from ? effect : origin, fewer.map((f) => f.text).join(", "), "el autoescalado o un cambio manual quit\xF3 capacidad", "los servicios no perdieron capacidad \xFAtil: CPU baja y sin espera", first);
   }
   for (const r of m.runtime) {
-    if (n(r.heap_pct) >= 90) add("m\xE1quina virtual", origin, r.service, `memoria interna en ${round(r.heap_pct)}% de su m\xE1ximo, pausas de ${round(r.pause_pct)}%`, "ese porcentaje es habitual y las pausas no subieron");
-    else if (n(r.pause_pct) >= 20 && n(r.pause_pct) > n(r.base_pause_pct) * 3) add("m\xE1quina virtual", origin, r.service, `pausas por limpieza de memoria de ${round(r.base_pause_pct)}% a ${round(r.pause_pct)}% del tiempo`, "coincide con el arranque de los pods o con la CPU frenada");
-    if (n(r.threads) >= 200 && n(r.threads) > n(r.base_threads) * 2) add("hilos acumulados", effect, r.service, `hilos de ${n(r.base_threads)} a ${n(r.threads)}`, "no hay ninguna dependencia lenta: puede ser una fuga o un bloqueo entre hilos");
+    if (n(r.heap_pct) >= 90) add2("m\xE1quina virtual", origin, r.service, `memoria interna en ${round(r.heap_pct)}% de su m\xE1ximo, pausas de ${round(r.pause_pct)}%`, "ese porcentaje es habitual y las pausas no subieron");
+    else if (n(r.pause_pct) >= 20 && n(r.pause_pct) > n(r.base_pause_pct) * 3) add2("m\xE1quina virtual", origin, r.service, `pausas por limpieza de memoria de ${round(r.base_pause_pct)}% a ${round(r.pause_pct)}% del tiempo`, "coincide con el arranque de los pods o con la CPU frenada");
+    if (n(r.threads) >= 200 && n(r.threads) > n(r.base_threads) * 2) add2("hilos acumulados", effect, r.service, `hilos de ${n(r.base_threads)} a ${n(r.threads)}`, "no hay ninguna dependencia lenta: puede ser una fuga o un bloqueo entre hilos");
   }
-  for (const r of m.network) if (n(r.resent_pct) >= 2 && n(r.resent_pct) > n(r.base_resent_pct) * 3 || n(r.timeouts) >= 20 || n(r.resets) >= 50) add("red", origin, r.service, `${round(r.resent_pct)}% de paquetes reenviados (base ${round(r.base_resent_pct)}%), ${n(r.resets)} conexiones cortadas, ${n(r.timeouts)} vencidas`, "solo afecta a un destino: es ese destino, no la red");
+  for (const r of m.network) if (n(r.resent_pct) >= 2 && n(r.resent_pct) > n(r.base_resent_pct) * 3 || n(r.timeouts) >= 20 || n(r.resets) >= 50) add2("red", origin, r.service, `${round(r.resent_pct)}% de paquetes reenviados (base ${round(r.base_resent_pct)}%), ${n(r.resets)} conexiones cortadas, ${n(r.timeouts)} vencidas`, "solo afecta a un destino: es ese destino, no la red");
   for (const r of m.deployments.filter((r2) => m.deployments.some((o) => o.service === r2.service && o.version !== r2.version && String(o.first) < String(r2.first)))) {
     const gap2 = m.onset ? minutes2(r.first, m.onset) : NaN;
-    if (gap2 >= -5 && gap2 <= 120) add("despliegue", origin, r.service, `versi\xF3n ${r.version}, ${Math.round(gap2)} min antes de la primera degradaci\xF3n`, "los errores exist\xEDan con la versi\xF3n anterior, o ese servicio no est\xE1 en la cadena que falla", r.first);
+    if (gap2 >= -5 && gap2 <= 120) add2("despliegue", origin, r.service, `versi\xF3n ${r.version}, ${Math.round(gap2)} min antes de la primera degradaci\xF3n`, "los errores exist\xEDan con la versi\xF3n anterior, o ese servicio no est\xE1 en la cadena que falla", r.first);
   }
   const errors = [...m["error-signatures"].filter((r) => r.state !== "habitual").map((r) => ({ service: r.service, text: `${r.logger} ${r.signature}`, total: r.total, first: r.first })), ...m.exceptions.map((r) => ({ service: r.service, text: `${r.type} ${r.message ?? ""}`, total: r.total, first: void 0 }))];
   for (const { type, pattern, discard_if } of failures) {
     const hits = errors.filter((e) => pattern.test(e.text));
-    for (const e of hits.slice(0, 2)) add(type, origin, e.service, `${n(e.total)} veces: ${e.text.trim().slice(0, 140)}`, discard_if, e.first);
+    for (const e of hits.slice(0, 2)) add2(type, origin, e.service, `${n(e.total)} veces: ${e.text.trim().slice(0, 140)}`, discard_if, e.first);
   }
   for (const c of found) if (c.role === origin && c.since && m.onset && minutes2(m.onset, c.since) > 5) c.role = effect;
   return found.sort((a, b) => ranks.indexOf(a.role) - ranks.indexOf(b.role) || Number(b.type === "ataque") - Number(a.type === "ataque") || (a.since ?? "9").localeCompare(b.since ?? "9"));
@@ -16208,10 +16358,10 @@ function causes(m, failures) {
 
 // src/facts.ts
 var knob = /time-?out|pool|retr(?:y|ies)|circuit|rate-?limit|threads?\b|max-?(?:active|idle|wait|total|connections)|open-in-view/i;
-function excerpt(content, line, around) {
+function excerpt(content, line2, around) {
   const all = content.split("\n");
-  const from = Math.max(1, line - around);
-  return all.slice(from - 1, line + around).map((text2, i) => `${from + i}	${text2}`).join("\n");
+  const from = Math.max(1, line2 - around);
+  return all.slice(from - 1, line2 + around).map((text2, i) => `${from + i}	${text2}`).join("\n");
 }
 var knobs = (content) => content.split("\n").flatMap((text2, i) => knob.test(text2) && !/^\s*(#|\/\/)/.test(text2) ? [`${i + 1}	${text2}`] : []).slice(0, 40).join("\n");
 function linked(content, files) {
@@ -16232,17 +16382,17 @@ async function facts(org2, team2, suspects) {
     const files = await source.files(project, repo, built?.commit);
     const read3 = (path) => source.read(project, repo, path, built?.commit).then(maskSecrets);
     const frames = samples.flatMap((s) => spoken.frames(s).slice(0, 2)).filter((f, i, all) => all.findIndex((o) => o.path === f.path) === i).slice(0, 4);
-    const flagged = frames.flatMap(({ path, line }) => files.filter((f) => f === path || f.endsWith(`/${path}`)).slice(0, 1).map((file3) => ({ file: file3, line })));
+    const flagged = frames.flatMap(({ path, line: line2 }) => files.filter((f) => f === path || f.endsWith(`/${path}`)).slice(0, 1).map((file3) => ({ file: file3, line: line2 })));
     const handlers = route ? (await source.search(project, repo, route)).map((r) => r.path).filter((f) => files.includes(f) && !/test/i.test(f)).slice(0, 4) : [];
     const near = (content) => {
-      const line = content.split("\n").findIndex((l) => l.includes(route) && !l.startsWith("import")) + 1;
-      return excerpt(content, line || 1, 24);
+      const line2 = content.split("\n").findIndex((l) => l.includes(route) && !l.startsWith("import")) + 1;
+      return excerpt(content, line2 || 1, 24);
     };
     const handled = await Promise.all(handlers.map(async (file3) => ({ file: file3, text: near(await read3(file3)) })));
     const behind = linked(handled.map((h) => h.text).join("\n"), files.filter((f) => !handlers.includes(f)));
     const parts = await Promise.all([
       ...files.filter((f) => spoken.config.test(f)).slice(0, 5).map(async (f) => [`${f}: tiempos, pools, reintentos y l\xEDmites`, knobs(await read3(f))]),
-      ...flagged.map(async ({ file: file3, line }) => [`${file3}, l\xEDnea ${line} se\xF1alada por el error`, excerpt(await read3(file3), line, 14)]),
+      ...flagged.map(async ({ file: file3, line: line2 }) => [`${file3}, l\xEDnea ${line2} se\xF1alada por el error`, excerpt(await read3(file3), line2, 14)]),
       ...handled.map(({ file: file3, text: text2 }) => [`${file3}, atiende la ruta atacada`, text2]),
       ...behind.map(async (file3) => [`${file3}, usado por la ruta atacada`, body(await read3(file3))])
     ]);
@@ -16295,11 +16445,11 @@ async function similar(signals, cases2) {
 }
 
 // src/evidence.ts
-var root = join9(home, "evidence");
+var root2 = join11(home, "evidence");
 var number = (value) => Number(value ?? 0);
 var quarter = 15 * 6e4;
 var hour = 36e5;
-var lifetime2 = 7 * 864e5;
+var lifetime3 = 7 * 864e5;
 function onsets(timeline) {
   return Object.values(Object.groupBy(timeline, (r) => String(r.service))).flatMap((rows) => {
     const usual = rows.map((r) => number(r.p95_ms)).sort((a, b) => a - b)[Math.floor(rows.length / 4)];
@@ -16326,30 +16476,32 @@ var digest = {
   trail: (rows) => rows.slice(0, 15),
   "legit-impact": (rows) => rows.slice(0, 12)
 };
-var sectionsOf = (dir) => readdirSync5(dir).filter((f) => f.endsWith(".txt")).map((f) => f.replace(/\.txt$/, "")).filter((f) => f !== "resumen").join(", ");
+var sectionsOf = (dir) => readdirSync7(dir).filter((f) => f.endsWith(".txt")).map((f) => f.replace(/\.txt$/, "")).filter((f) => f !== "resumen").join(", ");
 function evidenceDir(id) {
-  const dir = join9(root, slug(id, "el id de la evidencia"));
-  if (!existsSync6(dir)) throw new UserError(`No existe la evidencia '${id}'. Se guarda 7 d\xEDas`);
+  const dir = join11(root2, slug(id, "el id de la evidencia"));
+  if (!existsSync8(dir)) throw new UserError(`No existe la evidencia '${id}'. Se guarda 7 d\xEDas`);
   return dir;
 }
+var evidences = () => (existsSync8(root2) ? readdirSync7(root2) : []).filter((id) => existsSync8(join11(root2, id, "meta.json"))).map((id) => ({ id, meta: JSON.parse(readFileSync9(join11(root2, id, "meta.json"), "utf8")) }));
 function show(id, section) {
   const dir = evidenceDir(id);
-  const file3 = join9(dir, `${section ? slug(section, "la secci\xF3n") : "resumen"}.txt`);
-  if (!existsSync6(file3)) throw new UserError(`Esa evidencia no tiene la secci\xF3n '${section}'. Tiene: ${sectionsOf(dir)}`);
-  return readFileSync7(file3, "utf8").trimEnd();
+  const file3 = join11(dir, `${section ? slug(section, "la secci\xF3n") : "resumen"}.txt`);
+  if (!existsSync8(file3)) throw new UserError(`Esa evidencia no tiene la secci\xF3n '${section}'. Tiene: ${sectionsOf(dir)}`);
+  return readFileSync9(file3, "utf8").trimEnd();
 }
 var seen = (past) => past.length ? [`## casos parecidos ya revisados. Son hip\xF3tesis: compru\xE9balas con los datos de esta ventana. wrong_before es una causa que se propuso y no era
 ${csv(past, Object.keys(past[0]))}`] : [];
-function record(inner, context2, window2, flow) {
+function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
   const id = `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace(/\D/g, "")}-${randomBytes(2).toString("hex")}`;
-  const dir = join9(root, id);
-  mkdirSync5(dir, { recursive: true, mode: 448 });
-  const source = recorder(inner, join9(dir, "operations"));
-  for (const old of readdirSync5(root).map((f) => join9(root, f))) if (Date.now() - statSync2(old).mtimeMs > lifetime2) rmSync2(old, { recursive: true, force: true });
-  const save = (name2, text2) => writeFileSync6(join9(dir, `${name2}.txt`), `${text2}
+  const dir = join11(root2, id);
+  mkdirSync6(dir, { recursive: true, mode: 448 });
+  const source = recorder(inner, join11(dir, "operations"));
+  for (const old of readdirSync7(root2).map((f) => join11(root2, f))) if (Date.now() - statSync3(old).mtimeMs > lifetime3) rmSync3(old, { recursive: true, force: true });
+  const save = (name2, text2) => writeFileSync6(join11(dir, `${name2}.txt`), `${text2}
 `, { mode: 384 });
   const missing = [];
   const cost = { gb: 0 };
+  const at3 = Date.now();
   const take = async (operation, params2, period = window2, name2 = operation, days = 1) => {
     if (!source.supports(operation)) {
       missing.push(`${name2}: no disponible en esta organizaci\xF3n`);
@@ -16368,8 +16520,8 @@ function record(inner, context2, window2, flow) {
     }
   };
   const finish = (text2, marks, started) => {
-    const meta = { ...window2, team: context2.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)] };
-    writeFileSync6(join9(dir, "meta.json"), JSON.stringify(meta), { mode: 384 });
+    const meta = { ...window2, team: context2.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)], org: context2.org.org, session: session(), at: at3, kind };
+    writeFileSync6(join11(dir, "meta.json"), JSON.stringify(meta), { mode: 384 });
     save("resumen", text2);
     return text2;
   };
@@ -16539,8 +16691,8 @@ ${missing.join("\n") || "nada"}`,
 
 // src/repo.ts
 import { execFileSync } from "node:child_process";
-import { existsSync as existsSync7, readFileSync as readFileSync8, writeFileSync as writeFileSync7 } from "node:fs";
-import { join as join10 } from "node:path";
+import { existsSync as existsSync9, readFileSync as readFileSync10, writeFileSync as writeFileSync7 } from "node:fs";
+import { join as join12 } from "node:path";
 var ignored = [".DS_Store"];
 var limits = { push: 3e5, pull: 8e3 };
 var quiet = { ...process.env, GIT_TERMINAL_PROMPT: "0" };
@@ -16554,7 +16706,7 @@ var attempt = (action2) => {
   }
 };
 var remoteOf = (dir) => {
-  if (!existsSync7(join10(dir, ".git"))) return void 0;
+  if (!existsSync9(join12(dir, ".git"))) return void 0;
   try {
     return git(dir, "remote", "get-url", "origin").replace(/\/\/[^/@]*@/, "//");
   } catch {
@@ -16562,15 +16714,15 @@ var remoteOf = (dir) => {
   }
 };
 function protect(dir) {
-  const file3 = join10(dir, ".gitignore");
-  const lines = existsSync7(file3) ? readFileSync8(file3, "utf8").split("\n").filter(Boolean) : [];
-  const missing = ignored.filter((l) => !lines.includes(l));
-  if (missing.length) writeFileSync7(file3, `${[...lines, ...missing].join("\n")}
+  const file3 = join12(dir, ".gitignore");
+  const lines2 = existsSync9(file3) ? readFileSync10(file3, "utf8").split("\n").filter(Boolean) : [];
+  const missing = ignored.filter((l) => !lines2.includes(l));
+  if (missing.length) writeFileSync7(file3, `${[...lines2, ...missing].join("\n")}
 `);
 }
 function pull(dir) {
   if (attempt(() => git(dir, "pull", "--rebase", "--autostash", "--quiet"))) return true;
-  if (existsSync7(join10(dir, ".git", "rebase-merge")) || existsSync7(join10(dir, ".git", "rebase-apply"))) attempt(() => git(dir, "rebase", "--abort"));
+  if (existsSync9(join12(dir, ".git", "rebase-merge")) || existsSync9(join12(dir, ".git", "rebase-apply"))) attempt(() => git(dir, "rebase", "--abort"));
   return false;
 }
 function publish(dir, paths, message) {
@@ -16602,50 +16754,50 @@ function link(dir, url, org2) {
     throw new UserError("No se pudo leer ese repositorio. Revisa la url y tu acceso");
   }
   if (heads) throw new UserError("Ese repositorio ya tiene contenido. Si es el de tu organizaci\xF3n, \xFAnete con org add <url>");
-  if (!existsSync7(join10(dir, ".git"))) git(dir, "init", "--quiet", "-b", "main");
+  if (!existsSync9(join12(dir, ".git"))) git(dir, "init", "--quiet", "-b", "main");
   protect(dir);
   git(dir, "remote", "add", "origin", url);
-  git(dir, "add", "--", ...[".gitignore", "org.yaml", "teams", "cases"].filter((p) => existsSync7(join10(dir, p))));
+  git(dir, "add", "--", ...[".gitignore", "org.yaml", "teams", "cases"].filter((p) => existsSync9(join12(dir, p))));
   if (git(dir, "status", "--porcelain", "--untracked-files=no")) git(dir, "commit", "--quiet", "-m", `Organizaci\xF3n ${org2}`);
   if (!push(dir)) throw new UserError(`Qued\xF3 enlazado, pero no se pudo subir. Revisa tu permiso de escritura y ejecuta org push`);
   return `subido a ${remoteOf(dir)}`;
 }
 
 // src/cases.ts
-var root2 = () => join11(orgDir(), "cases");
-var caseDir2 = (id) => join11(root2(), id);
+var root3 = () => join13(orgDir(), "cases");
+var caseDir2 = (id) => join13(root3(), id);
 function readCase(id) {
-  const file3 = join11(caseDir2(slug(id, "el caso")), "case.yaml");
-  if (!existsSync8(file3)) throw new UserError(`No existe el caso '${id}'. M\xEDralos con case list`);
+  const file3 = join13(caseDir2(slug(id, "el caso")), "case.yaml");
+  if (!existsSync10(file3)) throw new UserError(`No existe el caso '${id}'. M\xEDralos con case list`);
   return load(file3);
 }
-var writeCase = (c) => writeFileSync8(join11(caseDir2(c.id), "case.yaml"), (0, import_yaml4.stringify)(c, { lineWidth: 0 }));
-var publishCase = (id) => publish(orgDir(), [join11("cases", id)], `caso ${id}`);
+var writeCase = (c) => writeFileSync8(join13(caseDir2(c.id), "case.yaml"), (0, import_yaml4.stringify)(c, { lineWidth: 0 }));
+var publishCase = (id) => publish(orgDir(), [join13("cases", id)], `caso ${id}`);
 function allCases() {
-  if (!existsSync8(root2())) return [];
-  return readdirSync6(root2()).filter((f) => existsSync8(join11(caseDir2(f), "case.yaml"))).sort().map((f) => {
-    const text2 = join11(caseDir2(f), "postmortem.md");
-    return { ...load(join11(caseDir2(f), "case.yaml")), id: f, story: existsSync8(text2) ? readFileSync9(text2, "utf8") : "" };
+  if (!existsSync10(root3())) return [];
+  return readdirSync8(root3()).filter((f) => existsSync10(join13(caseDir2(f), "case.yaml"))).sort().map((f) => {
+    const text2 = join13(caseDir2(f), "postmortem.md");
+    return { ...load(join13(caseDir2(f), "case.yaml")), id: f, story: existsSync10(text2) ? readFileSync11(text2, "utf8") : "" };
   });
 }
 function free(name2) {
   let id = name2;
-  for (let n2 = 2; existsSync8(caseDir2(id)); n2++) id = `${name2}-${n2}`;
+  for (let n2 = 2; existsSync10(caseDir2(id)); n2++) id = `${name2}-${n2}`;
   return id;
 }
 function storeCase(evidence2, header, files) {
   const saved = allCases().find((c) => c.evidence === evidence2)?.id;
   const dir = saved ? void 0 : evidenceDir(evidence2);
-  const meta = dir ? JSON.parse(readFileSync9(join11(dir, "meta.json"), "utf8")) : void 0;
+  const meta = dir ? JSON.parse(readFileSync11(join13(dir, "meta.json"), "utf8")) : void 0;
   const zone = loadOrg().timezone;
   const id = saved ?? free(`${local(meta.from, zone).slice(0, 16).replace("T", "-").replace(":", "")}-${meta.flow ?? "revision"}`);
   const folder = caseDir2(id);
-  mkdirSync6(folder, { recursive: true });
+  mkdirSync7(folder, { recursive: true });
   const before = saved ? readCase(saved) : { schema_version: 1, id, status: "propuesto", team: meta.team, flow: meta.flow, window: { from: local(meta.from, zone), to: local(meta.to, zone) }, evidence: evidence2, by: userInfo().username, scanned_gb: meta.gb, started_at: meta.started, fingerprint: meta.fingerprint };
   if (before.status === "propuesto") writeCase({ ...before, ...header });
-  if (dir) cpSync(join11(dir, "operations"), join11(folder, "operations"), { recursive: true });
-  for (const [name2, text2] of Object.entries(files)) writeFileSync8(join11(folder, name2), text2);
-  return [`caso: ${folder}`, ...Object.keys(files).filter((f) => !f.endsWith(".yaml")).map((f) => `${f.startsWith("diagrama") ? "diagrama" : "diagn\xF3stico"}: ${join11(folder, f)}`), publishCase(id)].join("\n");
+  if (dir) cpSync(join13(dir, "operations"), join13(folder, "operations"), { recursive: true });
+  for (const [name2, text2] of Object.entries(files)) writeFileSync8(join13(folder, name2), text2);
+  return [`caso: ${folder}`, ...Object.keys(files).filter((f) => !f.endsWith(".yaml")).map((f) => `${f.startsWith("diagrama") ? "diagrama" : "diagn\xF3stico"}: ${join13(folder, f)}`), publishCase(id)].join("\n");
 }
 function saveCase(args, input) {
   const option = { type: "string" };
@@ -16654,8 +16806,8 @@ function saveCase(args, input) {
   if (values.attach) {
     const saved = allCases().find((c) => c.evidence === values.evidence);
     if (!saved) throw new UserError("Ese diagn\xF3stico no tiene un caso guardado");
-    if (extname(values.attach) !== ".html" || !existsSync8(values.attach)) throw new UserError("--attach lleva un archivo .html que exista");
-    const file3 = join11(caseDir2(saved.id), "diagrama-detallado.html");
+    if (extname(values.attach) !== ".html" || !existsSync10(values.attach)) throw new UserError("--attach lleva un archivo .html que exista");
+    const file3 = join13(caseDir2(saved.id), "diagrama-detallado.html");
     copyFileSync(values.attach, file3);
     return [`caso: ${caseDir2(saved.id)}`, `diagrama: ${file3}`, publishCase(saved.id)].join("\n");
   }
@@ -16663,11 +16815,250 @@ function saveCase(args, input) {
   return storeCase(values.evidence, { type: spec.type === "ataque" ? "ataque" : "bug", title: spec.title, origin: spec.origin, root_cause: spec.cause, confidence: spec.confidence }, spec.nodes.length ? { "diagrama.html": draw(spec) } : {});
 }
 
-// src/diagnosis.ts
+// src/cost/report.ts
 var import_yaml5 = __toESM(require_dist(), 1);
-import { existsSync as existsSync9, readFileSync as readFileSync10, writeFileSync as writeFileSync9 } from "node:fs";
-import { join as join12 } from "node:path";
+import { existsSync as existsSync12, mkdirSync as mkdirSync8, readdirSync as readdirSync9, readFileSync as readFileSync12, writeFileSync as writeFileSync9 } from "node:fs";
+import { join as join15 } from "node:path";
 import { parseArgs as parseArgs4 } from "node:util";
+
+// src/template.ts
+function note2(schema, required2) {
+  const tags = [];
+  if (required2) tags.push("Obligatorio.");
+  else if (schema["x-required-for"]) tags.push(`Obligatorio para ${schema["x-required-for"].map((u) => u === "bugs" ? "bugs" : "ataques").join(" y ")}.`);
+  else if (schema["x-recommended"]) tags.push("Recomendado.");
+  if (schema.enum) tags.push(`Opciones: ${schema.enum.join(", ")}.`);
+  return [schema.description, ...tags].filter(Boolean).join(" ");
+}
+function render(schema, values, indent, picks) {
+  return Object.entries(schema.properties ?? {}).flatMap(([key, raw]) => {
+    const child = deref(raw);
+    const isModule = Boolean(schema.properties?.telemetry) && key in moduleSchemas;
+    if (isModule && !picks[key]) return [];
+    const lines2 = [`${indent}# ${note2(child, schema.required?.includes(key) ?? false)}`];
+    const module = child["x-module"];
+    if (module) {
+      const config = moduleSchemas[module][picks[module]];
+      return [...lines2, `${indent}${key}:`, ...render(config, {}, `${indent}  `, picks)];
+    }
+    if (child.properties) {
+      return [...lines2, `${indent}${key}:`, ...render(child, isModule ? { name: picks[key] } : {}, `${indent}  `, picks)];
+    }
+    if (child.items?.properties) {
+      const item = render(child.items, {}, `${indent}    `, picks);
+      const first = item.findIndex((line2) => !line2.trimStart().startsWith("#"));
+      item[first] = `${indent}  - ${item[first].trimStart()}`;
+      return [...lines2, `${indent}${key}:`, ...item.map((line2, i) => i < first ? line2.replace("    #", "  #") : line2)];
+    }
+    if (child["x-key"]) {
+      const entry = child.additionalProperties;
+      const body2 = entry.properties ? render(entry, {}, `${indent}    `, picks) : [];
+      return [...lines2, `${indent}${key}:`, `${indent}  ${child["x-key"]}:`, ...body2];
+    }
+    if (child.type === "array") return [...lines2, `${indent}${key}: []`];
+    const needed2 = schema.required?.includes(key) || child["x-required-for"];
+    const value = values[key] ?? (needed2 ? child.default : void 0);
+    return [...lines2, `${indent}${key}:${value === void 0 ? "" : ` ${value}`}`];
+  });
+}
+function template(schema, values, picks = {}) {
+  return `${render(schema, values, "", picks).join("\n")}
+`;
+}
+
+// src/cost/port.ts
+var none = { input: 0, output: 0, reasoning: 0, cache_read: 0, cache_write_5m: 0, cache_write_1h: 0 };
+var prompt = (t) => t.input + t.cache_read + t.cache_write_5m + t.cache_write_1h;
+var add = (all, t) => Object.fromEntries(Object.keys(none).map((k) => [k, all[k] + t[k]]));
+
+// src/cost/prices.ts
+import { existsSync as existsSync11 } from "node:fs";
+import { join as join14 } from "node:path";
+var pricesFiles = () => [join14(orgDir(), "prices.yaml"), join14(home, "prices.yaml")];
+function loadPrices() {
+  const file3 = pricesFiles().find((f) => existsSync11(f));
+  if (!file3) return;
+  const data = load(file3);
+  const errors = check("prices", data);
+  if (errors.length) throw new UserError(`${file3}:
+${errors.map((e) => `- ${e}`).join("\n")}`);
+  return data;
+}
+var base2 = (model) => model.replace(/\[.*\]$/, "").replace(/-\d{8}$/, "");
+function charge(use, prices) {
+  const row = prices?.models.filter((p) => p.model === base2(use.model) && prompt(use) <= (p.up_to_prompt_tokens ?? Infinity)).sort((a, b) => (a.up_to_prompt_tokens ?? Infinity) - (b.up_to_prompt_tokens ?? Infinity))[0];
+  if (!row) return;
+  const parts = [[use.input, row.input], [use.output, row.output], [use.cache_read, row.cache_read], [use.cache_write_5m, row.cache_write_5m], [use.cache_write_1h, row.cache_write_1h]];
+  if (parts.some(([tokens, price]) => tokens > 0 && price === void 0)) return;
+  return parts.reduce((sum2, [tokens, price]) => sum2 + tokens * (price ?? 0) / 1e6, 0);
+}
+
+// src/cost/report.ts
+var round2 = (value, digits = 4) => Number(value.toFixed(digits));
+var history = (org2 = readConfig().org) => join15(home, "history", org2);
+function shares(uses2, by, prices) {
+  return Object.entries(Object.groupBy(uses2, (u) => u[by])).map(([name2, own]) => {
+    const amounts = own.map((u) => charge(u, prices));
+    const times2 = own.map((u) => u.at);
+    return { name: name2, ...own.reduce(add, none), amount: amounts.includes(void 0) ? null : round2(amounts.reduce((n2, a) => n2 + a, 0)), seconds: Math.round((Math.max(...times2) - Math.min(...times2)) / 1e3) };
+  }).sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0) || prompt(b) - prompt(a));
+}
+function spentBy(all, prices) {
+  return Object.entries(Object.groupBy(all, (c) => c.source)).map(([source, own]) => {
+    const sized = own.filter((c) => c.bytes !== void 0);
+    const gib = sized.length ? round2(sized.reduce((n2, c) => n2 + c.bytes, 0) / 2 ** 30, 2) : null;
+    return { source, queries: own.length, cached: own.filter((c) => c.cached).length, failed: own.filter((c) => c.failed).length, gib, seconds: Math.round(own.reduce((n2, c) => n2 + c.ms, 0) / 1e3), amount: source === "telemetr\xEDa" && prices?.telemetry && gib !== null ? round2(gib * prices.telemetry.per_gib) : null };
+  });
+}
+function compute(reading, all, prices) {
+  const models = shares(reading.uses, "model", prices);
+  const missing = models.filter((m) => m.amount === null).map((m) => m.name);
+  const known = models.length > 0 && !missing.length;
+  return {
+    environment: reading.environment,
+    seconds: Math.round((reading.to - reading.from) / 1e3),
+    context_max_tokens: Math.max(0, ...reading.uses.filter((u) => u.agent === "principal").map(prompt)),
+    tokens: reading.uses.reduce(add, none),
+    models,
+    agents: shares(reading.uses, "agent", prices),
+    sources: spentBy(all, prices),
+    money: { amount: known ? round2(models.reduce((n2, m) => n2 + m.amount, 0)) : null, currency: prices?.currency, status: known ? "estimado" : "no disponible", billing: prices?.billing, prices: prices?.version, without_price: missing }
+  };
+}
+var whole = (value) => Math.round(value).toLocaleString("es").replace(/\u00a0/g, ".");
+var span2 = (seconds) => seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+function line(c) {
+  const { money, tokens: t, agents } = c;
+  const what = money.amount === null ? `no disponible${money.without_price.length ? ` (falta el precio de ${money.without_price.join(", ")})` : ""}` : `${money.currency} ${money.amount.toFixed(2)} (${money.billing === "suscripcion" ? "equivalente estimado, no es un cobro" : "estimado"})`;
+  const top2 = agents[0];
+  const all = agents.reduce((n2, a) => n2 + (a.amount ?? prompt(a) + a.output), 0);
+  const window2 = c.context_window_tokens ? ` (${Math.round(100 * c.context_max_tokens / c.context_window_tokens)} %)` : "";
+  const queries2 = c.sources.map((s) => `${s.source} ${s.queries}${s.cached ? ` (${s.cached} de cach\xE9)` : ""}${s.gib === null ? "" : `, ${s.gib} GiB`}${s.amount === null ? "" : `, ${money.currency} ${s.amount.toFixed(2)}`}`).join("; ");
+  return [
+    `Costo del modelo: ${what}`,
+    `Tokens: ${whole(t.input + t.cache_write_5m + t.cache_write_1h)} entrada, ${whole(t.output)} salida, ${whole(t.cache_read)} le\xEDdos de cach\xE9`,
+    `Tiempo: ${span2(c.seconds)}`,
+    `Contexto m\xE1ximo: ${whole(c.context_max_tokens)} tokens${window2}`,
+    `Consultas: ${queries2 || "sin registro"}`,
+    ...top2 && all ? [`Lo m\xE1s costoso: ${top2.name} (${Math.round(100 * (top2.amount ?? prompt(top2) + top2.output) / all)} %)`] : [],
+    ...c.complete ? [] : ["Falta el \xFAltimo mensaje"]
+  ].join(" | ");
+}
+function describe(id, meta) {
+  const saved = allCases().find((c) => c.evidence === id);
+  return { kind: meta.kind ?? "diagn\xF3stico", type: saved?.type ?? (meta.kind === "revisi\xF3n" ? "revisi\xF3n" : "sin caso"), case: saved?.id, confidence: saved?.confidence };
+}
+function costHook(event) {
+  if (!event.session_id || !event.transcript_path || !readConfig().org) return "";
+  const own = evidences().filter(({ meta }) => meta.session === event.session_id && meta.org === readConfig().org);
+  if (!own.length) return "";
+  try {
+    const shown = settle(event, own);
+    return shown ? JSON.stringify({ systemMessage: shown }) : "";
+  } catch (error) {
+    return JSON.stringify({ systemMessage: `No se pudo medir el costo: ${error.message.split("\n")[0]}. El diagn\xF3stico no cambia` });
+  }
+}
+function settle(event, own) {
+  const done = /* @__PURE__ */ new Set();
+  let shown = "";
+  for (const { id, meta } of own.sort((a, b) => b.meta.at - a.meta.at)) {
+    const reading = claudeCode.read(event.transcript_path, meta.at);
+    if (!reading || done.has(reading.from)) continue;
+    done.add(reading.from);
+    const prices = loadPrices();
+    const complete = !reading.open || !event.last_assistant_message || reading.last_text.trim() === event.last_assistant_message.trim();
+    const cost = {
+      schema_version: 1,
+      evidence: id,
+      org: meta.org,
+      team: meta.team,
+      flow: meta.flow,
+      ...describe(id, meta),
+      at: new Date(reading.from).toISOString(),
+      complete,
+      ...compute(reading, calls(event.session_id, reading.from, reading.open ? Date.now() : reading.to), prices),
+      context_window_tokens: event.context_window?.context_window_size
+    };
+    mkdirSync8(history(), { recursive: true, mode: 448 });
+    writeFileSync9(join15(history(), `${id}.json`), JSON.stringify(cost), { mode: 384 });
+    if (cost.case) keep(cost);
+    if (reading.open && !event.background_tasks?.some((t) => t.status === "running")) shown = line(cost);
+  }
+  return shown;
+}
+function keep(cost) {
+  const id = cost.case;
+  const saved = readCase(id);
+  const { money, tokens, seconds, models, environment } = cost;
+  writeCase({ ...saved, cost: { ...money, tokens, seconds, models: models.map((m) => m.name), environment } });
+  const file3 = join15(caseDir2(id), "diagnostico.md");
+  if (existsSync12(file3)) writeFileSync9(file3, `${readFileSync12(file3, "utf8").replace(/\n## Costo\n[\s\S]*$/, "").trimEnd()}
+
+## Costo
+
+${line(cost)}
+`);
+}
+function records() {
+  const dir = history();
+  return existsSync12(dir) ? readdirSync9(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync12(join15(dir, f), "utf8"))).sort((a, b) => a.at.localeCompare(b.at)) : [];
+}
+var groups = {
+  tipo: (c) => c.type,
+  equipo: (c) => c.team ?? "",
+  modelo: (c) => c.models.map((m) => m.name).join(" + "),
+  mes: (c, zone) => local(c.at, zone).slice(0, 7),
+  entorno: (c) => c.environment
+};
+function costCommand(args) {
+  const option = { type: "string" };
+  const { values, positionals: [verb = "last", name2] } = parseArgs4({ args, allowPositionals: true, options: { by: { type: "string", default: "tipo" }, from: option, to: option } });
+  if (verb === "prices") {
+    const found = pricesFiles().find((f) => existsSync12(f));
+    if (name2 !== "new") return found ? `${found}, versi\xF3n ${loadPrices().version}` : "no hay tabla de precios: el costo sale como no disponible. Cr\xE9ala con cost prices new";
+    if (found) throw new UserError(`Ya existe ${found}`);
+    const file3 = pricesFiles()[0];
+    writeFileSync9(file3, template(pricesSchema, {}));
+    return file3;
+  }
+  const all = records();
+  if (verb === "last" || verb === "show") {
+    const found = verb === "show" ? all.find((c) => c.evidence === name2 || c.case === name2) : all.at(-1);
+    if (!found) throw new UserError(verb === "show" ? `No hay costo registrado de '${name2 ?? ""}'` : "Todav\xEDa no hay costos registrados");
+    return `${line(found)}
+
+${(0, import_yaml5.stringify)(found, { lineWidth: 0 }).trimEnd()}`;
+  }
+  if (verb !== "summary") throw new UserError("Usa cost [last], cost show <caso o evidencia>, cost summary o cost prices");
+  const group = groups[values.by];
+  if (!group) throw new UserError(`--by lleva ${Object.keys(groups).join(", ")}`);
+  const zone = loadOrg().timezone;
+  const status2 = new Map(allCases().map((c) => [c.id, c.status]));
+  const shown = all.filter((c) => (!values.from || c.at >= new Date(values.from).toISOString()) && (!values.to || c.at <= new Date(values.to).toISOString()));
+  const rows = Object.entries(Object.groupBy(shown, (c) => `${group(c, zone)}|${c.money.currency ?? ""}`)).map(([key, own]) => {
+    const priced = own.filter((c) => c.money.amount !== null);
+    const total = priced.reduce((n2, c) => n2 + c.money.amount, 0);
+    return {
+      [values.by]: key.split("|")[0],
+      diagnosticos: own.length,
+      aprobados: own.filter((c) => ["aprobado", "corregido"].includes(status2.get(c.case ?? "") ?? "")).length,
+      moneda: key.split("|")[1],
+      total: priced.length ? total : "no disponible",
+      promedio: priced.length ? total / priced.length : "",
+      sin_precio: own.length - priced.length,
+      minutos_promedio: own.reduce((n2, c) => n2 + c.seconds, 0) / own.length / 60,
+      gib: own.flatMap((c) => c.sources).reduce((n2, s) => n2 + (s.gib ?? 0), 0)
+    };
+  });
+  return rows.length ? csv(rows, Object.keys(rows[0])) : "No hay diagn\xF3sticos en ese periodo";
+}
+
+// src/diagnosis.ts
+var import_yaml6 = __toESM(require_dist(), 1);
+import { existsSync as existsSync13, readFileSync as readFileSync13, writeFileSync as writeFileSync10 } from "node:fs";
+import { join as join16 } from "node:path";
+import { parseArgs as parseArgs5 } from "node:util";
 var retries = 2;
 var attacked = (d) => d.type === "ataque" || d.type === "mixto";
 var nameOf = (gap2) => gap2.split(":")[0].trim();
@@ -16704,7 +17095,7 @@ function doubts(d) {
   const relevant = d.missing.filter((m) => m.affects);
   return [`> **Confianza: ${d.confidence}.** ${d.confidence_reason ?? ""}`, ...relevant.map((m) => `> Falt\xF3 ${gapText(m)}`), ...(d.hypotheses ?? []).map((h) => `> Queda abierta: ${h.text} (${h.confidence}: ${h.reason})`)];
 }
-function render(d, meta, window2, skipped) {
+function render2(d, meta, window2, skipped) {
   const b = d.business;
   return [
     `# ${d.title}`,
@@ -16724,10 +17115,10 @@ function render(d, meta, window2, skipped) {
   ].join("\n\n");
 }
 function saveDiagnosis(args, input) {
-  const { values } = parseArgs4({ args, options: { evidence: { type: "string" } } });
+  const { values } = parseArgs5({ args, options: { evidence: { type: "string" } } });
   if (!values.evidence) throw new UserError("Indica --evidence <id>");
   const dir = evidenceDir(values.evidence);
-  const meta = JSON.parse(readFileSync10(join12(dir, "meta.json"), "utf8"));
+  const meta = JSON.parse(readFileSync13(join16(dir, "meta.json"), "utf8"));
   const zone = loadOrg().timezone;
   const window2 = `${local(meta.from, zone)} a ${local(meta.to, zone)}`;
   const text2 = mask(input()).replace(/^```\w*\n|\n```\s*$/g, "");
@@ -16735,20 +17126,20 @@ function saveDiagnosis(args, input) {
   let data;
   let errors;
   try {
-    data = (0, import_yaml5.parse)(text2);
+    data = (0, import_yaml6.parse)(text2);
     errors = review(data, { sections: sectionsOf(dir).split(", "), missing: gaps });
   } catch (error) {
     errors = [`No es YAML v\xE1lido: ${error.message.split("\n")[0]}. Pon entre comillas los textos con dos puntos`];
   }
-  const tries = join12(dir, "intentos");
-  const used = existsSync9(tries) ? Number(readFileSync10(tries, "utf8")) : 0;
+  const tries = join16(dir, "intentos");
+  const used = existsSync13(tries) ? Number(readFileSync13(tries, "utf8")) : 0;
   if (errors.length && used < retries) {
-    writeFileSync9(tries, String(used + 1), { mode: 384 });
+    writeFileSync10(tries, String(used + 1), { mode: 384 });
     throw new UserError(`El diagn\xF3stico no es v\xE1lido. Corrige y repite el comando completo (quedan ${retries - used - 1 || "0"} correcciones; despu\xE9s se guarda sin validar):
 ${errors.map((e) => `- ${e}`).join("\n")}`);
   }
   const usable = !check("diagnosis", data).length;
-  const body2 = usable ? render(data, meta, window2, gaps.filter(unavailable)) : `# Diagn\xF3stico sin validar
+  const body2 = usable ? render2(data, meta, window2, gaps.filter(unavailable)) : `# Diagn\xF3stico sin validar
 
 ${text2}`;
   const warning = errors.length ? `> **No validado.** El formato no cumple el contrato, rev\xEDsalo antes de usarlo:
@@ -16764,7 +17155,7 @@ ${errors.map((e) => `> - ${e}`).join("\n")}
   const saved = storeCase(values.evidence, { ...header, validated: !errors.length, gaps: usable ? data.missing : void 0 }, {
     "diagnostico.md": `${warning}${body2}
 `,
-    ...usable ? { "diagnostico.yaml": (0, import_yaml5.stringify)({ schema_version: 1, ...data }, { lineWidth: 0 }) } : {},
+    ...usable ? { "diagnostico.yaml": (0, import_yaml6.stringify)({ schema_version: 1, ...data }, { lineWidth: 0 }) } : {},
     ...picture ? { "diagrama.html": picture } : {}
   });
   return [errors.length ? "GUARDADO SIN VALIDAR" : "diagn\xF3stico v\xE1lido", saved, ...usable ? doubts(data) : []].join("\n");
@@ -16843,7 +17234,7 @@ function migrateTeam(v1) {
 }
 
 // src/inspect.ts
-import { parseArgs as parseArgs5 } from "node:util";
+import { parseArgs as parseArgs6 } from "node:util";
 var codeUsage = `Todas llevan --service, que ya resuelve proyecto y repo. --at <commit> lee esa versi\xF3n; sin \xE9l, la rama por defecto.
 version --version <versi\xF3n desplegada>: build, commit y rama de esa versi\xF3n.
 changes --version <versi\xF3n desplegada>: cambios que entraron en ese build.
@@ -16854,16 +17245,16 @@ files [--text parte de la ruta] [--at]: rutas del repo.
 search --text <texto>: archivos que lo contienen. Con --project en vez de --service busca en todo el proyecto.
 language: c\xF3mo leer los errores de ese lenguaje.
 repos --project <proyecto>: repos del proyecto.`;
-var numbered = (content, lines) => {
+var numbered = (content, lines2) => {
   const all = maskSecrets(content).split("\n");
-  const [from, to] = lines ? lines.split("-").map(Number) : [1, Math.min(all.length, 400)];
+  const [from, to] = lines2 ? lines2.split("-").map(Number) : [1, Math.min(all.length, 400)];
   if (!(from >= 1 && to >= from)) throw new UserError("--lines va como 80-160");
   return `l\xEDneas ${from} a ${Math.min(to, all.length)} de ${all.length}
 ${all.slice(from - 1, to).map((l, i) => `${from + i}	${l}`).join("\n")}`;
 };
 async function inspect(args) {
   const option = { type: "string" };
-  const { values, positionals: [action2] } = parseArgs5({
+  const { values, positionals: [action2] } = parseArgs6({
     args,
     allowPositionals: true,
     options: { service: option, project: option, version: option, path: option, at: option, lines: option, text: option, from: option, to: option }
@@ -16889,7 +17280,7 @@ ${Object.entries(spoken.injection).map(([error, means]) => `${error}: ${means}`)
     if (found.length === 1) return found[0];
     throw new UserError(found.length ? `Hay varios archivos: ${found.join(", ")}` : `No existe ${path} en ${repo}. B\xFAscalo con search`);
   };
-  const history = (rows) => csv(rows.map((r) => ({ ...r, date: local(r.date, org2.timezone) })), ["commit", "author", "date", "message"]);
+  const history2 = (rows) => csv(rows.map((r) => ({ ...r, date: local(r.date, org2.timezone) })), ["commit", "author", "date", "message"]);
   switch (action2) {
     case "version": {
       const { build, commit, branch, finished } = await source.version(project, need("version"));
@@ -16901,9 +17292,9 @@ rama o tag: ${branch}
 termin\xF3: ${finished ? local(finished, org2.timezone) : "desconocido"}`;
     }
     case "changes":
-      return history(await source.changes(project, need("version")));
+      return history2(await source.changes(project, need("version")));
     case "commits":
-      return history(await source.commits(project, repo, readWindow(values.from, values.to)));
+      return history2(await source.commits(project, repo, readWindow(values.from, values.to)));
     case "read": {
       const path = await resolvePath(need("path"));
       return `${repo}/${path}@${values.at ?? "rama por defecto"}, ${numbered(await source.read(project, repo, path, values.at), values.lines)}`;
@@ -16924,21 +17315,21 @@ ${codeUsage}`);
 }
 
 // src/patterns.ts
-import { readFileSync as readFileSync11 } from "node:fs";
+import { readFileSync as readFileSync14 } from "node:fs";
 var file = new URL(import.meta.url.endsWith("/bin/cli.mjs") ? "../skills/flow-diagnosis/references/attack-patterns.md" : "../../plugins/ops/skills/flow-diagnosis/references/attack-patterns.md", import.meta.url);
 var fold = (text2) => text2.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").toLowerCase();
 function patterns(names) {
-  const sections2 = readFileSync11(file, "utf8").split(/^## /m).slice(1);
+  const sections2 = readFileSync14(file, "utf8").split(/^## /m).slice(1);
   const index = sections2.find((s) => s.startsWith("\xCDndice por se\xF1al"));
   const wanted = names.join(" ").split(",").map((n2) => fold(n2.trim())).filter(Boolean);
   if (!wanted.length) return `## ${index.trimEnd()}
 
 Ficha de cada uno: patterns "<patr\xF3n>, <patr\xF3n>"`;
   const found = sections2.filter((s) => s !== index).flatMap((section) => {
-    const lines = section.split("\n");
-    const header = lines.findIndex((l) => l.startsWith("|"));
-    const rows = lines.slice(header + 2).filter((l) => l.startsWith("|") && wanted.some((w) => fold(l.split("|")[1]).includes(w)));
-    return header < 0 || !rows.length ? [] : [[`## ${lines[0]}`, ...lines.slice(header, header + 2), ...rows].join("\n")];
+    const lines2 = section.split("\n");
+    const header = lines2.findIndex((l) => l.startsWith("|"));
+    const rows = lines2.slice(header + 2).filter((l) => l.startsWith("|") && wanted.some((w) => fold(l.split("|")[1]).includes(w)));
+    return header < 0 || !rows.length ? [] : [[`## ${lines2[0]}`, ...lines2.slice(header, header + 2), ...rows].join("\n")];
   });
   const chains = sections2.find((s) => s.startsWith("Cadenas"))?.split("\n").filter((l) => wanted.some((w) => fold(l).includes(w))) ?? [];
   if (!found.length) return `Ning\xFAn patr\xF3n tiene ese nombre. Elige del \xEDndice.
@@ -16949,15 +17340,15 @@ ${chains.join("\n")}`] : []].join("\n\n");
 }
 
 // src/postmortem.ts
-var import_yaml7 = __toESM(require_dist(), 1);
-import { existsSync as existsSync10, mkdirSync as mkdirSync7, readFileSync as readFileSync12, writeFileSync as writeFileSync10 } from "node:fs";
-import { join as join13 } from "node:path";
-import { parseArgs as parseArgs7 } from "node:util";
+var import_yaml8 = __toESM(require_dist(), 1);
+import { existsSync as existsSync14, mkdirSync as mkdirSync9, readFileSync as readFileSync15, writeFileSync as writeFileSync11 } from "node:fs";
+import { join as join17 } from "node:path";
+import { parseArgs as parseArgs8 } from "node:util";
 
 // src/review.ts
-var import_yaml6 = __toESM(require_dist(), 1);
+var import_yaml7 = __toESM(require_dist(), 1);
 import { userInfo as userInfo2 } from "node:os";
-import { parseArgs as parseArgs6 } from "node:util";
+import { parseArgs as parseArgs7 } from "node:util";
 var verdicts = ["aprobado", "corregido", "rechazado"];
 function reviewer(team2) {
   const setting2 = (key) => {
@@ -16975,22 +17366,22 @@ function reviewer(team2) {
 var proposal = (c) => c.proposed ?? { type: c.type, origin: c.origin, root_cause: c.root_cause };
 function review2(args) {
   const option = { type: "string" };
-  const { values, positionals: positionals2 } = parseArgs6({ args, allowPositionals: true, options: { verdict: option, type: option, origin: option, cause: option, worked: option, note: option } });
+  const { values, positionals: positionals2 } = parseArgs7({ args, allowPositionals: true, options: { verdict: option, type: option, origin: option, cause: option, worked: option, note: option } });
   const c = readCase(positionals2[0]);
-  const { verdict: verdict2, type, origin, cause, worked, note: note2 } = values;
+  const { verdict: verdict2, type, origin, cause, worked, note: note3 } = values;
   if (!verdict2 || !verdicts.includes(verdict2)) throw new UserError(`--verdict lleva ${verdicts.join(", ")}`);
   if (!c.status) throw new UserError(`'${c.id}' no es un diagn\xF3stico por revisar`);
   if (c.closed && verdict2 !== "rechazado") throw new UserError("Ese caso est\xE1 cerrado con su post-mortem. Corrige el post-mortem y c\xE1rgalo de nuevo");
   if (verdict2 === "corregido" && !cause) throw new UserError("Para corregir indica --cause con la causa real, y --origin o --type si tambi\xE9n cambian");
-  if (verdict2 === "rechazado" && !note2) throw new UserError("Para rechazar indica --note con el motivo");
+  if (verdict2 === "rechazado" && !note3) throw new UserError("Para rechazar indica --note con el motivo");
   if (verdict2 !== "corregido" && (type || origin || cause)) throw new UserError("--type, --origin y --cause solo van con --verdict corregido");
   if (type && !["bug", "incidente", "ataque"].includes(type)) throw new UserError("--type lleva bug, incidente o ataque");
   const real = Object.fromEntries(Object.entries({ type, origin, root_cause: cause, worked }).filter(([, v]) => v).map(([k, v]) => [k, mask(v)]));
-  writeCase({ ...c, ...real, status: verdict2, ...verdict2 === "corregido" ? { proposed: proposal(c) } : {}, reviews: [...c.reviews ?? [], { verdict: verdict2, by: reviewer(c.team), at: (/* @__PURE__ */ new Date()).toISOString(), ...note2 ? { note: mask(note2) } : {} }] });
+  writeCase({ ...c, ...real, status: verdict2, ...verdict2 === "corregido" ? { proposed: proposal(c) } : {}, reviews: [...c.reviews ?? [], { verdict: verdict2, by: reviewer(c.team), at: (/* @__PURE__ */ new Date()).toISOString(), ...note3 ? { note: mask(note3) } : {} }] });
   return [`caso ${c.id}: ${verdict2}`, verdict2 === "rechazado" ? "su causa no se usar\xE1. En un incidente parecido se avisar\xE1 que no era esa" : "se usar\xE1 como hip\xF3tesis en incidentes parecidos", publishCase(c.id)].join("\n");
 }
 function listCases(args) {
-  const { values } = parseArgs6({ args, options: { pending: { type: "boolean", default: false } } });
+  const { values } = parseArgs7({ args, options: { pending: { type: "boolean", default: false } } });
   const cases2 = allCases().filter((c) => c.status);
   const shown = cases2.filter((c) => !values.pending || c.status === "propuesto" || !c.closed);
   const judged = cases2.map((c) => c.diagnosis_was).filter((d) => d && d !== "sin-diagnostico");
@@ -17001,7 +17392,7 @@ function listCases(args) {
     ...judged.length ? [`precisi\xF3n seg\xFAn los post-mortem: ${count("correcto")} correctos, ${count("parcial")} parciales y ${count("incorrecto")} incorrectos`] : []
   ].join("\n");
 }
-var showCase = (id) => (0, import_yaml6.stringify)(readCase(id), { lineWidth: 0 }).trimEnd();
+var showCase = (id) => (0, import_yaml7.stringify)(readCase(id), { lineWidth: 0 }).trimEnd();
 
 // src/postmortem.ts
 var fields = Object.entries(postmortemSchema.properties);
@@ -17011,10 +17402,10 @@ var recommended = fields.filter(([, f]) => f["x-recommended"]).map(([key]) => ke
 var times = ["started_at", "detected_at", "resolved_at"];
 var { all: sections, required: needed } = postmortemSchema["x-sections"];
 var empty = (value) => value === void 0 || value === null || value === "" || Array.isArray(value) && !value.length;
-var file2 = (id) => join13(caseDir2(id), "postmortem.md");
+var file2 = (id) => join17(caseDir2(id), "postmortem.md");
 var same = (a = "", b = "") => a.trim().toLowerCase() === b.trim().toLowerCase();
-function template(id, c) {
-  const row = (key, value, note2) => `${key}:${empty(value) ? "" : ` ${typeof value === "string" ? JSON.stringify(value) : value}`}${note2 ? `  # ${note2}` : ""}`;
+function template2(id, c) {
+  const row = (key, value, note3) => `${key}:${empty(value) ? "" : ` ${typeof value === "string" ? JSON.stringify(value) : value}`}${note3 ? `  # ${note3}` : ""}`;
   const pick2 = (key, proposed) => `${options[key].join(" | ")}${proposed ? `. Propuesto: ${proposed}` : ""}`;
   const guess = c && proposal(c);
   const hints = {
@@ -17053,13 +17444,13 @@ function readPostmortem(text2) {
   if (front === void 0) throw new UserError("El post-mortem empieza con una cabecera YAML entre dos l\xEDneas ---. Genera la plantilla con postmortem new <caso>");
   let header;
   try {
-    header = (0, import_yaml7.parse)(front) ?? {};
+    header = (0, import_yaml8.parse)(front) ?? {};
   } catch (error) {
     throw new UserError(`La cabecera no es YAML v\xE1lido: ${error.message.split("\n")[0]}`);
   }
   const body2 = Object.fromEntries(rest.replace(/<!--[\s\S]*?-->/g, "").split(/^## /m).slice(1).map((part) => {
-    const [title, ...lines] = part.split("\n");
-    return [title.trim(), lines.join("\n").trim()];
+    const [title, ...lines2] = part.split("\n");
+    return [title.trim(), lines2.join("\n").trim()];
   }));
   const missing = [...required, ...header.type === "ataque" ? ["attack_pattern"] : []].filter((k) => empty(header[k]));
   missing.push(...needed.filter((title) => !body2[title]).map((title) => `secci\xF3n "${title}"`));
@@ -17072,7 +17463,7 @@ function readPostmortem(text2) {
 ${wrong.map((w) => `- ${w}`).join("\n")}`);
   return { header, body: body2, missing, warnings: [...recommended.filter((k) => empty(header[k])), ...sections.filter((t) => !needed.includes(t) && !body2[t]).map((t) => `secci\xF3n "${t}"`)] };
 }
-function settle(marks, origin) {
+function settle2(marks, origin) {
   const measured = marks.filter((m) => !m.startsWith("error @"));
   const real = measured.filter((m) => m.toLowerCase().includes(origin.toLowerCase()));
   if (!measured.length) return { kept: marks, discarded: [] };
@@ -17082,25 +17473,25 @@ function settle(marks, origin) {
 }
 function newPostmortem(id) {
   const path = file2(slug(id, "el caso"));
-  if (existsSync10(path)) throw new UserError(`Ya existe ${path}`);
-  const c = existsSync10(join13(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
-  mkdirSync7(caseDir2(id), { recursive: true });
-  writeFileSync10(path, template(id, c));
+  if (existsSync14(path)) throw new UserError(`Ya existe ${path}`);
+  const c = existsSync14(join17(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
+  mkdirSync9(caseDir2(id), { recursive: true });
+  writeFileSync11(path, template2(id, c));
   return `post-mortem: ${path}`;
 }
 function loadPostmortem(args) {
-  const { values, positionals: positionals2 } = parseArgs7({ args, allowPositionals: true, options: { check: { type: "boolean", default: false } } });
+  const { values, positionals: positionals2 } = parseArgs8({ args, allowPositionals: true, options: { check: { type: "boolean", default: false } } });
   const [source] = positionals2;
   if (!source) throw new UserError("Indica el caso o el archivo del post-mortem");
-  const path = /^[a-z0-9][a-z0-9-]*$/.test(source) && existsSync10(file2(source)) ? file2(source) : source;
-  if (!path.endsWith(".md") || !existsSync10(path)) throw new UserError(`No existe el post-mortem '${source}'. Solo se acepta Markdown (.md)`);
-  const raw = readFileSync12(path, "utf8");
+  const path = /^[a-z0-9][a-z0-9-]*$/.test(source) && existsSync14(file2(source)) ? file2(source) : source;
+  if (!path.endsWith(".md") || !existsSync14(path)) throw new UserError(`No existe el post-mortem '${source}'. Solo se acepta Markdown (.md)`);
+  const raw = readFileSync15(path, "utf8");
   const text2 = mask(raw);
   const { header, body: body2, missing, warnings } = readPostmortem(text2);
   const notes = [...warnings.length ? [`vac\xEDos, no obligatorios: ${warnings.join(", ")}`] : [], ...text2 === raw ? [] : ["se ocultaron datos personales o credenciales del texto"]];
   if (missing.length) throw new UserError(`Falta completar: ${missing.join(", ")}`);
   const id = slug(String(header.id), "el id del post-mortem");
-  const before = existsSync10(join13(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
+  const before = existsSync14(join17(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
   if (before && !before.status) throw new UserError(`'${id}' no es un caso de un incidente`);
   const diagnosed = before?.evidence || before?.proposed || before && !before.closed;
   if (diagnosed && header.diagnosis_was === "sin-diagnostico") throw new UserError("Ese caso s\xED tiene un diagn\xF3stico: indica en diagnosis_was si fue correcto, parcial o incorrecto");
@@ -17114,12 +17505,12 @@ function loadPostmortem(args) {
     ...clash ? ["AVISO: dice que el diagn\xF3stico fue correcto, pero el servicio origen es otro. El caso queda como corregido"] : [],
     ...before && ["aprobado", "rechazado"].includes(before.status) && status2 === "corregido" ? [`AVISO: el caso estaba ${before.status}. El post-mortem lo corrige`] : []
   ];
-  const settled2 = settle([...before?.fingerprint ?? [], ...before?.discarded ?? []], field2("origin_service"));
+  const settled2 = settle2([...before?.fingerprint ?? [], ...before?.discarded ?? []], field2("origin_service"));
   const summary = [...compared, ...settled2.note ? [settled2.note] : [], ...alerts, ...notes];
   if (values.check) return [`post-mortem v\xE1lido: ${id}`, ...summary, `quedar\xEDa: ${status2}. No se guard\xF3 nada`].join("\n");
   const by = reviewer(field2("team"));
-  mkdirSync7(caseDir2(id), { recursive: true });
-  writeFileSync10(file2(id), text2);
+  mkdirSync9(caseDir2(id), { recursive: true });
+  writeFileSync11(file2(id), text2);
   writeCase({
     schema_version: 1,
     ...before,
@@ -17150,8 +17541,8 @@ function loadPostmortem(args) {
 }
 
 // src/scan.ts
-var import_yaml8 = __toESM(require_dist(), 1);
-import { parseArgs as parseArgs8 } from "node:util";
+var import_yaml9 = __toESM(require_dist(), 1);
+import { parseArgs as parseArgs9 } from "node:util";
 var number2 = (value) => Number(value ?? 0);
 function slices({ from, to }, minutes3) {
   const [start, end, step2] = [Date.parse(from), Date.parse(to), minutes3 * 6e4];
@@ -17164,12 +17555,12 @@ function verdict(attacks, missing) {
 }
 async function scan(args) {
   const option = { type: "string" };
-  const { values } = parseArgs8({ args, options: { from: option, to: option } });
+  const { values } = parseArgs9({ args, options: { from: option, to: option } });
   const context2 = setting();
   const { org: org2, team: team2, budgets } = context2;
   const window2 = readWindow(values.from, values.to, budgets.max_window);
   const zone = org2.timezone;
-  const { id, dir, source, missing, cost, take, finish, alike } = record(telemetry(org2), context2, window2);
+  const { id, dir, source, missing, cost, take, finish, alike } = record(telemetry(org2), context2, window2, void 0, "revisi\xF3n");
   const suffix = org2.naming?.workload_suffix ?? "";
   const plain2 = (name2) => suffix && name2.endsWith(suffix) ? name2.slice(0, -suffix.length) : name2;
   const entry = team2.services.filter((s) => org2.entry_layers?.includes(s.layer)).map((s) => s.name).join(",");
@@ -17188,13 +17579,13 @@ async function scan(args) {
     }
     return { reports: reports2 };
   }
-  const whole = ["auth-errors", "images", "node-access", "load-balancers", "network-spikes", "cpu-spikes"];
+  const whole2 = ["auth-errors", "images", "node-access", "load-balancers", "network-spikes", "cpu-spikes"];
   const [{ reports }, routes, clients, probes2, ...rest] = await Promise.all([
     judge(),
     entry ? take("routes", { services: entry }) : [],
     entry ? take("clients", { services: entry }) : [],
     Promise.all(slices(window2, 60).map((part, i) => take("probing", {}, part, `probing-${i + 1}`))).then((all) => all.flat()),
-    ...whole.map((name2) => take(name2, {}))
+    ...whole2.map((name2) => take(name2, {}))
   ]);
   const strongest = [...reports.flatMap((r) => r.attacks)].sort((a, b) => b.total - a.total);
   const attacks = strongest.filter((a, i) => strongest.findIndex((o) => o.service === a.service && o.endpoint === a.endpoint) === i);
@@ -17207,7 +17598,7 @@ async function scan(args) {
     ["clients", digest.clients(clients)],
     ["probing", [...probes2].sort((a, b) => number2(b.total) - number2(a.total)).slice(0, 10)],
     ["auth-errors", auth],
-    ...whole.slice(1).map((name2, i) => [name2, rest[i + 1].slice(0, 10)])
+    ...whole2.slice(1).map((name2, i) => [name2, rest[i + 1].slice(0, 10)])
   ];
   const marks = fingerprint(attacks.map((a) => ({ type: "ataque", role: "origen posible", where: `${a.service}, ${a.endpoint}` })), []);
   const past = await alike(marks);
@@ -17217,9 +17608,9 @@ async function scan(args) {
     ...status(followed),
     `revisado: ${Math.max(0, ...reports.map((r) => r.reviewed.services))} servicios y ${reports.reduce((n2, r) => n2 + r.reviewed.requests, 0)} requests, frente a ${[...new Set(reports.flatMap((r) => r.compared_with))].join(" y ") || "nada"}`,
     `## ataques
-${attacks.length ? (0, import_yaml8.stringify)(attacks, { lineWidth: 0 }).trimEnd() : "ninguno"}`,
+${attacks.length ? (0, import_yaml9.stringify)(attacks, { lineWidth: 0 }).trimEnd() : "ninguno"}`,
     ...slow.length ? [`## dependencias lentas
-${(0, import_yaml8.stringify)(slow.slice(0, 3), { lineWidth: 0 }).trimEnd()}`] : [],
+${(0, import_yaml9.stringify)(slow.slice(0, 3), { lineWidth: 0 }).trimEnd()}`] : [],
     ...seen(past),
     ...sections2.filter(([, rows]) => rows.length).map(([title, rows]) => `## ${title}
 ${csv(rows, Object.keys(rows[0]))}`),
@@ -17321,51 +17712,6 @@ function ensureDrawer(check2, print2, on = system) {
   return ok;
 }
 
-// src/template.ts
-function note(schema, required2) {
-  const tags = [];
-  if (required2) tags.push("Obligatorio.");
-  else if (schema["x-required-for"]) tags.push(`Obligatorio para ${schema["x-required-for"].map((u) => u === "bugs" ? "bugs" : "ataques").join(" y ")}.`);
-  else if (schema["x-recommended"]) tags.push("Recomendado.");
-  if (schema.enum) tags.push(`Opciones: ${schema.enum.join(", ")}.`);
-  return [schema.description, ...tags].filter(Boolean).join(" ");
-}
-function render2(schema, values, indent, picks) {
-  return Object.entries(schema.properties ?? {}).flatMap(([key, raw]) => {
-    const child = deref(raw);
-    const isModule = Boolean(schema.properties?.telemetry) && key in moduleSchemas;
-    if (isModule && !picks[key]) return [];
-    const lines = [`${indent}# ${note(child, schema.required?.includes(key) ?? false)}`];
-    const module = child["x-module"];
-    if (module) {
-      const config = moduleSchemas[module][picks[module]];
-      return [...lines, `${indent}${key}:`, ...render2(config, {}, `${indent}  `, picks)];
-    }
-    if (child.properties) {
-      return [...lines, `${indent}${key}:`, ...render2(child, isModule ? { name: picks[key] } : {}, `${indent}  `, picks)];
-    }
-    if (child.items?.properties) {
-      const item = render2(child.items, {}, `${indent}    `, picks);
-      const first = item.findIndex((line) => !line.trimStart().startsWith("#"));
-      item[first] = `${indent}  - ${item[first].trimStart()}`;
-      return [...lines, `${indent}${key}:`, ...item.map((line, i) => i < first ? line.replace("    #", "  #") : line)];
-    }
-    if (child["x-key"]) {
-      const entry = child.additionalProperties;
-      const body2 = entry.properties ? render2(entry, {}, `${indent}    `, picks) : [];
-      return [...lines, `${indent}${key}:`, `${indent}  ${child["x-key"]}:`, ...body2];
-    }
-    if (child.type === "array") return [...lines, `${indent}${key}: []`];
-    const needed2 = schema.required?.includes(key) || child["x-required-for"];
-    const value = values[key] ?? (needed2 ? child.default : void 0);
-    return [...lines, `${indent}${key}:${value === void 0 ? "" : ` ${value}`}`];
-  });
-}
-function template2(schema, values, picks = {}) {
-  return `${render2(schema, values, "", picks).join("\n")}
-`;
-}
-
 // src/cli.ts
 var usage = `uso:
   org list | path | use <org> | add <carpeta o url de git> | sync | remote [url] | push
@@ -17386,6 +17732,7 @@ var usage = `uso:
   case review <caso> --verdict aprobado|corregido|rechazado [--cause <texto>] [--origin <servicio>] [--type bug|incidente|ataque] [--worked <texto>] [--note <texto>]
   postmortem new <caso>
   postmortem load <caso o archivo.md> [--check]
+  cost [last | show <caso o evidencia> | summary [--by tipo|equipo|modelo|mes|entorno] [--from] [--to] | prices [new]]
   diagrams [auto | manual]
   telemetry [list | <operaci\xF3n>]
   code [list | <operaci\xF3n>]
@@ -17393,7 +17740,7 @@ var usage = `uso:
   get <campo de la organizaci\xF3n>
   modules
   migrate <org> --from <carpeta del plugin V1> [--dir <carpeta>]`;
-var forwarded = ["telemetry", "code", "evidence", "scan", "case", "diagnosis", "postmortem"].includes(process.argv[2]);
+var forwarded = ["telemetry", "code", "evidence", "scan", "case", "diagnosis", "postmortem", "cost"].includes(process.argv[2]);
 var wrongFlag = (error) => error.code?.startsWith("ERR_PARSE_ARGS");
 var fail = (error) => {
   const command2 = process.argv[2];
@@ -17403,7 +17750,7 @@ ${hint}` : ""}
 ` : `${error.message}
 `);
 };
-var read = () => parseArgs9({
+var read = () => parseArgs10({
   args: process.argv.slice(2, forwarded ? 3 : void 0),
   allowPositionals: true,
   options: {
@@ -17431,9 +17778,9 @@ var [command, action, name] = positionals;
 var print = (text2) => void process.stdout.write(`${text2}
 `);
 function create(file3, content) {
-  if (existsSync11(file3)) throw new UserError(`Ya existe ${file3}`);
-  mkdirSync8(join14(file3, ".."), { recursive: true });
-  writeFileSync11(file3, content);
+  if (existsSync15(file3)) throw new UserError(`Ya existe ${file3}`);
+  mkdirSync10(join18(file3, ".."), { recursive: true });
+  writeFileSync12(file3, content);
 }
 function pick(kind, module) {
   const options2 = Object.keys(moduleSchemas[kind]);
@@ -17441,26 +17788,26 @@ function pick(kind, module) {
   return module;
 }
 function newOrgDir(org2) {
-  return resolve3(flags.dir ?? join14(home, "orgs", org2));
+  return resolve3(flags.dir ?? join18(home, "orgs", org2));
 }
 function addOrg(source) {
   if (!source) throw new UserError("Indica la carpeta o la url de git de la organizaci\xF3n");
-  if (existsSync11(source)) {
-    registerOrg(slug(load(join14(source, "org.yaml")).org, "el campo org de org.yaml"), source);
+  if (existsSync15(source)) {
+    registerOrg(slug(load(join18(source, "org.yaml")).org, "el campo org de org.yaml"), source);
     return;
   }
-  const orgs = join14(home, "orgs");
-  mkdirSync8(orgs, { recursive: true });
-  const temp = mkdtempSync(join14(orgs, ".nueva-"));
+  const orgs = join18(home, "orgs");
+  mkdirSync10(orgs, { recursive: true });
+  const temp = mkdtempSync(join18(orgs, ".nueva-"));
   try {
     execFileSync3("git", ["clone", "--quiet", "--", source, temp], { stdio: "inherit" });
-    const org2 = slug(load(join14(temp, "org.yaml")).org, "el campo org de org.yaml");
-    const dir = join14(orgs, org2);
-    if (existsSync11(dir)) throw new UserError(`Ya existe ${dir}`);
+    const org2 = slug(load(join18(temp, "org.yaml")).org, "el campo org de org.yaml");
+    const dir = join18(orgs, org2);
+    if (existsSync15(dir)) throw new UserError(`Ya existe ${dir}`);
     renameSync(temp, dir);
     registerOrg(org2, dir);
   } finally {
-    rmSync3(temp, { recursive: true, force: true });
+    rmSync4(temp, { recursive: true, force: true });
   }
 }
 function sync(dir) {
@@ -17499,9 +17846,9 @@ function org() {
       const dir = newOrgDir(slug(name, "la organizaci\xF3n"));
       const picks = { telemetry: pick("telemetry", flags.telemetry) };
       if (flags.code) picks.code = pick("code", flags.code);
-      create(join14(dir, "org.yaml"), template2(orgSchema, { org: name }, picks));
+      create(join18(dir, "org.yaml"), template(orgSchema, { org: name }, picks));
       registerOrg(name, dir);
-      return print(join14(dir, "org.yaml"));
+      return print(join18(dir, "org.yaml"));
     }
     default:
       throw new UserError(usage);
@@ -17519,8 +17866,8 @@ function team() {
       writeConfig({ ...readConfig(), team: name });
       return print(`equipo activo: ${name}`);
     case "new": {
-      const file3 = join14(orgDir(), "teams", `${slug(name, "el equipo")}.yaml`);
-      create(file3, template2(teamSchema, { team: name }));
+      const file3 = join18(orgDir(), "teams", `${slug(name, "el equipo")}.yaml`);
+      create(file3, template(teamSchema, { team: name }));
       writeConfig({ ...readConfig(), team: name });
       return print(file3);
     }
@@ -17535,18 +17882,18 @@ function show2(title, { errors, warnings }) {
   return errors.length === 0;
 }
 function readUses() {
-  const uses = flags.use.split(",");
-  if (uses.some((u) => u !== "bugs" && u !== "attacks")) throw new UserError("--use acepta bugs, attacks o ambos separados por coma");
-  return uses;
+  const uses2 = flags.use.split(",");
+  if (uses2.some((u) => u !== "bugs" && u !== "attacks")) throw new UserError("--use acepta bugs, attacks o ambos separados por coma");
+  return uses2;
 }
 async function validate(file3) {
-  const uses = readUses();
+  const uses2 = readUses();
   const dir = flags.dir ? resolve3(flags.dir) : void 0;
   if (dir && file3) throw new UserError("Usa un archivo o --dir, no ambos");
   const data = file3 ? load(file3) : void 0;
   const isOrg = data && "modules" in data;
   const org2 = isOrg ? data : loadOrg(dir);
-  let ok = file3 && !isOrg ? true : show2(`organizaci\xF3n ${org2.org}`, validateOrg(org2, uses));
+  let ok = file3 && !isOrg ? true : show2(`organizaci\xF3n ${org2.org}`, validateOrg(org2, uses2));
   const tidy = file3 ? true : [show2("estructura", validateStructure(dir ?? orgDir())), show2("casos", validateCases(dir ?? orgDir()))].every(Boolean);
   if (!ok || isOrg) {
     process.exitCode = ok ? 0 : 1;
@@ -17556,7 +17903,7 @@ async function validate(file3) {
   const active = teamNames(dir).map((t) => loadTeam(t, dir));
   const teams = data ? [data] : active;
   for (const team2 of teams) {
-    const report = validateTeam(team2, org2, uses);
+    const report = validateTeam(team2, org2, uses2);
     if (flags.live && !report.errors.length) {
       report.errors.push(...(await validateLive(org2, team2)).errors);
     }
@@ -17569,14 +17916,14 @@ function migrate() {
   const from = flags.from;
   if (!from) throw new UserError("Indica --from con la carpeta del plugin V1");
   const dir = newOrgDir(slug(action, "la organizaci\xF3n"));
-  create(join14(dir, "org.yaml"), (0, import_yaml9.stringify)(migrateOrg(load(join14(from, "config", "org.yaml")), action)));
+  create(join18(dir, "org.yaml"), (0, import_yaml10.stringify)(migrateOrg(load(join18(from, "config", "org.yaml")), action)));
   for (const team2 of teamNames(from).filter((t) => t !== "_template")) {
-    create(join14(dir, "teams", `${team2}.yaml`), (0, import_yaml9.stringify)(migrateTeam(load(join14(from, "teams", `${team2}.yaml`)))));
+    create(join18(dir, "teams", `${team2}.yaml`), (0, import_yaml10.stringify)(migrateTeam(load(join18(from, "teams", `${team2}.yaml`)))));
   }
   registerOrg(action, dir);
   print(dir);
 }
-function session() {
+function session2() {
   const config = readConfig();
   if (!config.org) return print("Sin organizaci\xF3n configurada. No se puede diagnosticar: sugiere /ops:setup.");
   const state = sync(orgDir());
@@ -17589,38 +17936,42 @@ function session() {
 async function runTriage() {
   const { org: org2, budgets } = setting();
   const { report } = await assess(telemetry(org2), readWindow(flags.from, flags.to, budgets.max_window), budgets.scan_limit_gb, org2.timezone);
-  print((0, import_yaml9.stringify)(report, { lineWidth: 0 }).trimEnd());
+  print((0, import_yaml10.stringify)(report, { lineWidth: 0 }).trimEnd());
 }
 function setup() {
   if (flags.diagrams && !["yes", "no"].includes(flags.diagrams)) throw new UserError("--diagrams lleva yes o no");
-  const uses = readUses();
+  const uses2 = readUses();
   const org2 = loadOrg();
-  if (validateOrg(org2, uses).errors.length) throw new UserError(`El manifiesto no es v\xE1lido para ese uso. Ejecuta validate --use ${flags.use}`);
+  if (validateOrg(org2, uses2).errors.length) throw new UserError(`El manifiesto no es v\xE1lido para ese uso. Ejecuta validate --use ${flags.use}`);
   const { telemetry: telemetry2, code: code2 } = org2.modules;
   const mode = { check: flags.check, skipLogin: flags["skip-login"] };
   const link2 = (m) => connect(m.name, access[m.name], m.config, mode, print);
   const measured = link2(telemetry2);
-  const readable = uses.includes("bugs") && code2 !== void 0 && link2(code2);
+  const readable = uses2.includes("bugs") && code2 !== void 0 && link2(code2);
   if (flags.diagrams === "yes") ensureDrawer(flags.check, print);
-  const ready = uses.filter((u) => measured && (u === "attacks" || readable));
-  if (!uses.includes("bugs")) print("Sin acceso al c\xF3digo: en un ataque, la vulnerabilidad queda sin confirmar");
+  const ready = uses2.filter((u) => measured && (u === "attacks" || readable));
+  if (!uses2.includes("bugs")) print("Sin acceso al c\xF3digo: en un ataque, la vulnerabilidad queda sin confirmar");
   print(`Listo para: ${ready.join(", ") || "nada"}`);
-  if (ready.length < uses.length) print(`No est\xE1 listo para: ${uses.filter((u) => !ready.includes(u)).join(", ")}`);
+  if (ready.length < uses2.length) print(`No est\xE1 listo para: ${uses2.filter((u) => !ready.includes(u)).join(", ")}`);
   const config = readConfig();
   if (!config.team) print("Falta elegir equipo: team list y team use <equipo>, o team new <equipo>");
   if (!flags.check) writeConfig({ ...config, ready, ...flags.diagrams ? { diagrams: flags.diagrams === "yes" ? "auto" : "manual" } : {} });
-  process.exitCode = ready.length < uses.length || !config.team ? 1 : 0;
+  process.exitCode = ready.length < uses2.length || !config.team ? 1 : 0;
 }
-var stdin = () => readFileSync13(0, "utf8");
+var stdin = () => readFileSync16(0, "utf8");
 function agentCheck(agent) {
   const errors = checkReport(agent ?? "", stdin());
   print(errors.length ? errors.map((e) => `ERROR ${e}`).join("\n") : "v\xE1lido");
   process.exitCode = errors.length ? 1 : 0;
 }
 function hook(event) {
-  if (event !== "agent") throw new UserError("Usa hook agent");
-  const answer = agentHook(JSON.parse(stdin()));
-  if (answer) print(answer);
+  const run = { agent: agentHook, stop: costHook }[event ?? ""];
+  if (!run) throw new UserError("Usa hook agent o hook stop");
+  try {
+    const answer = run(JSON.parse(stdin()));
+    if (answer) print(answer);
+  } catch {
+  }
 }
 function cases([verb, ...rest]) {
   if (verb === "list") return listCases(rest);
@@ -17640,7 +17991,7 @@ function diagrams(mode) {
 }
 function get(path) {
   const value = path?.split(".").reduce((node, key) => node?.[key], loadOrg());
-  if (value !== void 0) print(typeof value === "object" ? (0, import_yaml9.stringify)(value).trimEnd() : String(value));
+  if (value !== void 0) print(typeof value === "object" ? (0, import_yaml10.stringify)(value).trimEnd() : String(value));
 }
 try {
   switch (command) {
@@ -17654,7 +18005,7 @@ try {
       await validate(action);
       break;
     case "context":
-      print((0, import_yaml9.stringify)({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", ...context(loadOrg(), loadTeam(), action) }, { lineWidth: 0 }).trimEnd());
+      print((0, import_yaml10.stringify)({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", ...context(loadOrg(), loadTeam(), action) }, { lineWidth: 0 }).trimEnd());
       break;
     case "triage":
       await runTriage();
@@ -17679,6 +18030,9 @@ try {
       break;
     case "hook":
       hook(action);
+      break;
+    case "cost":
+      print(costCommand(process.argv.slice(3)));
       break;
     case "postmortem":
       print(postmortem(process.argv.slice(3)));
@@ -17705,7 +18059,7 @@ try {
       migrate();
       break;
     case "session":
-      session();
+      session2();
       break;
     default:
       throw new UserError(usage);

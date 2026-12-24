@@ -29,7 +29,7 @@ export async function scan(args: string[]): Promise<string> {
   const { org, team, budgets } = context;
   const window = readWindow(values.from, values.to, budgets.max_window);
   const zone = org.timezone as string;
-  const { id, dir, source, missing, cost, take, finish, alike } = record(telemetry(org), context, window);
+  const { id, dir, source, missing, cost, take, finish, alike } = record(telemetry(org), context, window, undefined, "revisión");
   const suffix = org.naming?.workload_suffix ?? "";
   const plain = (name: string) => (suffix && name.endsWith(suffix) ? name.slice(0, -suffix.length) : name);
   const entry = team.services.filter((s) => org.entry_layers?.includes(s.layer as string)).map((s) => s.name).join(",");
