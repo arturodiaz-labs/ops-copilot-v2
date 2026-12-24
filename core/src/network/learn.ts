@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join } from "node:path";
 import { parse, stringify } from "yaml";
 import { caseDir, readCase } from "../cases.ts";
-import { evidenceDir } from "../evidence.ts";
+import { evidenceDir } from "../evidence-store.ts";
 import { orgDir, slug, UserError } from "../home.ts";
 import { mask } from "../mask.ts";
 import { publish } from "../repo.ts";

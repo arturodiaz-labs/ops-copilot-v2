@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 import { stringify } from "yaml";
 import { csv, local } from "../ask.ts";
 import { allCases, caseDir, readCase, writeCase, type Case } from "../cases.ts";
-import { evidences, type Meta } from "../evidence.ts";
+import { evidences, type Meta } from "../evidence-store.ts";
 import { home, readConfig, UserError } from "../home.ts";
 import { loadOrg } from "../manifest.ts";
 import { pricesSchema } from "../schema.ts";

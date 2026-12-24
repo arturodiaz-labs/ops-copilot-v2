@@ -5,9 +5,8 @@ import { UserError } from "../home.ts";
 import { maskRows } from "../mask.ts";
 import type { Row, Window } from "../telemetry/port.ts";
 import catalog from "./cloudflare.json" with { type: "json" };
-import { networkOperations, NetworkError, type Capability, type Gap, type Network, type NetworkOperation, type NetworkParam, type NetworkQuery, type NetworkResult, type Why } from "./port.ts";
+import { networkOperations, NetworkError, type Capability, type Gap, type Network, type NetworkOperation, type NetworkParam, type NetworkQuery, type NetworkResult, type Why, type Zone } from "./port.ts";
 
-export type Zone = { name: string; id: string; hosts?: string[]; services?: string[] };
 export type CloudflareConfig = { zones: Zone[] };
 export type Deps = { token(): string; dir: string; spend?(kind: "consulta" | "exploración"): void; fetch?: typeof fetch; wait?(ms: number): Promise<unknown>; now?(): number };
 type Spec = { dataset: string; order: string; limit: number; eyeball?: boolean; fallback?: string; select: Record<string, string>; optional?: string[]; undocumented: string[] };

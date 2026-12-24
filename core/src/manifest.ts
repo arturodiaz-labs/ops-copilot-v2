@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { orgDir, teamFile, UserError } from "./home.ts";
-import type { Zone } from "./network/cloudflare.ts";
+import type { Zone } from "./network/port.ts";
 
 export type Budgets = { default_window: string; max_window: string; scan_limit_gb: number };
 export type DataPolicy = { allowed_models?: string[]; mask?: string[] };

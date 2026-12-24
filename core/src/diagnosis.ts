@@ -5,7 +5,7 @@ import { parse, stringify } from "yaml";
 import { local } from "./ask.ts";
 import { storeCase } from "./cases.ts";
 import { draw, readSpec } from "./diagram.ts";
-import { evidenceDir, sectionsOf, type Meta } from "./evidence.ts";
+import { evidenceDir, sectionsOf, type Meta } from "./evidence-store.ts";
 import { UserError } from "./home.ts";
 import { loadOrg } from "./manifest.ts";
 import { mask } from "./mask.ts";

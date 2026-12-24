@@ -5,19 +5,18 @@ import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
 import { parseArgs } from "node:util";
 import { csv, local, readWindow, shift } from "../ask.ts";
-import { evidenceDir } from "../evidence.ts";
+import { evidenceDir } from "../evidence-store.ts";
 import { home, readConfig, UserError, writeConfig } from "../home.ts";
 import { loadOrg, type Org } from "../manifest.ts";
 import { network } from "../modules.ts";
 import { currentToken, saveToken, variable, vault } from "../secrets.ts";
 import { cloudflare } from "./cloudflare.ts";
 import { candidates, flag, forget, getLearned, learn, learned, propose } from "./learn.ts";
-import { NetworkError, networkOperations, type Exploration, type Gap, type Network, type NetworkOperation, type NetworkParam, type NetworkQuery } from "./port.ts";
+import { gapLines, NetworkError, networkOperations, type Exploration, type Network, type NetworkOperation, type NetworkParam, type NetworkQuery } from "./port.ts";
 
 export const tokenUrl = `https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=${encodeURIComponent(JSON.stringify([{ key: "account_analytics", type: "read" }]))}&accountId=${encodeURIComponent("*")}&zoneId=all&name=ops-copilot`;
 
 const params: NetworkParam[] = ["host", "route", "ip", "client", "action", "ray", "by"];
-export const gapLines = (gaps: Gap[]) => gaps.map((g) => `${g.what}: ${g.why}. ${g.detail}${g.alternative ? `. Se usó ${g.alternative}` : ""}`);
 const stateFile = (org: string) => join(home, "network", `${org}.json`);
 type State = Record<string, { ok: boolean; at: string; detail?: string }>;
 export const readState = (org: string): State => (existsSync(stateFile(org)) ? JSON.parse(readFileSync(stateFile(org), "utf8")) : {});
