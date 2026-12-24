@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync, 
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { stringify } from "yaml";
-import { agentHook, checkReport } from "./agents.ts";
+import { agentHook, checkReport, environments } from "./agents.ts";
 import { saveCase } from "./cases.ts";
 import { costCommand, costHook } from "./cost/report.ts";
 import { saveDiagnosis } from "./diagnosis.ts";
@@ -338,7 +338,8 @@ function diagrams(mode?: string): void {
 
 function models(agent?: string): void {
   if (agent) writeConfig({ ...readConfig(), agent_model: agent === "inherit" ? undefined : agent });
-  print(`modelo de los agentes: ${readConfig().agent_model ?? "el mismo de la conversación"}\nmodelos permitidos: ${loadOrg().data_policy?.allowed_models?.join(", ") ?? "sin lista en data_policy.allowed_models: no se comprueba ninguno"}`);
+  for (const [name, { alias }] of Object.entries(environments)) if (agent && agent !== "inherit" && alias && !alias.includes(agent)) print(`AVISO: ${name} solo acepta un alias al lanzar un agente: ${alias.join(", ")}`);
+  print(`modelo de los agentes: ${readConfig().agent_model ?? "el que trae cada agente"}\nmodelos permitidos: ${loadOrg().data_policy?.allowed_models?.join(", ") ?? "sin lista en data_policy.allowed_models: no se comprueba ninguno"}`);
 }
 
 const guardModel = ({ model, tool_input }: { model?: string; tool_input?: { command?: string } }) => {

@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "common": ["Revisión", "Confianza", "Faltó"],
+  "economico": ["logs-investigator", "infra-investigator"],
   "agents": {
     "attack-investigator": ["Patrón", "Estado", "Ventana real", "Marcador", "Datos expuestos", "Cuentas", "Impacto en clientes", "Vulnerabilidad probable"],
     "network-investigator": ["Borde", "Llegó al origen", "Evidencia", "Preguntas para otras fuentes", "Consultas usadas"],

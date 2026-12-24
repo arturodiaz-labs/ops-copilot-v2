@@ -860,7 +860,8 @@ El núcleo es el mismo para todos: `cli.mjs`, instrucciones en Markdown y format
 
 - **Gemini CLI:** `cd core && npm run build:gemini` crea `dist/gemini`. Se instala con `gemini extensions install <esa carpeta>`.
 - **Sin agentes:** si el entorno no los tiene, el mismo flujo se hace en secuencia.
-- **Modelo de los agentes:** usan el de la conversación. Para ponerles uno más económico, `cli models <modelo>`; para volver, `cli models inherit`.
+- **Modelo de los agentes:** `logs-investigator` e `infra-investigator` usan el modelo económico del entorno, que está en `core/src/environments.json`: `haiku` en Claude Code. Los demás usan el de la conversación. En Gemini CLI todos usan el de la conversación, hasta que alguien pruebe uno económico.
+- **Cambiarlo:** `cli models <modelo>` pone el mismo a todos, y `cli models inherit` lo quita. Claude Code solo acepta un alias: `haiku`, `sonnet`, `opus` o `fable`.
 - **Modelos permitidos:** si `data_policy.allowed_models` tiene una lista, Claude Code bloquea las consultas desde otro modelo. Solo funciona en las versiones que informan el modelo a los hooks. Sin lista no se comprueba ninguno.
 
 Para comparar modelos con casos ficticios, sin datos reales ni consultas (gasta tokens de ese modelo):
@@ -870,6 +871,15 @@ cd core && npm run eval -- --model <modelo> [--environment claude-code|gemini] [
 ```
 
 Compara triage, causa, origen, validez y costo, no el texto. Los casos están en `core/test/fictitious.ts`.
+
+Los recolectores se compararon por separado, con un incidente grabado y un ataque ficticio: tres corridas de Haiku 4.5 y una de Sonnet 4.6. Es una muestra pequeña.
+
+| Agente | Haiku | Sonnet | Haiku conservó los datos clave | Usa |
+|---|---|---|---|---|
+| `logs-investigator` | 0,04 USD | 0,11 USD | 3 de 3 | el económico |
+| `infra-investigator` | 0,06 USD | 0,10 USD | 3 de 3 | el económico |
+| `network-investigator` | 0,04 USD | 0,07 USD | 2 de 3 | el de la conversación |
+| `traces-investigator` | 0,05 USD | 0,11 USD | 0 de 3: no señaló al proveedor culpable | el de la conversación |
 
 ### Módulos
 

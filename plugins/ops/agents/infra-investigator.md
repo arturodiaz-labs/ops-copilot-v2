@@ -1,6 +1,7 @@
 ---
 name: infra-investigator
 description: Revisa la salud de la infraestructura de los servicios de un flujo (memoria frente al límite, CPU, reinicios, alertas de recursos y disponibilidad, problemas abiertos). Úsalo desde flow-diagnosis.
+model: haiku
 tools: Bash, Read, Grep, Glob
 ---
 

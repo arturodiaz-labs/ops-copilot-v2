@@ -1,6 +1,7 @@
 import { Ajv, type ErrorObject } from "ajv";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
+import { economicAgents, environments } from "./agents.ts";
 import { load, type Org, type Team } from "./manifest.ts";
 import { parse } from "yaml";
 import { caseSchema, deref, diagnosisSchema, moduleSchemas, networkQuerySchema, orgSchema, postmortemSchema, pricesSchema, teamSchema, type Schema } from "./schema.ts";
@@ -81,6 +82,9 @@ export function validateOrg(org: Org, uses: Use[]): Report {
   const zones = org.modules?.network?.config?.zones ?? [];
   for (const { name } of zones.filter((z, i) => zones.findIndex((o) => o.name === z.name) !== i)) report.errors.push(`modules.network.config.zones: '${name}' está repetida`);
   if (org.data_policy && !org.data_policy.allowed_models) report.warnings.push("Falta data_policy.allowed_models: sin esa lista no hay modelos aprobados para datos de producción");
+  for (const [name, { economico }] of Object.entries(environments)) {
+    if (economico && org.data_policy?.allowed_models && !org.data_policy.allowed_models.some((m) => m.toLowerCase().includes(economico))) report.warnings.push(`data_policy.allowed_models: no incluye '${economico}', el modelo económico en ${name}. Ahí quedan bloqueados ${economicAgents.join(", ")}`);
+  }
   for (const layer of org.entry_layers ?? []) {
     if (!org.layers?.includes(layer)) report.errors.push(`entry_layers: la capa '${layer}' no está en layers`);
   }

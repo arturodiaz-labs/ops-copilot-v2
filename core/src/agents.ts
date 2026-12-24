@@ -1,11 +1,14 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import environmentsFile from "./environments.json" with { type: "json" };
 import contracts from "./schemas/agents.json" with { type: "json" };
 import { UserError } from "./home.ts";
 
 export const agentContracts: Record<string, string[]> = contracts.agents;
 export const commonLabels = contracts.common;
+export const economicAgents = contracts.economico;
+export const environments: Record<string, { economico?: string; alias?: string[] }> = environmentsFile;
 
 const plain = (text: string) => text.replace(/\*\*/g, "").replace(/^\s*[-#>]+\s*/, "").trim();
 

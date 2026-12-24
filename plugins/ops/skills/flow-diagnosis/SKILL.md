@@ -87,7 +87,7 @@ Si es de otro equipo según su dueño, reporta lo que se ve desde nuestra llamad
 
 ### Cuándo lanzar un agente
 
-Si el contexto trae `agent_model`, úsalo al lanzar cada agente. Si tu entorno no tiene agentes, haz tú su trabajo, uno después de otro: lee `${CLAUDE_PLUGIN_ROOT}/agents/<agente>.md`, sigue sus pasos y comprueba tu respuesta con `cli agent-check <agente>`.
+Si el contexto trae `agent_model`, úsalo al lanzar cada agente. Si tu entorno no tiene agentes, o el modelo de uno no está permitido, haz tú su trabajo, uno después de otro: lee `${CLAUDE_PLUGIN_ROOT}/agents/<agente>.md`, sigue sus pasos y comprueba tu respuesta con `cli agent-check <agente>`.
 
 La evidencia suele bastar. Lanza un agente solo por una pregunta que ella dejó abierta, dile cuál es y pásale el `id` de la evidencia, los servicios y la ventana. Todos en un solo mensaje.
 
