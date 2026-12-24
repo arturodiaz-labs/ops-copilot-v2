@@ -15555,7 +15555,7 @@ function recordNetwork(inner, dir) {
   };
 }
 function recordedNetwork(dir) {
-  const all = (existsSync8(dir) ? readdirSync7(dir) : []).filter((f) => f.startsWith(prefix)).map((f) => JSON.parse(readFileSync9(join9(dir, f), "utf8")));
+  const all = (existsSync8(dir) ? readdirSync7(dir) : []).filter((f) => f.startsWith(prefix)).map((f) => JSON.parse(readFileSync9(join9(dir, f), "utf8"))).filter((r) => r.operation.slice(prefix.length) in networkOperations);
   if (!all.length) return;
   const never = () => Promise.reject(new UserError("Un caso grabado no consulta la red"));
   return {
