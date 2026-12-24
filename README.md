@@ -4,7 +4,7 @@ Diagnostica incidentes de producción desde Claude Code. Le cuentas qué está f
 
 Cada empresa define sus herramientas, equipos y servicios en un repositorio privado propio. El plugin no trae datos de ninguna.
 
-> **Versión 2.0 alpha.** Está en pruebas. Si tienes instalada la 1, primero [quítala](#si-ya-tienes-la-versión-1).
+> **Versión 2.0 alpha.** Está en pruebas. Si tienes instalada la 1, el instalador [la reemplaza](#si-ya-tienes-la-versión-1).
 
 ## Contenido
 
@@ -75,100 +75,79 @@ También puedes escribirlo con tus palabras: *"está fallando el onboarding desd
 
 ## Instalación
 
-**Necesitas:** Claude Code, Node 22.18 o superior, y acceso a las herramientas de tu empresa. Hoy hay módulos para Dynatrace (telemetría) y Azure DevOps (código).
+Un comando instala el plugin y configura tu máquina. Lo ejecutas en tu terminal, sin clonar nada.
 
-### Acceso
-
-El repositorio es privado: solo lo ven e instalan las personas invitadas.
-
-1. Pide acceso a quien administra el repositorio, con tu usuario de GitHub.
-2. Acepta la invitación que te llega por correo.
-3. Comprueba que git usa esa cuenta. Debe mostrar una línea con `refs/heads/main`:
-
-   ```bash
-   git ls-remote https://github.com/arturodiaz-labs/ops-copilot-v2.git
-   ```
-
-**Si administras el repositorio:** invita en **Settings → Collaborators and teams → Add people**, con el rol **Read**. Al quitar a alguien, deja de recibir actualizaciones, pero conserva lo que ya instaló.
+**Necesitas:** Claude Code o Codex, git, y acceso a las herramientas de tu empresa. Hoy hay módulos para Dynatrace (telemetría) y Azure DevOps (código). Si falta Node 22.18 o superior, el instalador lo propone: con Homebrew en macOS y con `winget` en Windows.
 
 ### macOS
 
-Requiere Homebrew.
-
 ```bash
-claude plugin marketplace add https://github.com/arturodiaz-labs/ops-copilot-v2.git
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/arturodiaz-labs/ops-copilot-v2/main/install.sh)"
 ```
-
-```bash
-claude plugin install ops@ops-copilot
-```
-
-Abre Claude Code y ejecuta `/ops:setup`.
 
 ### Windows
 
-1. Instala [Git for Windows](https://git-scm.com/downloads/win). El plugin usa su Git Bash.
-2. En PowerShell, instala Node:
+Instala antes [Git for Windows](https://git-scm.com/downloads/win): el plugin usa su Git Bash. Después, en PowerShell:
 
-   ```powershell
-   winget install --exact --id OpenJS.NodeJS.LTS
-   ```
+```powershell
+irm https://raw.githubusercontent.com/arturodiaz-labs/ops-copilot-v2/main/install.ps1 | iex
+```
 
-3. Cierra y abre PowerShell. Instala el plugin:
+`install.ps1` todavía no se probó en un equipo real.
 
-   ```powershell
-   claude plugin marketplace add https://github.com/arturodiaz-labs/ops-copilot-v2.git
-   ```
+### Qué pregunta
 
-   ```powershell
-   claude plugin install ops@ops-copilot
-   ```
+| Pregunta | Para qué |
+|---|---|
+| ¿Dónde lo instalo? | Claude Code, Codex o ambos, según lo que tengas |
+| ¿Qué modelo usan los agentes? | El que trae cada agente, o uno fijo. Se elige por separado en cada entorno |
+| ¿Para qué lo usarás? | Bugs, ataques, ambos o solo red. Decide qué accesos pide |
+| ¿Cuál es tu organización? | Te une a ella con su URL de git o su carpeta. Si no tienes, la creas después con `/ops:setup` |
+| ¿Cuál es tu equipo? | Define qué flujos y servicios se investigan |
+| ¿Sumas la red? | Solo si tu organización la tiene. El token lo escribes ahí mismo |
+| ¿Quieres diagramas? | Si dices que sí, instala el plugin de diagramas solo si falta |
 
-4. Abre Claude Code y ejecuta `/ops:setup`.
-
-Todas las pruebas corren también en Windows, y el plugin ya se usa en un equipo real con ese sistema.
+Antes de instalar muestra qué va a hacer y pide confirmación. Reemplaza el plugin `ops` que tengas, incluida la versión 1. El inicio de sesión en cada herramienta lo haces tú en el navegador. Al terminar, dice para qué quedó listo y qué te falta hacer.
 
 ### Actualizar
 
-```bash
-claude plugin marketplace update ops-copilot
-```
+Ejecuta el mismo comando. Propone lo que ya elegiste y siempre instala lo último, aunque la versión no haya cambiado.
+
+### Instalar otra rama
+
+Cambia la rama en los dos lugares:
 
 ```bash
-claude plugin update ops@ops-copilot
+OPS_COPILOT_REF=feat/mi-rama bash -c "$(curl -fsSL https://raw.githubusercontent.com/arturodiaz-labs/ops-copilot-v2/feat/mi-rama/install.sh)"
 ```
 
-Reinicia Claude Code.
+En PowerShell, define antes `$env:OPS_COPILOT_REF`.
+
+### Si el repositorio es privado
+
+El comando lee el instalador sin credenciales, así que solo funciona mientras el repositorio sea público. Si es privado, cada persona necesita una invitación con rol **Read** (**Settings → Collaborators and teams**) y lo instala desde una copia:
+
+```bash
+git clone https://github.com/arturodiaz-labs/ops-copilot-v2.git && node ops-copilot-v2/plugins/ops/bin/cli.mjs install
+```
 
 ### En Codex
 
 **En preparación:** diagnósticos completos solo con tres casos ficticios, y los bloqueos comprobados. Falta probarlo con tus herramientas. No lo uses con datos reales sin permiso de seguridad y legal.
 
-```bash
-codex plugin marketplace add https://github.com/arturodiaz-labs/ops-copilot-v2.git
-```
+El instalador deja el plugin y sus agentes. Falta esto, que solo puedes hacer tú:
 
-```bash
-codex plugin add ops@ops-copilot
-```
-
-1. Abre Codex y ejecuta `$ops:setup`. Los comandos se llaman igual, con `$ops:` en lugar de `/ops:`.
+1. Abre Codex. Los comandos se llaman igual, con `$ops:` en lugar de `/ops:`.
 2. Cuando Codex pida ejecutar `cli.mjs` fuera del sandbox, acéptalo. El sandbox no deja usar la red ni escribir en `~/.ops-copilot`, y sin eso no hay diagnóstico. El permiso vale solo para ese programa.
 3. Abre `/hooks` y aprueba los cinco de `ops`. **Hasta entonces no se bloquea la lectura del token ni un modelo no permitido.** `cli hook check` dice si están activos.
 4. Abre una sesión nueva, para que cargue los agentes.
 
-- **Al actualizar:** ejecuta `codex plugin marketplace upgrade ops-copilot`, `codex plugin add ops@ops-copilot` y otra vez `$ops:setup`. Codex pide aprobar de nuevo los hooks en cada versión. Mientras los agentes sean de otra versión, su trabajo se hace en secuencia.
+- **Al actualizar:** Codex pide aprobar de nuevo los hooks en cada versión. Mientras los agentes sean de otra versión, su trabajo se hace en secuencia.
 - **Al quitarlo:** `codex plugin remove ops@ops-copilot` no borra los agentes. Bórralos de `~/.codex/agents`: son los que empiezan por `ops-`.
 
 ### Si ya tienes la versión 1
 
-Las dos usan el mismo nombre, así que no pueden estar instaladas a la vez. Quita la 1 y sigue los pasos de instalación:
-
-```bash
-claude plugin marketplace remove ops-copilot
-```
-
-La configuración de la 2 vive en `~/.ops-copilot/`, aparte de la 1.
+Las dos usan el mismo nombre, así que no pueden estar instaladas a la vez. El instalador quita la 1. La configuración de la 2 vive en `~/.ops-copilot/`, aparte de la 1.
 
 ### Usarla sin instalar
 
@@ -184,15 +163,7 @@ Usa el plugin de esa carpeta solo en esa sesión, sin quitar el que tienes insta
 
 ## Configuración inicial
 
-Ejecuta `/ops:setup`. Hace las preguntas una por una, muestra qué va a instalar y pide confirmación. Se puede repetir: solo hace lo que falta.
-
-| Pregunta | Para qué |
-|---|---|
-| ¿Para qué lo usarás? | Bugs, ataques o ambos. Decide qué accesos pide |
-| ¿Tu organización ya existe? | Te une a ella desde su repositorio, o te ayuda a crearla |
-| ¿Cuál es tu equipo? | Define qué flujos y servicios se investigan |
-| ¿Quieres diagramas? | Si dices que sí, instala el plugin de diagramas solo si falta |
-| ¿Tienes post-mortem anteriores? | Para no empezar sin conocimiento. Es opcional |
+El [instalador](#instalación) ya la hace. Usa `/ops:setup` después, para crear una organización o un equipo, cambiar algo, o cargar post-mortem anteriores. Se puede repetir: solo hace lo que falta.
 
 | Uso | Telemetría | Código |
 |---|---|---|
@@ -821,7 +792,7 @@ Los límites van en `budgets` de `org.yaml`:
 
 | Qué ves | Por qué | Qué hacer |
 |---|---|---|
-| `Repository not found`, `Authentication failed` o `could not read Username` al instalar o actualizar | No tienes acceso al repositorio, o git usa otra cuenta | Sigue los pasos de [Acceso](#acceso) |
+| `Repository not found`, `Authentication failed` o `could not read Username` al instalar o actualizar | No tienes acceso al repositorio, o git usa otra cuenta | Revisa [el acceso](#si-el-repositorio-es-privado) |
 | `No hay organización activa` | Falta configurar esta máquina | `/ops:setup` |
 | `No hay equipo activo` | No has elegido equipo | `/ops:team <equipo>` |
 | No queda listo para bugs | Falló el acceso al código | Repite `/ops:setup` e inicia sesión |
@@ -875,7 +846,7 @@ El núcleo es el mismo para todos: `cli.mjs`, instrucciones en Markdown y format
 - **Gemini CLI:** `cd core && npm run build:gemini` crea `dist/gemini`. Se instala con `gemini extensions install <esa carpeta>`.
 - **Sin agentes:** si el entorno no los tiene, el mismo flujo se hace en secuencia.
 - **Modelo de los agentes:** `logs-investigator` e `infra-investigator` usan el modelo económico del entorno, que está en `core/src/environments.json`: `haiku` en Claude Code. Los demás usan el de la conversación. En Codex y en Gemini CLI todos usan el de la conversación, hasta que alguien pruebe uno económico.
-- **Cambiarlo:** `cli models <modelo>` pone el mismo a todos, y `cli models inherit` lo quita. Claude Code solo acepta un alias: `haiku`, `sonnet`, `opus` o `fable`.
+- **Cambiarlo:** repite el instalador, o usa `cli models <modelo>`, que pone el mismo a todos en el entorno donde lo ejecutas. `cli models inherit` lo quita. Claude Code solo acepta un alias: `haiku`, `sonnet`, `opus` o `fable`.
 - **Modelos permitidos:** si `data_policy.allowed_models` tiene una lista, Claude Code bloquea las consultas desde otro modelo. Solo funciona en las versiones que informan el modelo a los hooks. Sin lista no se comprueba ninguno.
 
 Para comparar modelos con casos ficticios, sin datos reales ni consultas (gasta tokens de ese modelo):
@@ -918,7 +889,7 @@ node plugins/ops/bin/cli.mjs
 
 | Grupo | Comandos |
 |---|---|
-| Configuración | `setup`, `org`, `team`, `validate`, `context`, `get`, `modules`, `migrate` |
+| Configuración | `install`, `setup`, `org`, `team`, `validate`, `context`, `get`, `modules`, `migrate` |
 | Medición | `evidence`, `scan`, `triage`, `telemetry`, `code`, `patterns` |
 | Casos | `case`, `postmortem`, `diagrams` |
 

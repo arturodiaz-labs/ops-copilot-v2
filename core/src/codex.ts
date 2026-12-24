@@ -6,6 +6,7 @@ const plugin = join(import.meta.dirname, "..");
 const installed = () => join(process.env.CODEX_HOME ?? join(homedir(), ".codex"), "agents");
 
 export const inCodex = () => (process.env.CODEX_THREAD_ID ?? process.env.PLUGIN_ROOT) !== undefined;
+export const environment = () => (inCodex() ? "codex" : "claude-code");
 export const named = (text: string) => (inCodex() ? text.replaceAll("/ops:", () => "$ops:") : text);
 
 export function pendingAgents(from = plugin, to = installed()): { file: string; text: string }[] {

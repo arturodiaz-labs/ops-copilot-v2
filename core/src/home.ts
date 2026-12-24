@@ -5,7 +5,7 @@ import { basename, join, resolve } from "node:path";
 export const home = process.env.OPS_COPILOT_HOME ?? join(homedir(), ".ops-copilot");
 const configFile = join(home, "config.json");
 
-type Config = { org?: string; team?: string; ready?: string[]; diagrams?: "auto" | "manual"; agent_model?: string; network?: Record<string, { enabled: boolean; expires?: string }>; orgs: Record<string, string> };
+type Config = { org?: string; team?: string; ready?: string[]; diagrams?: "auto" | "manual"; agent_models?: Record<string, string | undefined>; network?: Record<string, { enabled: boolean; expires?: string }>; orgs: Record<string, string> };
 
 export class UserError extends Error {}
 

@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 import { stringify } from "yaml";
 import { agentHook, checkReport, environments } from "./agents.ts";
 import { saveCase } from "./cases.ts";
-import { ensureAgents, inCodex, named, pendingAgents } from "./codex.ts";
+import { ensureAgents, environment, inCodex, named, pendingAgents } from "./codex.ts";
 import { requestHook } from "./cost/codex.ts";
 import { costCommand, costHook } from "./cost/report.ts";
 import { saveDiagnosis } from "./diagnosis.ts";
@@ -13,6 +13,7 @@ import { ask, readWindow, setting } from "./ask.ts";
 import { assess } from "./assess.ts";
 import { evidence } from "./evidence.ts";
 import { home, orgDir, readConfig, registerOrg, slug, teamFile, teamNames, UserError, writeConfig } from "./home.ts";
+import { install, terminal } from "./install.ts";
 import { validateLive } from "./live.ts";
 import { blockedModel, context, load, loadOrg, loadTeam, type Org, type Team } from "./manifest.ts";
 import { migrateOrg, migrateTeam } from "./migrate.ts";
@@ -57,8 +58,9 @@ const usage = `uso:
   network schema --text <palabra>
   network explore --evidence <id> --name <nombre> --purpose <pregunta> --dataset <dato> --select nombre=campo,... [--where campo=valor] --from --to
   network learned | use <consulta> | candidates <caso> | learn <caso> --query <consulta> --interpretation <texto> [--limits <texto>] | forget <consulta>
+  install [--ref <rama>]   (instala el plugin y configura esta máquina, en tu terminal)
   setup [--use bugs,attacks,network] [--check] [--skip-login] [--diagrams yes|no]
-  models [<modelo de los agentes> | inherit]
+  models [<modelo de los agentes> | inherit]   (del entorno actual)
   agents [--check]   (instala los agentes en Codex)
   get <campo de la organización>
   modules
@@ -83,6 +85,7 @@ const read = () => parseArgs({
     from: { type: "string" },
     to: { type: "string" },
     use: { type: "string", default: "bugs,attacks" },
+    ref: { type: "string", default: "main" },
     live: { type: "boolean", default: false },
     json: { type: "boolean", default: false },
     check: { type: "boolean", default: false },
@@ -298,6 +301,21 @@ async function setup(): Promise<void> {
   process.exitCode = ready.length < uses.length || !config.team ? 1 : 0;
 }
 
+async function installHere(): Promise<void> {
+  if (!process.stdin.isTTY) throw new UserError("install hace preguntas: ejecútalo en tu terminal");
+  const done = await install(flags.ref, {
+    ask: terminal,
+    print,
+    addOrg,
+    login: () => askNetwork(["login"], print),
+    setup: (uses) => {
+      flags.use = uses;
+      return setup();
+    },
+  });
+  if (!done) process.exitCode = 1;
+}
+
 const stdin = () => readFileSync(0, "utf8");
 
 function agentCheck(agent?: string): void {
@@ -343,9 +361,11 @@ function diagrams(mode?: string): void {
 }
 
 function models(agent?: string): void {
-  if (agent) writeConfig({ ...readConfig(), agent_model: agent === "inherit" ? undefined : agent });
-  for (const [name, { alias }] of Object.entries(environments)) if (agent && agent !== "inherit" && alias && !alias.includes(agent)) print(`AVISO: ${name} solo acepta un alias al lanzar un agente: ${alias.join(", ")}`);
-  print(`modelo de los agentes: ${readConfig().agent_model ?? "el que trae cada agente"}\nmodelos permitidos: ${loadOrg().data_policy?.allowed_models?.join(", ") ?? "sin lista en data_policy.allowed_models: no se comprueba ninguno"}`);
+  const name = environment();
+  const { alias } = environments[name];
+  if (agent) writeConfig({ ...readConfig(), agent_models: { ...readConfig().agent_models, [name]: agent === "inherit" ? undefined : agent } });
+  if (agent && agent !== "inherit" && alias && !alias.includes(agent)) print(`AVISO: ${name} solo acepta un alias al lanzar un agente: ${alias.join(", ")}`);
+  print(`modelo de los agentes en ${name}: ${readConfig().agent_models?.[name] ?? "el que trae cada agente"}\nmodelos permitidos: ${loadOrg().data_policy?.allowed_models?.join(", ") ?? "sin lista en data_policy.allowed_models: no se comprueba ninguno"}`);
 }
 
 const guardModel = ({ model, tool_input }: Shell) => {
@@ -363,7 +383,7 @@ try {
     case "org": org(); break;
     case "team": team(); break;
     case "validate": await validate(action); break;
-    case "context": print(stringify({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", agent_model: readConfig().agent_model, ...(inCodex() && pendingAgents().length ? { agents: "sin instalar o de otra versión: haz su trabajo en secuencia y sugiere ejecutar cli agents" } : {}), ...(context(loadOrg(), loadTeam(), action) as object) }, { lineWidth: 0 }).trimEnd()); break;
+    case "context": print(stringify({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", agent_model: readConfig().agent_models?.[environment()], ...(inCodex() && pendingAgents().length ? { agents: "sin instalar o de otra versión: haz su trabajo en secuencia y sugiere ejecutar cli agents" } : {}), ...(context(loadOrg(), loadTeam(), action) as object) }, { lineWidth: 0 }).trimEnd()); break;
     case "triage": await runTriage(); break;
     case "evidence": print(await evidence(process.argv.slice(3))); break;
     case "scan": print(await scan(process.argv.slice(3))); break;
@@ -379,6 +399,7 @@ try {
     case "agents": ensureAgents(flags.check, print); break;
     case "telemetry": print(await ask(process.argv.slice(3))); break;
     case "code": print(await inspect(process.argv.slice(3))); break;
+    case "install": await installHere(); break;
     case "setup": await setup(); break;
     case "network": await askNetwork(process.argv.slice(3), print); break;
     case "get": get(action); break;

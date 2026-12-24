@@ -348,26 +348,26 @@ var require_directives = __commonJS({
        * @returns Resolved tag, which may also be the non-specific tag `'!'` or a
        *   `'!local'` tag, or `null` if unresolvable.
        */
-      tagName(source, onError) {
-        if (source === "!")
+      tagName(source2, onError) {
+        if (source2 === "!")
           return "!";
-        if (source[0] !== "!") {
-          onError(`Not a valid tag: ${source}`);
+        if (source2[0] !== "!") {
+          onError(`Not a valid tag: ${source2}`);
           return null;
         }
-        if (source[1] === "<") {
-          const verbatim = source.slice(2, -1);
+        if (source2[1] === "<") {
+          const verbatim = source2.slice(2, -1);
           if (verbatim === "!" || verbatim === "!!") {
-            onError(`Verbatim tags aren't resolved, so ${source} is invalid.`);
+            onError(`Verbatim tags aren't resolved, so ${source2} is invalid.`);
             return null;
           }
-          if (source[source.length - 1] !== ">")
+          if (source2[source2.length - 1] !== ">")
             onError("Verbatim tags must end with a >");
           return verbatim;
         }
-        const [, handle, suffix] = source.match(/^(.*!)([^!]*)$/s);
+        const [, handle, suffix] = source2.match(/^(.*!)([^!]*)$/s);
         if (!suffix)
-          onError(`The ${source} tag has no suffix`);
+          onError(`The ${source2} tag has no suffix`);
         const prefix2 = this.tags[handle];
         if (prefix2) {
           try {
@@ -378,8 +378,8 @@ var require_directives = __commonJS({
           }
         }
         if (handle === "!")
-          return source;
-        onError(`Could not resolve tag: ${source}`);
+          return source2;
+        onError(`Could not resolve tag: ${source2}`);
         return null;
       }
       /**
@@ -457,8 +457,8 @@ var require_anchors = __commonJS({
       const sourceObjects = /* @__PURE__ */ new Map();
       let prevAnchors = null;
       return {
-        onAnchor: (source) => {
-          aliasObjects.push(source);
+        onAnchor: (source2) => {
+          aliasObjects.push(source2);
           prevAnchors ?? (prevAnchors = anchorNames(doc));
           const anchor = findNewAnchor(prefix2, prevAnchors);
           prevAnchors.add(anchor);
@@ -470,13 +470,13 @@ var require_anchors = __commonJS({
          * the nodes have been created.
          */
         setAnchors: () => {
-          for (const source of aliasObjects) {
-            const ref = sourceObjects.get(source);
+          for (const source2 of aliasObjects) {
+            const ref = sourceObjects.get(source2);
             if (typeof ref === "object" && ref.anchor && (identity.isScalar(ref.node) || identity.isCollection(ref.node))) {
               ref.node.anchor = ref.anchor;
             } else {
               const error = new Error("Failed to resolve repeated object (this should not happen)");
-              error.source = source;
+              error.source = source2;
               throw error;
             }
           }
@@ -622,9 +622,9 @@ var require_Alias = __commonJS({
     var Node = require_Node();
     var toJS = require_toJS();
     var Alias = class extends Node.NodeBase {
-      constructor(source) {
+      constructor(source2) {
         super(identity.ALIAS);
-        this.source = source;
+        this.source = source2;
         Object.defineProperty(this, "tag", {
           set() {
             throw new Error("Alias nodes cannot have tags");
@@ -685,12 +685,12 @@ var require_Alias = __commonJS({
       toJSON(_arg, ctx) {
         if (!ctx)
           return { source: this.source };
-        const source = this.resolve(ctx.doc, ctx);
-        if (!source) {
+        const source2 = this.resolve(ctx.doc, ctx);
+        if (!source2) {
           const msg = `Unresolved alias (the anchor must be set before the alias): ${this.source}`;
           throw new ReferenceError(msg);
         }
-        return ctx.anchors.get(source).res;
+        return ctx.anchors.get(source2).res;
       }
       toString(ctx, _onComment, _onChompKeep) {
         const src = `*${this.source}`;
@@ -708,8 +708,8 @@ var require_Alias = __commonJS({
     };
     function getAliasCount(doc, node, anchors2) {
       if (identity.isAlias(node)) {
-        const source = node.resolve(doc);
-        const anchor = anchors2 && source && anchors2.get(source);
+        const source2 = node.resolve(doc);
+        const anchor = anchors2 && source2 && anchors2.get(source2);
         return anchor ? anchor.count * anchor.aliasCount : 0;
       } else if (identity.isCollection(node)) {
         let count = 0;
@@ -1712,21 +1712,21 @@ var require_merge = __commonJS({
     };
     var isMergeKey = (ctx, key) => (merge.identify(key) || identity.isScalar(key) && (!key.type || key.type === Scalar.Scalar.PLAIN) && merge.identify(key.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge.tag && tag.default);
     function addMergeToJSMap(ctx, map, value) {
-      const source = resolveAliasValue(ctx, value);
-      if (identity.isSeq(source))
-        for (const it of source.items)
+      const source2 = resolveAliasValue(ctx, value);
+      if (identity.isSeq(source2))
+        for (const it of source2.items)
           mergeValue(ctx, map, it);
-      else if (Array.isArray(source))
-        for (const it of source)
+      else if (Array.isArray(source2))
+        for (const it of source2)
           mergeValue(ctx, map, it);
       else
-        mergeValue(ctx, map, source);
+        mergeValue(ctx, map, source2);
     }
     function mergeValue(ctx, map, value) {
-      const source = resolveAliasValue(ctx, value);
-      if (!identity.isMap(source))
+      const source2 = resolveAliasValue(ctx, value);
+      if (!identity.isMap(source2))
         throw new Error("Merge sources must be maps or map aliases");
-      const srcMap = source.toJSON(null, ctx, Map);
+      const srcMap = source2.toJSON(null, ctx, Map);
       for (const [key, value2] of srcMap) {
         if (map instanceof Map) {
           if (!map.has(key))
@@ -2343,7 +2343,7 @@ var require_null = __commonJS({
       tag: "tag:yaml.org,2002:null",
       test: /^(?:~|[Nn]ull|NULL)?$/,
       resolve: () => new Scalar.Scalar(null),
-      stringify: ({ source }, ctx) => typeof source === "string" && nullTag.test.test(source) ? source : ctx.options.nullStr
+      stringify: ({ source: source2 }, ctx) => typeof source2 === "string" && nullTag.test.test(source2) ? source2 : ctx.options.nullStr
     };
     exports.nullTag = nullTag;
   }
@@ -2360,11 +2360,11 @@ var require_bool = __commonJS({
       tag: "tag:yaml.org,2002:bool",
       test: /^(?:[Tt]rue|TRUE|[Ff]alse|FALSE)$/,
       resolve: (str) => new Scalar.Scalar(str[0] === "t" || str[0] === "T"),
-      stringify({ source, value }, ctx) {
-        if (source && boolTag.test.test(source)) {
-          const sv = source[0] === "t" || source[0] === "T";
+      stringify({ source: source2, value }, ctx) {
+        if (source2 && boolTag.test.test(source2)) {
+          const sv = source2[0] === "t" || source2[0] === "T";
           if (value === sv)
-            return source;
+            return source2;
         }
         return value ? ctx.options.trueStr : ctx.options.falseStr;
       }
@@ -2813,10 +2813,10 @@ var require_bool2 = __commonJS({
   "node_modules/yaml/dist/schema/yaml-1.1/bool.js"(exports) {
     "use strict";
     var Scalar = require_Scalar();
-    function boolStringify({ value, source }, ctx) {
+    function boolStringify({ value, source: source2 }, ctx) {
       const boolObj = value ? trueTag : falseTag;
-      if (source && boolObj.test.test(source))
-        return source;
+      if (source2 && boolObj.test.test(source2))
+        return source2;
       return value ? ctx.options.trueStr : ctx.options.falseStr;
     }
     var trueTag = {
@@ -4148,7 +4148,7 @@ var require_resolve_end = __commonJS({
         let hasSpace = false;
         let sep = "";
         for (const token of end) {
-          const { source, type } = token;
+          const { source: source2, type } = token;
           switch (type) {
             case "space":
               hasSpace = true;
@@ -4156,7 +4156,7 @@ var require_resolve_end = __commonJS({
             case "comment": {
               if (reqSpace && !hasSpace)
                 onError(token, "MISSING_CHAR", "Comments must be separated from other tokens by white space characters");
-              const cb = source.substring(1) || " ";
+              const cb = source2.substring(1) || " ";
               if (!comment)
                 comment = cb;
               else
@@ -4166,13 +4166,13 @@ var require_resolve_end = __commonJS({
             }
             case "newline":
               if (comment)
-                sep += source;
+                sep += source2;
               hasSpace = true;
               break;
             default:
               onError(token, "UNEXPECTED_TOKEN", `Unexpected ${type} at node end`);
           }
-          offset += source.length;
+          offset += source2.length;
         }
       }
       return { comment, offset };
@@ -4554,13 +4554,13 @@ var require_resolve_block_scalar = __commonJS({
         onError(props[0], "IMPOSSIBLE", "Block scalar header not found");
         return null;
       }
-      const { source } = props[0];
-      const mode = source[0];
+      const { source: source2 } = props[0];
+      const mode = source2[0];
       let indent = 0;
       let chomp = "";
       let error = -1;
-      for (let i = 1; i < source.length; ++i) {
-        const ch = source[i];
+      for (let i = 1; i < source2.length; ++i) {
+        const ch = source2[i];
         if (!chomp && (ch === "-" || ch === "+"))
           chomp = ch;
         else {
@@ -4572,10 +4572,10 @@ var require_resolve_block_scalar = __commonJS({
         }
       }
       if (error !== -1)
-        onError(error, "UNEXPECTED_TOKEN", `Block scalar header includes extra characters: ${source}`);
+        onError(error, "UNEXPECTED_TOKEN", `Block scalar header includes extra characters: ${source2}`);
       let hasSpace = false;
       let comment = "";
-      let length = source.length;
+      let length = source2.length;
       for (let i = 1; i < props.length; ++i) {
         const token = props[i];
         switch (token.type) {
@@ -4609,8 +4609,8 @@ var require_resolve_block_scalar = __commonJS({
       }
       return { mode, indent, chomp, comment, length };
     }
-    function splitLines(source) {
-      const split = source.split(/\n( *)/);
+    function splitLines(source2) {
+      const split = source2.split(/\n( *)/);
       const first = split[0];
       const m = first.match(/^( *)/);
       const line0 = m?.[1] ? [m[1], first.slice(m[1].length)] : ["", first];
@@ -4630,22 +4630,22 @@ var require_resolve_flow_scalar = __commonJS({
     var Scalar = require_Scalar();
     var resolveEnd = require_resolve_end();
     function resolveFlowScalar(scalar, strict, onError) {
-      const { offset, type, source, end } = scalar;
+      const { offset, type, source: source2, end } = scalar;
       let _type;
       let value;
       const _onError = (rel, code2, msg) => onError(offset + rel, code2, msg);
       switch (type) {
         case "scalar":
           _type = Scalar.Scalar.PLAIN;
-          value = plainValue(source, _onError);
+          value = plainValue(source2, _onError);
           break;
         case "single-quoted-scalar":
           _type = Scalar.Scalar.QUOTE_SINGLE;
-          value = singleQuotedValue(source, _onError);
+          value = singleQuotedValue(source2, _onError);
           break;
         case "double-quoted-scalar":
           _type = Scalar.Scalar.QUOTE_DOUBLE;
-          value = doubleQuotedValue(source, _onError);
+          value = doubleQuotedValue(source2, _onError);
           break;
         /* istanbul ignore next should not happen */
         default:
@@ -4654,10 +4654,10 @@ var require_resolve_flow_scalar = __commonJS({
             value: "",
             type: null,
             comment: "",
-            range: [offset, offset + source.length, offset + source.length]
+            range: [offset, offset + source2.length, offset + source2.length]
           };
       }
-      const valueEnd = offset + source.length;
+      const valueEnd = offset + source2.length;
       const re = resolveEnd.resolveEnd(end, valueEnd, strict, onError);
       return {
         value,
@@ -4666,9 +4666,9 @@ var require_resolve_flow_scalar = __commonJS({
         range: [offset, valueEnd, re.offset]
       };
     }
-    function plainValue(source, onError) {
+    function plainValue(source2, onError) {
       let badChar = "";
-      switch (source[0]) {
+      switch (source2[0]) {
         /* istanbul ignore next should not happen */
         case "	":
           badChar = "a tab character";
@@ -4681,29 +4681,29 @@ var require_resolve_flow_scalar = __commonJS({
           break;
         case "|":
         case ">": {
-          badChar = `block scalar indicator ${source[0]}`;
+          badChar = `block scalar indicator ${source2[0]}`;
           break;
         }
         case "@":
         case "`": {
-          badChar = `reserved character ${source[0]}`;
+          badChar = `reserved character ${source2[0]}`;
           break;
         }
       }
       if (badChar)
         onError(0, "BAD_SCALAR_START", `Plain value cannot start with ${badChar}`);
-      return unfoldLines(source);
+      return unfoldLines(source2);
     }
-    function singleQuotedValue(source, onError) {
-      if (source[source.length - 1] !== "'" || source.length === 1)
-        onError(source.length, "MISSING_CHAR", "Missing closing 'quote");
-      return unfoldLines(source.slice(1, -1)).replace(/''/g, "'");
+    function singleQuotedValue(source2, onError) {
+      if (source2[source2.length - 1] !== "'" || source2.length === 1)
+        onError(source2.length, "MISSING_CHAR", "Missing closing 'quote");
+      return unfoldLines(source2.slice(1, -1)).replace(/''/g, "'");
     }
-    function unfoldLines(source) {
+    function unfoldLines(source2) {
       const line2 = /(.*?)\r?\n/sy;
-      let match = line2.exec(source);
+      let match = line2.exec(source2);
       if (!match)
-        return source;
+        return source2;
       let trimEnd, trimBoth;
       try {
         trimEnd = new RegExp("(?<![ 	])[ 	]+$");
@@ -4715,7 +4715,7 @@ var require_resolve_flow_scalar = __commonJS({
       let res = match[1].replace(trimEnd, "");
       let sep = " ";
       let pos = line2.lastIndex;
-      while (match = line2.exec(source)) {
+      while (match = line2.exec(source2)) {
         const lm = match[1].replace(trimBoth, "");
         if (lm === "") {
           if (sep === "\n")
@@ -4730,66 +4730,66 @@ var require_resolve_flow_scalar = __commonJS({
       }
       const last = /[ \t]*(.*)/sy;
       last.lastIndex = pos;
-      match = last.exec(source);
+      match = last.exec(source2);
       return res + sep + (match?.[1] ?? "");
     }
-    function doubleQuotedValue(source, onError) {
+    function doubleQuotedValue(source2, onError) {
       let res = "";
-      for (let i = 1; i < source.length - 1; ++i) {
-        const ch = source[i];
-        if (ch === "\r" && source[i + 1] === "\n")
+      for (let i = 1; i < source2.length - 1; ++i) {
+        const ch = source2[i];
+        if (ch === "\r" && source2[i + 1] === "\n")
           continue;
         if (ch === "\n") {
-          const { fold: fold2, offset } = foldNewline(source, i);
+          const { fold: fold2, offset } = foldNewline(source2, i);
           res += fold2;
           i = offset;
         } else if (ch === "\\") {
-          let next = source[++i];
+          let next = source2[++i];
           const cc = escapeCodes[next];
           if (cc)
             res += cc;
           else if (next === "\n") {
-            next = source[i + 1];
+            next = source2[i + 1];
             while (next === " " || next === "	")
-              next = source[++i + 1];
-          } else if (next === "\r" && source[i + 1] === "\n") {
-            next = source[++i + 1];
+              next = source2[++i + 1];
+          } else if (next === "\r" && source2[i + 1] === "\n") {
+            next = source2[++i + 1];
             while (next === " " || next === "	")
-              next = source[++i + 1];
+              next = source2[++i + 1];
           } else if (next === "x" || next === "u" || next === "U") {
             const length = next === "x" ? 2 : next === "u" ? 4 : 8;
-            res += parseCharCode(source, i + 1, length, onError);
+            res += parseCharCode(source2, i + 1, length, onError);
             i += length;
           } else {
-            const raw = source.substr(i - 1, 2);
+            const raw = source2.substr(i - 1, 2);
             onError(i - 1, "BAD_DQ_ESCAPE", `Invalid escape sequence ${raw}`);
             res += raw;
           }
         } else if (ch === " " || ch === "	") {
           const wsStart = i;
-          let next = source[i + 1];
+          let next = source2[i + 1];
           while (next === " " || next === "	")
-            next = source[++i + 1];
-          if (next !== "\n" && !(next === "\r" && source[i + 2] === "\n"))
-            res += i > wsStart ? source.slice(wsStart, i + 1) : ch;
+            next = source2[++i + 1];
+          if (next !== "\n" && !(next === "\r" && source2[i + 2] === "\n"))
+            res += i > wsStart ? source2.slice(wsStart, i + 1) : ch;
         } else {
           res += ch;
         }
       }
-      if (source[source.length - 1] !== '"' || source.length === 1)
-        onError(source.length, "MISSING_CHAR", 'Missing closing "quote');
+      if (source2[source2.length - 1] !== '"' || source2.length === 1)
+        onError(source2.length, "MISSING_CHAR", 'Missing closing "quote');
       return res;
     }
-    function foldNewline(source, offset) {
+    function foldNewline(source2, offset) {
       let fold2 = "";
-      let ch = source[offset + 1];
+      let ch = source2[offset + 1];
       while (ch === " " || ch === "	" || ch === "\n" || ch === "\r") {
-        if (ch === "\r" && source[offset + 2] !== "\n")
+        if (ch === "\r" && source2[offset + 2] !== "\n")
           break;
         if (ch === "\n")
           fold2 += "\n";
         offset += 1;
-        ch = source[offset + 1];
+        ch = source2[offset + 1];
       }
       if (!fold2)
         fold2 = " ";
@@ -4828,14 +4828,14 @@ var require_resolve_flow_scalar = __commonJS({
       "\\": "\\",
       "	": "	"
     };
-    function parseCharCode(source, offset, length, onError) {
-      const cc = source.substr(offset, length);
+    function parseCharCode(source2, offset, length, onError) {
+      const cc = source2.substr(offset, length);
       const ok = cc.length === length && /^[0-9a-fA-F]+$/.test(cc);
       const code2 = ok ? parseInt(cc, 16) : NaN;
       try {
         return String.fromCodePoint(code2);
       } catch {
-        const raw = source.substr(offset - 2, length + 2);
+        const raw = source2.substr(offset - 2, length + 2);
         onError(offset - 2, "BAD_DQ_ESCAPE", `Invalid escape sequence ${raw}`);
         return raw;
       }
@@ -5043,13 +5043,13 @@ var require_compose_node = __commonJS({
       }
       return node;
     }
-    function composeAlias({ options: options2 }, { offset, source, end }, onError) {
-      const alias = new Alias.Alias(source.substring(1));
+    function composeAlias({ options: options2 }, { offset, source: source2, end }, onError) {
+      const alias = new Alias.Alias(source2.substring(1));
       if (alias.source === "")
         onError(offset, "BAD_ALIAS", "Alias cannot be an empty string");
       if (alias.source.endsWith(":"))
-        onError(offset + source.length - 1, "BAD_ALIAS", "Alias ending in : is ambiguous", true);
-      const valueEnd = offset + source.length;
+        onError(offset + source2.length - 1, "BAD_ALIAS", "Alias ending in : is ambiguous", true);
+      const valueEnd = offset + source2.length;
       const re = resolveEnd.resolveEnd(end, valueEnd, options2.strict, onError);
       alias.range = [offset, valueEnd, re.offset];
       if (re.comment)
@@ -5120,18 +5120,18 @@ var require_composer = __commonJS({
         return [src, src + 1];
       if (Array.isArray(src))
         return src.length === 2 ? src : [src[0], src[1]];
-      const { offset, source } = src;
-      return [offset, offset + (typeof source === "string" ? source.length : 1)];
+      const { offset, source: source2 } = src;
+      return [offset, offset + (typeof source2 === "string" ? source2.length : 1)];
     }
     function parsePrelude(prelude) {
       let comment = "";
       let atComment = false;
       let afterEmptyLine = false;
       for (let i = 0; i < prelude.length; ++i) {
-        const source = prelude[i];
-        switch (source[0]) {
+        const source2 = prelude[i];
+        switch (source2[0]) {
           case "#":
-            comment += (comment === "" ? "" : afterEmptyLine ? "\n\n" : "\n") + (source.substring(1) || " ");
+            comment += (comment === "" ? "" : afterEmptyLine ? "\n\n" : "\n") + (source2.substring(1) || " ");
             atComment = true;
             afterEmptyLine = false;
             break;
@@ -5155,8 +5155,8 @@ var require_composer = __commonJS({
         this.prelude = [];
         this.errors = [];
         this.warnings = [];
-        this.onError = (source, code2, message, warning) => {
-          const pos = getErrorPos(source);
+        this.onError = (source2, code2, message, warning) => {
+          const pos = getErrorPos(source2);
           if (warning)
             this.warnings.push(new errors.YAMLWarning(pos, code2, message));
           else
@@ -5342,7 +5342,7 @@ var require_cst_scalar = __commonJS({
     }
     function createScalarToken(value, context2) {
       const { implicitKey = false, indent, inFlow = false, offset = -1, type = "PLAIN" } = context2;
-      const source = stringifyString.stringifyString({ type, value }, {
+      const source2 = stringifyString.stringifyString({ type, value }, {
         implicitKey,
         indent: indent > 0 ? " ".repeat(indent) : "",
         inFlow,
@@ -5351,12 +5351,12 @@ var require_cst_scalar = __commonJS({
       const end = context2.end ?? [
         { type: "newline", offset: -1, indent, source: "\n" }
       ];
-      switch (source[0]) {
+      switch (source2[0]) {
         case "|":
         case ">": {
-          const he = source.indexOf("\n");
-          const head = source.substring(0, he);
-          const body2 = source.substring(he + 1) + "\n";
+          const he = source2.indexOf("\n");
+          const head = source2.substring(0, he);
+          const body2 = source2.substring(he + 1) + "\n";
           const props = [
             { type: "block-scalar-header", offset, indent, source: head }
           ];
@@ -5365,11 +5365,11 @@ var require_cst_scalar = __commonJS({
           return { type: "block-scalar", offset, indent, props, source: body2 };
         }
         case '"':
-          return { type: "double-quoted-scalar", offset, indent, source, end };
+          return { type: "double-quoted-scalar", offset, indent, source: source2, end };
         case "'":
-          return { type: "single-quoted-scalar", offset, indent, source, end };
+          return { type: "single-quoted-scalar", offset, indent, source: source2, end };
         default:
-          return { type: "scalar", offset, indent, source, end };
+          return { type: "scalar", offset, indent, source: source2, end };
       }
     }
     function setScalarValue(token, value, context2 = {}) {
@@ -5395,31 +5395,31 @@ var require_cst_scalar = __commonJS({
           default:
             type = "PLAIN";
         }
-      const source = stringifyString.stringifyString({ type, value }, {
+      const source2 = stringifyString.stringifyString({ type, value }, {
         implicitKey: implicitKey || indent === null,
         indent: indent !== null && indent > 0 ? " ".repeat(indent) : "",
         inFlow,
         options: { blockQuote: true, lineWidth: -1 }
       });
-      switch (source[0]) {
+      switch (source2[0]) {
         case "|":
         case ">":
-          setBlockScalarValue(token, source);
+          setBlockScalarValue(token, source2);
           break;
         case '"':
-          setFlowScalarValue(token, source, "double-quoted-scalar");
+          setFlowScalarValue(token, source2, "double-quoted-scalar");
           break;
         case "'":
-          setFlowScalarValue(token, source, "single-quoted-scalar");
+          setFlowScalarValue(token, source2, "single-quoted-scalar");
           break;
         default:
-          setFlowScalarValue(token, source, "scalar");
+          setFlowScalarValue(token, source2, "scalar");
       }
     }
-    function setBlockScalarValue(token, source) {
-      const he = source.indexOf("\n");
-      const head = source.substring(0, he);
-      const body2 = source.substring(he + 1) + "\n";
+    function setBlockScalarValue(token, source2) {
+      const he = source2.indexOf("\n");
+      const head = source2.substring(0, he);
+      const body2 = source2.substring(he + 1) + "\n";
       if (token.type === "block-scalar") {
         const header = token.props[0];
         if (header.type !== "block-scalar-header")
@@ -5454,31 +5454,31 @@ var require_cst_scalar = __commonJS({
           }
       return false;
     }
-    function setFlowScalarValue(token, source, type) {
+    function setFlowScalarValue(token, source2, type) {
       switch (token.type) {
         case "scalar":
         case "double-quoted-scalar":
         case "single-quoted-scalar":
           token.type = type;
-          token.source = source;
+          token.source = source2;
           break;
         case "block-scalar": {
           const end = token.props.slice(1);
-          let oa = source.length;
+          let oa = source2.length;
           if (token.props[0].type === "block-scalar-header")
             oa -= token.props[0].source.length;
           for (const tok of end)
             tok.offset += oa;
           delete token.props;
-          Object.assign(token, { type, source, end });
+          Object.assign(token, { type, source: source2, end });
           break;
         }
         case "block-map":
         case "block-seq": {
-          const offset = token.offset + source.length;
+          const offset = token.offset + source2.length;
           const nl = { type: "newline", offset, indent: token.indent, source: "\n" };
           delete token.items;
-          Object.assign(token, { type, source, end: [nl] });
+          Object.assign(token, { type, source: source2, end: [nl] });
           break;
         }
         default: {
@@ -5487,7 +5487,7 @@ var require_cst_scalar = __commonJS({
           for (const key of Object.keys(token))
             if (key !== "type" && key !== "offset")
               delete token[key];
-          Object.assign(token, { type, indent, source, end });
+          Object.assign(token, { type, indent, source: source2, end });
         }
       }
     }
@@ -5647,8 +5647,8 @@ var require_cst = __commonJS({
           return JSON.stringify(token);
       }
     }
-    function tokenType(source) {
-      switch (source) {
+    function tokenType(source2) {
+      switch (source2) {
         case BOM:
           return "byte-order-mark";
         case DOCUMENT:
@@ -5682,7 +5682,7 @@ var require_cst = __commonJS({
         case ",":
           return "comma";
       }
-      switch (source[0]) {
+      switch (source2[0]) {
         case " ":
         case "	":
           return "space";
@@ -5764,11 +5764,11 @@ var require_lexer = __commonJS({
        *
        * @returns A generator of lexical tokens
        */
-      *lex(source, incomplete = false) {
-        if (source) {
-          if (typeof source !== "string")
+      *lex(source2, incomplete = false) {
+        if (source2) {
+          if (typeof source2 !== "string")
             throw TypeError("source is not a string");
-          this.buffer = this.buffer ? this.buffer + source : source;
+          this.buffer = this.buffer ? this.buffer + source2 : source2;
           this.lineEndPos = null;
         }
         this.atEnd = !incomplete;
@@ -6413,12 +6413,12 @@ var require_parser = __commonJS({
       }
       return prev.splice(i, prev.length);
     }
-    function arrayPushArray(target2, source) {
-      if (source.length < 1e5)
-        Array.prototype.push.apply(target2, source);
+    function arrayPushArray(target2, source2) {
+      if (source2.length < 1e5)
+        Array.prototype.push.apply(target2, source2);
       else
-        for (let i = 0; i < source.length; ++i)
-          target2.push(source[i]);
+        for (let i = 0; i < source2.length; ++i)
+          target2.push(source2[i]);
     }
     function fixFlowSeqItems(fc) {
       if (fc.start.type === "flow-seq-start") {
@@ -6464,10 +6464,10 @@ var require_parser = __commonJS({
        *
        * @returns A generator of tokens representing each directive, document, and other structure.
        */
-      *parse(source, incomplete = false) {
+      *parse(source2, incomplete = false) {
         if (this.onNewLine && this.offset === 0)
           this.onNewLine(0);
-        for (const lexeme of this.lexer.lex(source, incomplete))
+        for (const lexeme of this.lexer.lex(source2, incomplete))
           yield* this.next(lexeme);
         if (!incomplete)
           yield* this.end();
@@ -6475,21 +6475,21 @@ var require_parser = __commonJS({
       /**
        * Advance the parser by the `source` of one lexical token.
        */
-      *next(source) {
-        this.source = source;
+      *next(source2) {
+        this.source = source2;
         if (node_process.env.LOG_TOKENS)
-          console.log("|", cst.prettyToken(source));
+          console.log("|", cst.prettyToken(source2));
         if (this.atScalar) {
           this.atScalar = false;
           yield* this.step();
-          this.offset += source.length;
+          this.offset += source2.length;
           return;
         }
-        const type = cst.tokenType(source);
+        const type = cst.tokenType(source2);
         if (!type) {
-          const message = `Not a YAML token: ${source}`;
-          yield* this.pop({ type: "error", offset: this.offset, message, source });
-          this.offset += source.length;
+          const message = `Not a YAML token: ${source2}`;
+          yield* this.pop({ type: "error", offset: this.offset, message, source: source2 });
+          this.offset += source2.length;
         } else if (type === "scalar") {
           this.atNewLine = false;
           this.atScalar = true;
@@ -6502,17 +6502,17 @@ var require_parser = __commonJS({
               this.atNewLine = true;
               this.indent = 0;
               if (this.onNewLine)
-                this.onNewLine(this.offset + source.length);
+                this.onNewLine(this.offset + source2.length);
               break;
             case "space":
-              if (this.atNewLine && source[0] === " ")
-                this.indent += source.length;
+              if (this.atNewLine && source2[0] === " ")
+                this.indent += source2.length;
               break;
             case "explicit-key-ind":
             case "map-value-ind":
             case "seq-item-ind":
               if (this.atNewLine)
-                this.indent += source.length;
+                this.indent += source2.length;
               break;
             case "doc-mode":
             case "flow-error-end":
@@ -6520,7 +6520,7 @@ var require_parser = __commonJS({
             default:
               this.atNewLine = false;
           }
-          this.offset += source.length;
+          this.offset += source2.length;
         }
       }
       /** Call at end of input to push out any remaining constructions */
@@ -7232,26 +7232,26 @@ var require_public_api = __commonJS({
       const lineCounter$1 = options2.lineCounter || prettyErrors && new lineCounter.LineCounter() || null;
       return { lineCounter: lineCounter$1, prettyErrors };
     }
-    function parseAllDocuments(source, options2 = {}) {
+    function parseAllDocuments(source2, options2 = {}) {
       const { lineCounter: lineCounter2, prettyErrors } = parseOptions(options2);
       const parser$1 = new parser.Parser(lineCounter2?.addNewLine);
       const composer$1 = new composer.Composer(options2);
-      const docs = Array.from(composer$1.compose(parser$1.parse(source)));
+      const docs = Array.from(composer$1.compose(parser$1.parse(source2)));
       if (prettyErrors && lineCounter2)
         for (const doc of docs) {
-          doc.errors.forEach(errors.prettifyError(source, lineCounter2));
-          doc.warnings.forEach(errors.prettifyError(source, lineCounter2));
+          doc.errors.forEach(errors.prettifyError(source2, lineCounter2));
+          doc.warnings.forEach(errors.prettifyError(source2, lineCounter2));
         }
       if (docs.length > 0)
         return docs;
       return Object.assign([], { empty: true }, composer$1.streamInfo());
     }
-    function parseDocument(source, options2 = {}) {
+    function parseDocument(source2, options2 = {}) {
       const { lineCounter: lineCounter2, prettyErrors } = parseOptions(options2);
       const parser$1 = new parser.Parser(lineCounter2?.addNewLine);
       const composer$1 = new composer.Composer(options2);
       let doc = null;
-      for (const _doc of composer$1.compose(parser$1.parse(source), true, source.length)) {
+      for (const _doc of composer$1.compose(parser$1.parse(source2), true, source2.length)) {
         if (!doc)
           doc = _doc;
         else if (doc.options.logLevel !== "silent") {
@@ -7260,8 +7260,8 @@ var require_public_api = __commonJS({
         }
       }
       if (prettyErrors && lineCounter2) {
-        doc.errors.forEach(errors.prettifyError(source, lineCounter2));
-        doc.warnings.forEach(errors.prettifyError(source, lineCounter2));
+        doc.errors.forEach(errors.prettifyError(source2, lineCounter2));
+        doc.warnings.forEach(errors.prettifyError(source2, lineCounter2));
       }
       return doc;
     }
@@ -12332,12 +12332,12 @@ var require_ref = __commonJS({
       function callSyncRef() {
         cxt.result((0, code_1.callValidateCode)(cxt, v, passCxt), () => addEvaluatedFrom(v), () => addErrorsFrom(v));
       }
-      function addErrorsFrom(source) {
-        const errs = (0, codegen_1._)`${source}.errors`;
+      function addErrorsFrom(source2) {
+        const errs = (0, codegen_1._)`${source2}.errors`;
         gen.assign(names_1.default.vErrors, (0, codegen_1._)`${names_1.default.vErrors} === null ? ${errs} : ${names_1.default.vErrors}.concat(${errs})`);
         gen.assign(names_1.default.errors, (0, codegen_1._)`${names_1.default.vErrors}.length`);
       }
-      function addEvaluatedFrom(source) {
+      function addEvaluatedFrom(source2) {
         var _a;
         if (!it.opts.unevaluated)
           return;
@@ -12348,7 +12348,7 @@ var require_ref = __commonJS({
               it.props = util_1.mergeEvaluated.props(gen, schEvaluated.props, it.props);
             }
           } else {
-            const props = gen.var("props", (0, codegen_1._)`${source}.evaluated.props`);
+            const props = gen.var("props", (0, codegen_1._)`${source2}.evaluated.props`);
             it.props = util_1.mergeEvaluated.props(gen, props, it.props, codegen_1.Name);
           }
         }
@@ -12358,7 +12358,7 @@ var require_ref = __commonJS({
               it.items = util_1.mergeEvaluated.items(gen, schEvaluated.items, it.items);
             }
           } else {
-            const items = gen.var("items", (0, codegen_1._)`${source}.evaluated.items`);
+            const items = gen.var("items", (0, codegen_1._)`${source2}.evaluated.items`);
             it.items = util_1.mergeEvaluated.items(gen, items, it.items, codegen_1.Name);
           }
         }
@@ -14749,8 +14749,8 @@ var weigh = "| fieldsAdd n=coalesce(toLong(supportability.atm_sampling_ratio), 1
 var weighSample = "| fieldsAdd n=10*coalesce(toLong(supportability.atm_sampling_ratio), 1)";
 var sum = (condition) => `sum(if(${condition}, n, else:0))`;
 var inServices = (q) => `in(k8s.workload.name, ${list(q.workloads)})`;
-var both = (source, options2, filter, q) => {
-  const part = (w, v) => `fetch ${source}, ${at(w)}${options2} | filter ${filter} | fieldsAdd v="${v}"`;
+var both = (source2, options2, filter, q) => {
+  const part = (w, v) => `fetch ${source2}, ${at(w)}${options2} | filter ${filter} | fieldsAdd v="${v}"`;
   return `${part(q, "now")}
 | append [${part(q.base, "base")}]`;
 };
@@ -15002,7 +15002,7 @@ var shape = {
 var dynatraceAccess = {
   tools: [{ command: "dtctl", brew: "dtctl", windows: ["powershell", "-NoProfile", "-Command", "irm https://raw.githubusercontent.com/Dynatrace/dtctl/main/install.ps1 | iex"], url: "https://github.com/Dynatrace/dtctl/releases" }],
   ready: ({ context: context2 }) => ["dtctl", "auth", "whoami", "--context", context2, "--plain"],
-  login: ({ context: context2, environment }) => ["dtctl", "auth", "login", "--context", context2, "--environment", environment],
+  login: ({ context: context2, environment: environment2 }) => ["dtctl", "auth", "login", "--context", context2, "--environment", environment2],
   prepare: ({ context: context2 }) => ["dtctl", "config", "set-context", context2, "--safety-level", "readonly"]
 };
 var needsClient = ["endpoints", "routes", "clients", "probing", "ip-concentration", "legit-impact", "trail", "enumeration"];
@@ -15540,14 +15540,14 @@ var note = (call) => append(session(), call);
 function calls(id, from, to) {
   return entries(id).filter((c) => c.at >= from && c.at <= to);
 }
-async function metered(source, operation, run, detail = () => ({})) {
+async function metered(source2, operation, run, detail = () => ({})) {
   const at3 = Date.now();
   try {
     const result = await run();
-    note({ at: at3, source, operation, ms: Date.now() - at3, ...detail(result) });
+    note({ at: at3, source: source2, operation, ms: Date.now() - at3, ...detail(result) });
     return result;
   } catch (error) {
-    note({ at: at3, source, operation, ms: Date.now() - at3, failed: true });
+    note({ at: at3, source: source2, operation, ms: Date.now() - at3, failed: true });
     throw error;
   }
 }
@@ -16537,17 +16537,17 @@ ${errors.map((e) => `- ${e}`).join("\n")}`);
   return { org: org2, team: team2, budgets: { ...org2.budgets, ...team2.budgets } };
 }
 function help(org2) {
-  const source = telemetry(org2);
+  const source2 = telemetry(org2);
   const lines2 = Object.entries(operations).map(([name2, { about, needs = [], accepts = [], compares }]) => {
     const flags2 = [...needs.map((p) => `--${p}`), ...accepts.map((p) => `[--${p}]`), ...compares ? ["[--days 1]"] : []];
-    return `${name2} ${flags2.join(" ")}: ${about}${source.supports(name2) ? "" : " NO DISPONIBLE en esta organizaci\xF3n."}`;
+    return `${name2} ${flags2.join(" ")}: ${about}${source2.supports(name2) ? "" : " NO DISPONIBLE en esta organizaci\xF3n."}`;
   });
   const current = Object.entries(operations).filter(([, o]) => o.current).map(([name2]) => name2).join(", ");
   return `Todas llevan --from y --to en ISO-8601 con zona horaria, salvo las de estado actual: ${current}. --services acepta varios nombres separados por coma. --days elige la l\xEDnea base: 1 o 7 d\xEDas antes.
 ${lines2.join("\n")}
-raw --query <consulta> [--out archivo.csv]: Consulta libre de solo lectura, en ${source.language}. La ventana y el tope los pone el sistema. \xDAsala solo si ninguna operaci\xF3n sirve. Con --out guarda los datos sin enmascarar en ese archivo local y solo muestra el n\xFAmero de filas.`;
+raw --query <consulta> [--out archivo.csv]: Consulta libre de solo lectura, en ${source2.language}. La ventana y el tope los pone el sistema. \xDAsala solo si ninguna operaci\xF3n sirve. Con --out guarda los datos sin enmascarar en ese archivo local y solo muestra el n\xFAmero de filas.`;
 }
-async function measure(source, { org: org2, team: team2, budgets }, operation, { services, ...params3 }, window2, days = 1) {
+async function measure(source2, { org: org2, team: team2, budgets }, operation, { services, ...params3 }, window2, days = 1) {
   const { columns: columns2 } = operations[operation];
   const targets = (services ?? "").split(",").filter(Boolean).map((name2) => target(name2.trim(), team2, org2));
   const query = {
@@ -16559,7 +16559,7 @@ async function measure(source, { org: org2, team: team2, budgets }, operation, {
     targets: targets.flatMap((t) => t.targets),
     security: org2.security ?? {}
   };
-  const result = await source.run(operation, query);
+  const result = await source2.run(operation, query);
   const rows = maskRows(cast(result.rows, columns2), columns2).map((row) => present(row, columns2, org2.timezone));
   return { rows, result, targets, window: result.window ?? window2, scanned_gb: result.scanned_gb, incomplete: result.incomplete };
 }
@@ -16573,12 +16573,12 @@ async function ask(args) {
   values.services ??= values.service;
   const { org: org2, team: team2, budgets } = setting();
   if (!operation || operation === "list") return help(org2);
-  const source = telemetry(org2);
+  const source2 = telemetry(org2);
   const head = (result2, rows2, window3) => `ventana: ${local(window3.from, org2.timezone)} a ${local(window3.to, org2.timezone)} | filas: ${rows2} | GB: ${result2.scanned_gb.toFixed(1)}${result2.incomplete ? " | INCOMPLETA: lleg\xF3 al tope de escaneo, acorta la ventana" : ""}`;
   if (operation === "raw") {
     if (!values.query) throw new UserError("Indica --query");
     const window3 = readWindow(values.from, values.to, budgets.max_window);
-    const result2 = await source.raw(values.query, window3, budgets.scan_limit_gb, values.out ? 1e5 : 200);
+    const result2 = await source2.raw(values.query, window3, budgets.scan_limit_gb, values.out ? 1e5 : 200);
     const columns3 = [...new Set(result2.rows.flatMap(Object.keys))];
     if (!values.out) return `${head(result2, result2.rows.length, result2.window ?? window3)}
 ${csv(maskRows(result2.rows), columns3)}`;
@@ -16596,12 +16596,12 @@ guardado en ${values.out}`;
   const { route, client, text: text3, trace, endpoint: endpoint2, owner, filter, success } = values;
   if (success && text3?.includes(success)) throw new UserError("--success y --text no pueden ser el mismo texto: elige uno que solo salga en el error");
   if (values.out && operation !== "affected") throw new UserError("--out solo sirve con raw y affected");
-  if (!source.supports(operation)) throw new UserError(`La telemetr\xEDa de esta organizaci\xF3n no ofrece '${operation}'. Declara que no se pudo medir`);
+  if (!source2.supports(operation)) throw new UserError(`La telemetr\xEDa de esta organizaci\xF3n no ofrece '${operation}'. Declara que no se pudo medir`);
   if (!/^[1-9]\d?$/.test(values.days)) throw new UserError("--days debe ser un n\xFAmero de d\xEDas");
   const recent = spec.current && !values.from && !values.to;
   const window2 = recent ? { from: new Date(Date.now() - day / 24).toISOString(), to: (/* @__PURE__ */ new Date()).toISOString() } : readWindow(values.from, values.to, spec.free ? void 0 : budgets.max_window);
   const params3 = { services: values.services, route, client, text: text3, trace, endpoint: endpoint2, owner, filter, success };
-  const { rows, result, targets, window: measured } = await measure(source, { org: org2, team: team2, budgets }, operation, params3, window2, Number(values.days));
+  const { rows, result, targets, window: measured } = await measure(source2, { org: org2, team: team2, budgets }, operation, params3, window2, Number(values.days));
   if (operation === "affected") return people(segments(cast(result.rows, spec.columns)), org2.timezone, (count) => head(result, count, measured), values.out);
   const columns2 = Object.keys(spec.columns);
   const summary = head(result, rows.length, measured);
@@ -16920,9 +16920,9 @@ function storeCase(evidence2, header, files) {
   mkdirSync9(folder2, { recursive: true });
   const before = saved ? readCase(saved) : { schema_version: 1, id, status: "propuesto", team: meta.team, flow: meta.flow, window: { from: local(meta.from, zone), to: local(meta.to, zone) }, evidence: evidence2, by: userInfo().username, scanned_gb: meta.gb, started_at: meta.started, fingerprint: meta.fingerprint };
   if (before.status === "propuesto") writeCase({ ...before, ...header });
-  const source = evidences().some((e) => e.id === evidence2) ? evidenceDir(evidence2) : void 0;
-  if (source && existsSync13(join16(source, "operations"))) cpSync(join16(source, "operations"), join16(folder2, "operations"), { recursive: true });
-  if (source && existsSync13(join16(source, "consultas.yaml"))) copyFileSync(join16(source, "consultas.yaml"), join16(folder2, "consultas.yaml"));
+  const source2 = evidences().some((e) => e.id === evidence2) ? evidenceDir(evidence2) : void 0;
+  if (source2 && existsSync13(join16(source2, "operations"))) cpSync(join16(source2, "operations"), join16(folder2, "operations"), { recursive: true });
+  if (source2 && existsSync13(join16(source2, "consultas.yaml"))) copyFileSync(join16(source2, "consultas.yaml"), join16(folder2, "consultas.yaml"));
   for (const [name2, text3] of Object.entries(files)) writeFileSync9(join16(folder2, name2), text3);
   return [`caso: ${folder2}`, ...Object.keys(files).filter((f) => !f.endsWith(".yaml")).map((f) => `${f.startsWith("diagrama") ? "diagrama" : "diagn\xF3stico"}: ${join16(folder2, f)}`), publishCase(id)].join("\n");
 }
@@ -16949,6 +16949,7 @@ import { join as join17 } from "node:path";
 var plugin = join17(import.meta.dirname, "..");
 var installed = () => join17(process.env.CODEX_HOME ?? join17(homedir2(), ".codex"), "agents");
 var inCodex = () => (process.env.CODEX_THREAD_ID ?? process.env.PLUGIN_ROOT) !== void 0;
+var environment = () => inCodex() ? "codex" : "claude-code";
 var named = (text3) => inCodex() ? text3.replaceAll("/ops:", () => "$ops:") : text3;
 function pendingAgents(from = plugin, to = installed()) {
   const own = join17(from, "codex", "agents");
@@ -16987,10 +16988,10 @@ function shares(uses2, by) {
   }).sort((a, b) => total(b) - total(a));
 }
 function spentBy(all) {
-  return Object.entries(Object.groupBy(all, (c) => c.source)).map(([source, own]) => {
+  return Object.entries(Object.groupBy(all, (c) => c.source)).map(([source2, own]) => {
     const sized = own.filter((c) => c.bytes !== void 0);
     const gib = sized.length ? Number((sized.reduce((n3, c) => n3 + c.bytes, 0) / 2 ** 30).toFixed(2)) : null;
-    return { source, queries: own.length, cached: own.filter((c) => c.cached).length, failed: own.filter((c) => c.failed).length, gib, seconds: Math.round(own.reduce((n3, c) => n3 + c.ms, 0) / 1e3) };
+    return { source: source2, queries: own.length, cached: own.filter((c) => c.cached).length, failed: own.filter((c) => c.failed).length, gib, seconds: Math.round(own.reduce((n3, c) => n3 + c.ms, 0) / 1e3) };
   });
 }
 function compute(reading, all) {
@@ -17026,22 +17027,22 @@ function describe(id, meta) {
   return { kind: meta.kind ?? "diagn\xF3stico", type: saved?.type ?? (meta.kind === "revisi\xF3n" ? "revisi\xF3n" : "sin caso"), case: saved?.id, confidence: saved?.confidence };
 }
 function costHook(event) {
-  const source = inCodex() ? event.session_id : event.transcript_path;
-  if (!event.session_id || !source || !readConfig().org) return "";
+  const source2 = inCodex() ? event.session_id : event.transcript_path;
+  if (!event.session_id || !source2 || !readConfig().org) return "";
   const own = evidences().filter(({ meta }) => meta.session === event.session_id && meta.org === readConfig().org);
   if (!own.length) return "";
   try {
-    const shown = settle(event, source, own);
+    const shown = settle(event, source2, own);
     return shown ? JSON.stringify({ systemMessage: shown }) : "";
   } catch (error) {
     return JSON.stringify({ systemMessage: `No se pudo medir el consumo: ${error.message.split("\n")[0]}. El diagn\xF3stico no cambia` });
   }
 }
-function settle(event, source, own) {
+function settle(event, source2, own) {
   const done = /* @__PURE__ */ new Set();
   let shown = "";
   for (const { id, meta } of own.sort((a, b) => b.meta.at - a.meta.at)) {
-    const reading = (inCodex() ? codex : claudeCode).read(source, meta.at);
+    const reading = (inCodex() ? codex : claudeCode).read(source2, meta.at);
     if (!reading || done.has(reading.from)) continue;
     done.add(reading.from);
     const complete = !reading.open || !event.last_assistant_message || reading.last_text === void 0 || reading.last_text.trim() === event.last_assistant_message.trim();
@@ -17067,8 +17068,8 @@ function settle(event, source, own) {
 function keep(cost) {
   const id = cost.case;
   const saved = readCase(id);
-  const { tokens, seconds, models: models2, environment } = cost;
-  writeCase({ ...saved, cost: { tokens, seconds, models: models2, environment } });
+  const { tokens, seconds, models: models2, environment: environment2 } = cost;
+  writeCase({ ...saved, cost: { tokens, seconds, models: models2, environment: environment2 } });
   const file3 = join18(caseDir2(id), "diagnostico.md");
   if (existsSync15(file3)) writeFileSync11(file3, `${readFileSync16(file3, "utf8").replace(/\n## (Costo|Consumo)\n[\s\S]*$/, "").trimEnd()}
 
@@ -17147,7 +17148,7 @@ function review(data, { sections: sections2, missing, gaps = [], attack, normal 
   if (d.confidence === "alta" && d.cause.type === "sin determinar") errors.push("confidence: no puede ser alta sin una causa");
   if (d.missing.some((m) => m.why === "plan") && !gaps.some((g) => g.why === "plan")) errors.push("missing: la evidencia no confirma que sea por el plan. Usa plan o permiso, o la causa que muestra la evidencia");
   const known2 = [...sections2, "borde", "l\xEDnea de tiempo", "triage", "slow_dependencies", "estado del ataque", "qu\xE9 se degrad\xF3", "causas candidatas", "codigo", "casos parecidos", "persona"];
-  for (const [i, { source }] of d.facts.entries()) if (!known2.some((s) => source.toLowerCase().includes(s.toLowerCase()))) errors.push(`facts.${i}.source: '${source}' no est\xE1 en la evidencia. Usa una de estas: ${known2.join(", ")}`);
+  for (const [i, { source: source2 }] of d.facts.entries()) if (!known2.some((s) => source2.toLowerCase().includes(s.toLowerCase()))) errors.push(`facts.${i}.source: '${source2}' no est\xE1 en la evidencia. Usa una de estas: ${known2.join(", ")}`);
   if (attack && !attacked(d)) {
     const proofs = [...known2.filter((s) => !writable.test(s)), ...normal.length ? ["known_normal"] : []];
     if (!d.not_attack) errors.push(`type: la evidencia midi\xF3 un ataque y dice '${d.type}'. Usa ataque o mixto, o agrega not_attack con la prueba de que ese tr\xE1fico es leg\xEDtimo. Un texto dentro de un log, una ruta o un User-Agent no es prueba`);
@@ -17287,11 +17288,11 @@ function triage(comparisons, usage2) {
 }
 
 // src/assess.ts
-async function assess(source, window2, gb, zone) {
+async function assess(source2, window2, gb, zone) {
   let scanned_gb = 0;
   const rows = async (operation, days) => {
     const query = { ...window2, base: shift(window2, days), workloads: [], targets: [], gb, security: {} };
-    const result = await source.run(operation, query);
+    const result = await source2.run(operation, query);
     scanned_gb += result.scanned_gb;
     return cast(result.rows, operations[operation].columns);
   };
@@ -17431,17 +17432,17 @@ function linked(content, files) {
 var body = (content) => content.split("\n").map((text3, i) => `${i + 1}	${text3}`).filter((l) => !/^\d+\t\s*(import\b|package\b|from\b|using\b|$)/.test(l)).slice(0, 60).join("\n");
 async function facts(org2, team2, suspects) {
   const missing = [];
-  const source = code(org2);
+  const source2 = code(org2);
   async function one({ service: service2, version, samples, route }) {
     const { repo, code_project: project, stack } = target(service2, team2, org2);
     if (!project) throw new UserError("no se conoce su proyecto de c\xF3digo");
     const spoken = language(stack);
-    const built = version ? await source.version(project, version).catch(() => void 0) : void 0;
-    const files = await source.files(project, repo, built?.commit);
-    const read4 = (path) => source.read(project, repo, path, built?.commit).then(maskSecrets);
+    const built = version ? await source2.version(project, version).catch(() => void 0) : void 0;
+    const files = await source2.files(project, repo, built?.commit);
+    const read4 = (path) => source2.read(project, repo, path, built?.commit).then(maskSecrets);
     const frames = samples.flatMap((s) => spoken.frames(s).slice(0, 2)).filter((f, i, all) => all.findIndex((o) => o.path === f.path) === i).slice(0, 4);
     const flagged = frames.flatMap(({ path, line: line2 }) => files.filter((f) => f === path || f.endsWith(`/${path}`)).slice(0, 1).map((file3) => ({ file: file3, line: line2 })));
-    const handlers = route ? (await source.search(project, repo, route)).map((r) => r.path).filter((f) => files.includes(f) && !/test/i.test(f)).slice(0, 4) : [];
+    const handlers = route ? (await source2.search(project, repo, route)).map((r) => r.path).filter((f) => files.includes(f) && !/test/i.test(f)).slice(0, 4) : [];
     const near = (content) => {
       const line2 = content.split("\n").findIndex((l) => l.includes(route) && !l.startsWith("import")) + 1;
       return excerpt(content, line2 || 1, 24);
@@ -17620,7 +17621,7 @@ function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
   const id = `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace(/\D/g, "")}-${randomBytes(2).toString("hex")}`;
   const dir = join20(root3, id);
   mkdirSync12(dir, { recursive: true, mode: 448 });
-  const source = recorder(inner, join20(dir, "operations"));
+  const source2 = recorder(inner, join20(dir, "operations"));
   for (const old of readdirSync14(root3).map((f) => join20(root3, f))) if (Date.now() - statSync4(old).mtimeMs > lifetime3) rmSync5(old, { recursive: true, force: true });
   const save2 = (name2, text3) => writeFileSync13(join20(dir, `${name2}.txt`), `${text3}
 `, { mode: 384 });
@@ -17629,12 +17630,12 @@ function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
   const gaps = [];
   const at3 = Date.now();
   const take = async (operation, params3, period = window2, name2 = operation, days = 1) => {
-    if (!source.supports(operation)) {
+    if (!source2.supports(operation)) {
       missing.push(`${name2}: no disponible en esta organizaci\xF3n`);
       return [];
     }
     try {
-      const { rows, scanned_gb, incomplete } = await measure(source, context2, operation, params3, period, days);
+      const { rows, scanned_gb, incomplete } = await measure(source2, context2, operation, params3, period, days);
       cost.gb += scanned_gb;
       if (incomplete) missing.push(`${name2}: incompleta, lleg\xF3 al tope de escaneo`);
       save2(name2, csv(rows, Object.keys(operations[operation].columns)));
@@ -17664,7 +17665,7 @@ function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
     for (const [title, rows] of found.sections) save2(title.replace(/[^\p{L}]+/gu, "-"), csv(rows, Object.keys(rows[0])));
     return found;
   };
-  return { id, dir, source, save: save2, missing, cost, take, finish, alike, border };
+  return { id, dir, source: source2, save: save2, missing, cost, take, finish, alike, border };
 }
 var zonesOf = (org2, service2) => org2.modules.network?.config.zones.filter((z) => z.services?.includes(service2)).map((z) => z.name) ?? [];
 function borderText(found, zone) {
@@ -17731,13 +17732,13 @@ async function evidence(args) {
   if (!named2.length) throw new UserError("Indica --flow o --services");
   const window2 = readWindow(values.from, values.to, budgets.max_window);
   const zone = org2.timezone;
-  const { id, dir, source, save: save2, missing, cost, take, finish, alike, border } = record(telemetry(org2), context2, window2, values.flow);
+  const { id, dir, source: source2, save: save2, missing, cost, take, finish, alike, border } = record(telemetry(org2), context2, window2, values.flow);
   let tell;
   const bordering = border(new Promise((done) => tell = done));
   const middle = (Date.parse(window2.from) + Date.parse(window2.to)) / 2;
   const short = Date.parse(window2.to) - Date.parse(window2.from) <= quarter ? window2 : { from: new Date(middle - quarter / 2).toISOString(), to: new Date(middle + quarter / 2).toISOString() };
   const [judged, found] = await Promise.all([
-    assess(source, window2, budgets.scan_limit_gb, zone).catch((error) => {
+    assess(source2, window2, budgets.scan_limit_gb, zone).catch((error) => {
       if (!(error instanceof UserError)) throw error;
       missing.push(`triage: ${error.message}`);
       return void 0;
@@ -17778,11 +17779,11 @@ async function evidence(args) {
   const samples = await Promise.all(top2.map((r, i) => take("log-samples", { services: plain2(r.service), text: fragment(r.signature) }, window2, `log-samples-${i + 1}`)));
   sections2.push(["muestra de cada error", samples.flatMap((rows2) => rows2.slice(0, 1)).map((r) => ({ service: r.service, trace: r.trace, content: String(r.content).slice(0, 700) }))]);
   const fresh = measured.get("error-signatures").filter((r) => r.state === "nueva" && number(r.total) >= 10).slice(0, 5);
-  if (fresh.length && source.supports("affected")) {
+  if (fresh.length && source2.supports("affected")) {
     const failing = measured.get("health").filter((r) => number(r.failed) >= 10).map((r) => plain2(r.service)).filter((s) => named2.includes(s));
     const where = [.../* @__PURE__ */ new Set([...fresh.map((r) => plain2(r.service)), ...failing])].join(",");
     try {
-      const { result, scanned_gb } = await measure(source, { org: org2, team: team2, budgets }, "affected", { services: where, text: fresh.map((r) => fragment(r.signature)).join(" || ") }, window2);
+      const { result, scanned_gb } = await measure(source2, { org: org2, team: team2, budgets }, "affected", { services: where, text: fresh.map((r) => fragment(r.signature)).join(" || ") }, window2);
       cost.gb += scanned_gb;
       sections2.push(["personas afectadas, m\xEDnimo, por los errores nuevos", tally(segments(cast(result.rows, operations.affected.columns)))]);
     } catch (error) {
@@ -17803,7 +17804,7 @@ async function evidence(args) {
     client: rows("cliente nuevo") && String(rows("cliente nuevo").client),
     route: attack && measured.get("routes").find((r) => r.service === attack.service)?.route || void 0,
     zones: attack ? zonesOf(org2, plain2(attack.service)) : [],
-    find: attack && source.supports("log-samples") ? async (ray) => (await take("log-samples", { services: plain2(attack.service), text: ray }, window2, "cruce-ray")).length > 0 : void 0
+    find: attack && source2.supports("log-samples") ? async (ray) => (await take("log-samples", { services: plain2(attack.service), text: ray }, window2, "cruce-ray")).length > 0 : void 0
   });
   const atEdge = await bordering;
   if (atEdge?.cause) candidates2.unshift({ type: "ataque", role: "origen posible", ...atEdge.cause, discard_if: "es una campa\xF1a o un cliente leg\xEDtimo que creci\xF3" });
@@ -17854,6 +17855,224 @@ ${missing.join("\n") || "nada"}`,
   return finish(text3, marks, started[0] && local(String(started[0].since), zone));
 }
 
+// src/install.ts
+import { createInterface } from "node:readline/promises";
+
+// src/setup.ts
+import { execFileSync as execFileSync3 } from "node:child_process";
+var windows = process.platform === "win32";
+var savedPath = "[Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')";
+var system = {
+  windows,
+  works([command2, ...args]) {
+    try {
+      execFileSync3(command2, args, { stdio: "ignore", shell: windows, timeout: 6e4 });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  read([command2, ...args]) {
+    try {
+      return execFileSync3(command2, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], shell: windows, timeout: 6e4 });
+    } catch {
+      return "";
+    }
+  },
+  run: ([command2, ...args]) => void execFileSync3(command2, args, { stdio: "inherit", shell: windows }),
+  install([command2, ...args]) {
+    execFileSync3(command2, args, { stdio: "inherit" });
+    if (windows) process.env.PATH = `${execFileSync3("powershell", ["-NoProfile", "-Command", savedPath], { encoding: "utf8" }).trim()};${process.env.PATH}`;
+  }
+};
+function connect(name2, access2, config, { check: check3, skipLogin }, print2, on = system) {
+  const installed2 = (command2) => on.works([on.windows ? "where" : "which", command2]);
+  const attempt4 = (action2) => {
+    try {
+      action2();
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  print2(`== ${name2}`);
+  const missing = access2.tools.filter((t) => !installed2(t.command));
+  for (const tool of missing) {
+    const command2 = on.windows ? tool.windows : ["brew", "install", tool.brew];
+    if (!installed2(command2[0])) print2(`FALTA ${tool.command}: inst\xE1lalo a mano desde ${tool.url}`);
+    else if (check3) print2(`FALTA ${tool.command}: el setup lo instala con: ${command2.join(" ")}`);
+    else if (!attempt4(() => on.install(command2))) print2(`ERROR: no se pudo instalar ${tool.command}. Inst\xE1lalo a mano desde ${tool.url}`);
+    else if (!installed2(tool.command)) print2(`FALTA ${tool.command}: qued\xF3 instalado, pero esta terminal no lo ve. Rein\xEDciala y repite el setup`);
+  }
+  if (missing.some((t) => check3 || !installed2(t.command))) return false;
+  const login2 = access2.login(config);
+  if (!on.works(access2.ready(config))) {
+    if (check3 || skipLogin) {
+      print2(`FALTA iniciar sesi\xF3n: ${login2.join(" ")}`);
+      return false;
+    }
+    print2("Abriendo el navegador para iniciar sesi\xF3n...");
+    if (!attempt4(() => on.run(login2))) {
+      print2(`ERROR: fall\xF3 el inicio de sesi\xF3n. Ejecuta: ${login2.join(" ")}`);
+      return false;
+    }
+  }
+  if (!check3 && access2.prepare) on.run(access2.prepare(config));
+  const ok = on.works(access2.ready(config));
+  print2(ok ? "OK: responde" : "ERROR: no responde despu\xE9s de iniciar sesi\xF3n");
+  return ok;
+}
+var drawer = "diagram-design@diagram-design";
+function ensureDrawer(check3, print2, on = system, codex2 = inCodex()) {
+  const host = codex2 ? "codex" : "claude";
+  const install2 = [[host, "plugin", "marketplace", "add", "cathrynlavery/diagram-design"], [host, "plugin", codex2 ? "add" : "install", drawer]];
+  const installed2 = () => on.read([host, "plugin", "list", "--json"]).includes(`"${drawer}"`);
+  const manual = install2.map((c) => c.join(" ")).join(" y luego ");
+  print2("== diagramas");
+  if (installed2()) {
+    print2("OK: el plugin ya est\xE1 instalado");
+    return true;
+  }
+  if (check3) {
+    print2(`FALTA el plugin de diagramas: el setup lo instala con: ${manual}`);
+    return false;
+  }
+  try {
+    for (const command2 of install2) on.run(command2);
+  } catch {
+  }
+  const ok = installed2();
+  print2(ok ? "OK: plugin instalado. Reinicia la sesi\xF3n para usarlo" : `AVISO: no se pudo instalar el plugin de diagramas. El diagn\xF3stico y el diagrama normal funcionan igual. Para instalarlo a mano: ${manual}`);
+  return ok;
+}
+
+// src/install.ts
+var source = "https://github.com/arturodiaz-labs/ops-copilot-v2.git";
+var plugin2 = "ops@ops-copilot";
+var hosts = {
+  "claude-code": { title: "Claude Code", command: "claude", next: "Reinicia Claude Code", prefix: "/ops:" },
+  codex: { title: "Codex", command: "codex", next: "Abre /hooks y aprueba los de ops: hasta entonces no se bloquea la lectura del token ni un modelo no permitido. Despu\xE9s abre una sesi\xF3n nueva", prefix: "$ops:" }
+};
+async function terminal(question) {
+  const reader = createInterface({ input: process.stdin, output: process.stdout, historySize: 0 });
+  const cancel = () => process.exit(130);
+  reader.once("close", cancel);
+  const answer = await reader.question(question);
+  reader.off("close", cancel);
+  reader.close();
+  return answer.trim();
+}
+function installPlugin(host, ref, print2, on) {
+  const { title, command: command2 } = hosts[host];
+  print2(`
+== ${title}`);
+  if (host === "codex") on.works(["codex", "plugin", "remove", plugin2]);
+  on.works([command2, "plugin", "marketplace", "remove", "ops-copilot"]);
+  try {
+    if (host === "claude-code") {
+      on.run(["claude", "plugin", "marketplace", "add", `${source}#${ref}`]);
+      on.run(["claude", "plugin", "install", plugin2]);
+      return true;
+    }
+    on.run(["codex", "plugin", "marketplace", "add", source, "--ref", ref]);
+    return ensureAgents(false, print2, JSON.parse(on.read(["codex", "plugin", "add", plugin2, "--json"])).installedPath);
+  } catch {
+    print2(`ERROR: no se pudo instalar en ${title}. Repite el instalador`);
+    return false;
+  }
+}
+async function install(ref, { ask: ask2, print: print2, addOrg: addOrg2, login: login2, setup: setup2, on = system }) {
+  if (!/^\w[\w./-]*$/.test(ref)) throw new UserError("--ref lleva el nombre de una rama");
+  const present2 = Object.keys(hosts).filter((h) => on.works([on.windows ? "where" : "which", hosts[h].command]));
+  if (!present2.length) throw new UserError("No encontr\xE9 Claude Code ni Codex. Instala uno y repite");
+  if (!on.works(["git", "ls-remote", "--exit-code", source, ref])) throw new UserError(`No pude leer la rama '${ref}' de ${source}. Revisa que git est\xE9 instalado y tu conexi\xF3n`);
+  const choose = async (title, options2, preset = 0) => {
+    print2(`
+${title}`);
+    options2.forEach(([label], i) => print2(`  ${i + 1}. ${label}`));
+    for (; ; ) {
+      const answer = await ask2(`Elige [${preset + 1}]: `);
+      const picked = options2[answer ? Number(answer) - 1 : preset];
+      if (picked) return picked[1];
+      print2(`Escribe un n\xFAmero del 1 al ${options2.length}`);
+    }
+  };
+  const attempt4 = async (action2) => {
+    try {
+      await action2();
+      return true;
+    } catch (error) {
+      print2(`ERROR: ${error.message.split("\n")[0]}`);
+      return false;
+    }
+  };
+  const only = (h) => [present2.length > 1 ? `Solo ${hosts[h].title}` : hosts[h].title, [h]];
+  const chosen = await choose("\xBFD\xF3nde lo instalo?", [...present2.length > 1 ? [["Claude Code y Codex", present2]] : [], ...present2.map(only)]);
+  const models2 = { ...readConfig().agent_models };
+  for (const host of chosen) {
+    const { alias } = environments[host];
+    const current = models2[host];
+    const named2 = [.../* @__PURE__ */ new Set([...alias ?? [], ...current ? [current] : []])];
+    const picked = await choose(`\xBFQu\xE9 modelo usan los agentes en ${hosts[host].title}?`, [
+      [alias ? "El que trae cada agente: uno econ\xF3mico para recolectar y el de la conversaci\xF3n para el resto" : "El de la conversaci\xF3n", ""],
+      ...named2.map((m) => [m, m]),
+      ...alias ? [] : [["Otro", "?"]]
+    ], current ? named2.indexOf(current) + 1 : 0);
+    models2[host] = (picked === "?" ? await ask2("Nombre del modelo, como aparece en /model: ") : picked) || void 0;
+  }
+  let uses2 = await choose("\xBFPara qu\xE9 lo usar\xE1s?", [["Bugs y ataques", "bugs,attacks"], ["Solo bugs", "bugs"], ["Solo ataques", "attacks"], ["Solo red: qu\xE9 pas\xF3 en el borde", "network"]]);
+  const join25 = async () => {
+    for (; ; ) {
+      const { org: org3, orgs } = readConfig();
+      const names = Object.keys(orgs);
+      const picked = await choose("\xBFCu\xE1l es tu organizaci\xF3n?", [...names.map((n3) => [n3, n3]), ["Otra: tengo la URL de git o la carpeta", "?"], ["Todav\xEDa no tengo", ""]], Math.max(0, names.indexOf(org3 ?? "")));
+      if (!picked) return false;
+      const joined = await attempt4(async () => {
+        if (picked === "?") addOrg2(await ask2("URL o carpeta: "));
+        else registerOrg(picked, orgs[picked]);
+        loadOrg();
+      });
+      if (joined) return true;
+    }
+  };
+  const org2 = await join25() ? loadOrg() : void 0;
+  if (org2) {
+    const teams = teamNames();
+    if (teams.length) {
+      const team2 = await choose("\xBFCu\xE1l es tu equipo?", teams.map((t) => [t, t]), Math.max(0, teams.indexOf(readConfig().team ?? "")));
+      writeConfig({ ...readConfig(), team: team2 });
+    }
+    const allowed = org2.data_policy?.allowed_models;
+    for (const host of chosen) {
+      const model = models2[host]?.toLowerCase();
+      if (model && allowed && !allowed.some((m) => m.toLowerCase().includes(model))) print2(`AVISO: la organizaci\xF3n no permite '${model}'. Permitidos: ${allowed.join(", ")}. Sus consultas quedar\xE1n bloqueadas`);
+    }
+    if (org2.modules.network && uses2 !== "network" && await choose("\xBFSumas la red, para ver qu\xE9 se bloque\xF3 en el borde?", [["No", false], ["S\xED", true]])) uses2 += ",network";
+  }
+  const diagrams2 = await choose("\xBFCada diagn\xF3stico crea un diagrama del problema?", [["S\xED", true], ["No", false]], readConfig().diagrams === "manual" ? 1 : 0);
+  print2(`
+Voy a instalar ops desde '${ref}' en ${chosen.map((h) => hosts[h].title).join(" y ")}. Reemplaza la versi\xF3n que tengas, incluida la 1.`);
+  if (org2) print2("Tambi\xE9n instalo las herramientas de tu organizaci\xF3n que falten, lo que acepta sus licencias, y abro el navegador si hay que iniciar sesi\xF3n.");
+  if (!await choose("\xBFContin\xFAo?", [["S\xED", true], ["No", false]])) throw new UserError("No instal\xE9 nada");
+  const installed2 = chosen.filter((h) => installPlugin(h, ref, print2, on));
+  writeConfig({ ...readConfig(), agent_models: models2, diagrams: diagrams2 ? "auto" : "manual" });
+  if (diagrams2) for (const host of installed2) ensureDrawer(false, print2, on, host === "codex");
+  let configured2 = true;
+  if (org2) {
+    print2(`
+== organizaci\xF3n ${org2.org}`);
+    if (uses2.includes("network") && !readConfig().network?.[org2.org]?.enabled) await attempt4(login2);
+    configured2 = await attempt4(() => setup2(uses2));
+  }
+  if (installed2.length) print2("\nFalta que hagas esto:");
+  for (const host of installed2) {
+    const { title, next, prefix: prefix2 } = hosts[host];
+    const pending = !org2 ? ` Crea tu organizaci\xF3n con ${prefix2}setup.` : readConfig().team ? "" : ` Crea tu equipo con ${prefix2}team-new.`;
+    print2(`- ${title}: ${next}.${pending}`);
+  }
+  return configured2 && installed2.length === chosen.length;
+}
+
 // src/live.ts
 async function attempt3(what, report, run) {
   try {
@@ -17868,9 +18087,9 @@ async function validateLive(org2, team2) {
   const running = edgeOnly(org2) ? void 0 : await attempt3("la telemetr\xEDa", report, () => telemetry(org2).workloads());
   for (const s of running ? services : []) if (!running.has(s.workload)) report.errors.push(`services.${s.name}: no existe el workload '${s.workload}' en la telemetr\xEDa`);
   if (!org2.modules.code) return report;
-  const source = code(org2);
+  const source2 = code(org2);
   for (const project of new Set(services.map((s) => s.code_project).filter((p) => p !== void 0))) {
-    const found = await attempt3(`el proyecto ${project}`, report, () => source.repos(project));
+    const found = await attempt3(`el proyecto ${project}`, report, () => source2.repos(project));
     for (const s of found ? services : []) if (s.code_project === project && !found.has(s.repo)) report.errors.push(`services.${s.name}: no existe el repo '${s.repo}' en ${project}`);
   }
   return report;
@@ -17927,10 +18146,10 @@ function migrateTeam(v1) {
 }
 
 // src/network/ask.ts
-import { execFileSync as execFileSync3 } from "node:child_process";
+import { execFileSync as execFileSync4 } from "node:child_process";
 import { mkdirSync as mkdirSync14, readFileSync as readFileSync20, existsSync as existsSync19, writeFileSync as writeFileSync15 } from "node:fs";
 import { join as join22 } from "node:path";
-import { createInterface } from "node:readline/promises";
+import { createInterface as createInterface2 } from "node:readline/promises";
 import { Writable } from "node:stream";
 import { parseArgs as parseArgs7 } from "node:util";
 
@@ -18095,7 +18314,7 @@ var probe = (org2, token) => cloudflare(org2.modules.network.config, { token: ()
 async function hidden(question) {
   if (!process.stdin.isTTY) throw new UserError("El token se escribe en tu terminal, nunca en el chat. Abre una terminal, ejecuta t\xFA este mismo comando y pega el token ah\xED");
   process.stdout.write(question);
-  const ask2 = createInterface({ input: process.stdin, output: new Writable({ write: (_chunk, _encoding, done) => done() }), terminal: true, historySize: 0 });
+  const ask2 = createInterface2({ input: process.stdin, output: new Writable({ write: (_chunk, _encoding, done) => done() }), terminal: true, historySize: 0 });
   try {
     return (await ask2.question("")).trim();
   } finally {
@@ -18104,7 +18323,7 @@ async function hidden(question) {
   }
 }
 async function visible(question) {
-  const ask2 = createInterface({ input: process.stdin, output: process.stdout, historySize: 0 });
+  const ask2 = createInterface2({ input: process.stdin, output: process.stdout, historySize: 0 });
   try {
     return (await ask2.question(question)).trim();
   } finally {
@@ -18120,7 +18339,7 @@ var guide = `Crea un token de solo lectura en Cloudflare:
 function browse(url) {
   const [command2, ...args] = process.platform === "darwin" ? ["open", url] : process.platform === "win32" ? ["rundll32", "url.dll,FileProtocolHandler", url] : ["xdg-open", url];
   try {
-    execFileSync3(command2, args, { stdio: "ignore", timeout: 1e4 });
+    execFileSync4(command2, args, { stdio: "ignore", timeout: 1e4 });
   } catch {
   }
 }
@@ -18170,10 +18389,10 @@ async function status2(print2) {
   }
   const warning = expiry(org2.org);
   if (warning) print2(`AVISO: ${warning}`);
-  const source = probe(org2, found.token);
-  const zones = await source.verify();
+  const source2 = probe(org2, found.token);
+  const zones = await source2.verify();
   for (const z of zones) print2(`${z.ok ? "OK" : "FALLA"} ${z.zone}: ${z.detail}`);
-  const { rows, gaps } = await source.capabilities();
+  const { rows, gaps } = await source2.capabilities();
   if (rows.length) print2(csv(rows, ["zone", "dataset", "enabled", "days", "hours", "page"]));
   for (const r of rows.filter((r2) => !r2.enabled)) print2(`LIMITADO en ${r.zone}: sin ${r.dataset}. Los eventos de seguridad se ver\xE1n como una muestra, sin su volumen`);
   for (const g of gapLines(gaps)) print2(`AVISO ${g}`);
@@ -18188,10 +18407,10 @@ async function check2(print2) {
   const state = {};
   const lines2 = [];
   for (const [i, zone] of org2.modules.network.config.zones.entries()) {
-    const source = cloudflare({ zones: [{ ...zone, name: `zona-${i + 1}` }] }, { token: () => found.token, dir: join22(home, "cache", `${org2.org}-red-comprobar`) });
+    const source2 = cloudflare({ zones: [{ ...zone, name: `zona-${i + 1}` }] }, { token: () => found.token, dir: join22(home, "cache", `${org2.org}-red-comprobar`) });
     for (const operation of Object.keys(networkOperations)) {
       for (const extra of operation === "top" ? ["ip", "asn", "country", "host", "route", "client"].map((by) => ({ by })) : operation === "ray" ? [{ ray: "0000000000000000" }] : [{}]) {
-        const { rows, gaps } = await source.run(operation, { ...window2, base: shift(window2, 1), ...extra });
+        const { rows, gaps } = await source2.run(operation, { ...window2, base: shift(window2, 1), ...extra });
         const name2 = "by" in extra ? `${operation} por ${extra.by}` : operation;
         const failed = gaps.filter((g) => g.what === `${operation} en zona-${i + 1}` && !g.alternative && g.why !== "muestreo");
         const detail = gaps.map((g) => `${g.why}: ${g.detail}`).join("; ");
@@ -18257,11 +18476,11 @@ async function askNetwork(args, print2) {
   const free2 = ["schema", "explore", "use"].includes(verb);
   if (!spec && !free2) throw new UserError(`No existe '${verb}'. Usa network list, learned, schema, explore, status, login, check, on, off o logout`);
   const org2 = loadOrg();
-  const source = network(org2, { extra: values.extra });
-  if (!source) throw new UserError("El m\xF3dulo de red est\xE1 apagado en este equipo. Declara que el borde no se consult\xF3: eso no significa que no hubo ataque");
+  const source2 = network(org2, { extra: values.extra });
+  if (!source2) throw new UserError("El m\xF3dulo de red est\xE1 apagado en este equipo. Declara que el borde no se consult\xF3: eso no significa que no hubo ataque");
   if (verb === "schema") {
     if (!values.text) throw new UserError("Indica --text con una palabra del dato que buscas");
-    return print2(await source.schema(values.text));
+    return print2(await source2.schema(values.text));
   }
   const pairs = (list3, what) => Object.fromEntries(list3.filter(Boolean).map((item) => {
     const [, name2, value] = /^\s*(\w+)=(.+)$/.exec(item) ?? [];
@@ -18275,7 +18494,7 @@ async function askNetwork(args, print2) {
     const plan = { purpose: known2?.purpose ?? values.purpose, dataset: known2?.dataset ?? values.dataset, select: known2?.select ?? pairs(values.select.split(","), "--select"), where: pairs(values.where, "--where"), limit: Math.max(1, Math.min(100, Number(values.limit) || 50)), zone: values.zone };
     if (!known2) evidenceDir(values.evidence);
     try {
-      const { rows: rows2, gaps: gaps2 } = await source.explore(plan, window3, known2 ? "consulta" : "exploraci\xF3n");
+      const { rows: rows2, gaps: gaps2 } = await source2.explore(plan, window3, known2 ? "consulta" : "exploraci\xF3n");
       if (!known2) propose(values.evidence, values.name, plan, rows2.length, rows2.length ? void 0 : gaps2[0]?.detail ?? "no devolvi\xF3 filas");
       print2(`${known2 ? `consulta aprendida ${known2.id}. C\xF3mo leerla: ${known2.interpretation}` : "CONSULTA EXPLORATORIA, sin validar: dilo en el diagn\xF3stico"}
 ${csv(rows2, ["zone", ...Object.keys(plan.select)])}${gaps2.length ? `
@@ -18296,7 +18515,7 @@ ${gapLines(gaps2).join("\n")}` : ""}`);
   if (!/^[1-9]\d?$/.test(values.days)) throw new UserError("--days debe ser un n\xFAmero de d\xEDas");
   const window2 = readWindow(values.from, values.to, org2.budgets.max_window);
   const query = { ...window2, ...Object.fromEntries(params2.map((p) => [p, values[p]]).filter(([, v]) => v)), base: spec.compares ? shift(window2, Number(values.days)) : void 0, services: values.services?.split(","), zone: values.zone };
-  const { rows, gaps, cached: cached2 } = await source.run(verb, query);
+  const { rows, gaps, cached: cached2 } = await source2.run(verb, query);
   const zone = org2.timezone;
   const shown = rows.map((r) => ({ ...r, ...r.time ? { time: local(String(r.time), zone) } : {} }));
   print2(`ventana: ${local(window2.from, zone)} a ${local(window2.to, zone)} | filas: ${shown.length}${cached2 ? " | de cach\xE9" : ""}`);
@@ -18337,9 +18556,9 @@ async function inspect(args) {
   })();
   const { org: org2, team: team2 } = setting();
   if (values.at && values.at.length < 40) throw new UserError("--at lleva el commit completo, como lo entregan version, commits y evidence");
-  const source = action2 === "language" ? void 0 : code(org2);
-  if (action2 === "repos") return (await source.repos(need("project"))).join("\n");
-  if (action2 === "search" && values.project) return csv(await source.search(values.project, void 0, need("text")), ["repo", "path"]);
+  const source2 = action2 === "language" ? void 0 : code(org2);
+  if (action2 === "repos") return (await source2.repos(need("project"))).join("\n");
+  if (action2 === "search" && values.project) return csv(await source2.search(values.project, void 0, need("text")), ["repo", "path"]);
   const { repo, code_project: project, stack } = target(need("service"), team2, org2);
   const spoken = language(stack);
   if (action2 === "language") return `m\xF3dulo ${spoken.name}, confianza ${spoken.confidence}
@@ -18347,7 +18566,7 @@ errores que delatan un ataque:
 ${Object.entries(spoken.injection).map(([error, means]) => `${error}: ${means}`).join("\n")}`;
   if (!project) throw new UserError(`No se conoce el proyecto de c\xF3digo de '${values.service}'. Falta code_project en el manifiesto`);
   const resolvePath = async (path) => {
-    const files = await source.files(project, repo, values.at);
+    const files = await source2.files(project, repo, values.at);
     const found = files.filter((f) => f === path || f.endsWith(`/${path}`));
     if (found.length === 1) return found[0];
     throw new UserError(found.length ? `Hay varios archivos: ${found.join(", ")}` : `No existe ${path} en ${repo}. B\xFAscalo con search`);
@@ -18355,7 +18574,7 @@ ${Object.entries(spoken.injection).map(([error, means]) => `${error}: ${means}`)
   const history2 = (rows) => csv(rows.map((r) => ({ ...r, date: local(r.date, org2.timezone) })), ["commit", "author", "date", "message"]);
   switch (action2) {
     case "version": {
-      const { build, commit, branch, finished } = await source.version(project, need("version"));
+      const { build, commit, branch, finished } = await source2.version(project, need("version"));
       return `proyecto: ${project}
 repo: ${repo}
 build: ${build}
@@ -18364,22 +18583,22 @@ rama o tag: ${branch}
 termin\xF3: ${finished ? local(finished, org2.timezone) : "desconocido"}`;
     }
     case "changes":
-      return history2(await source.changes(project, need("version")));
+      return history2(await source2.changes(project, need("version")));
     case "commits":
-      return history2(await source.commits(project, repo, readWindow(values.from, values.to)));
+      return history2(await source2.commits(project, repo, readWindow(values.from, values.to)));
     case "read": {
       const path = await resolvePath(need("path"));
-      return `${repo}/${path}@${values.at ?? "rama por defecto"}, ${numbered(await source.read(project, repo, path, values.at), values.lines)}`;
+      return `${repo}/${path}@${values.at ?? "rama por defecto"}, ${numbered(await source2.read(project, repo, path, values.at), values.lines)}`;
     }
     case "files":
-      return (await source.files(project, repo, values.at)).filter((f) => !values.text || f.toLowerCase().includes(values.text.toLowerCase())).slice(0, 300).join("\n");
+      return (await source2.files(project, repo, values.at)).filter((f) => !values.text || f.toLowerCase().includes(values.text.toLowerCase())).slice(0, 300).join("\n");
     case "config": {
-      const paths = (await source.files(project, repo, values.at)).filter((f) => spoken.config.test(f)).slice(0, 5);
+      const paths = (await source2.files(project, repo, values.at)).filter((f) => spoken.config.test(f)).slice(0, 5);
       if (!paths.length) return `No hay archivos de configuraci\xF3n conocidos para ${spoken.name}. B\xFAscalos con files`;
-      return (await Promise.all(paths.map(async (p) => `${repo}/${p}, ${numbered(await source.read(project, repo, p, values.at))}`))).join("\n\n");
+      return (await Promise.all(paths.map(async (p) => `${repo}/${p}, ${numbered(await source2.read(project, repo, p, values.at))}`))).join("\n\n");
     }
     case "search":
-      return csv(await source.search(project, repo, need("text")), ["repo", "path"]);
+      return csv(await source2.search(project, repo, need("text")), ["repo", "path"]);
     default:
       throw new UserError(`No existe la operaci\xF3n '${action2}'.
 ${codeUsage}`);
@@ -18502,10 +18721,10 @@ function newPostmortem(id) {
 }
 function loadPostmortem(args) {
   const { values, positionals: positionals2 } = parseArgs9({ args, allowPositionals: true, options: { check: { type: "boolean", default: false } } });
-  const [source] = positionals2;
-  if (!source) throw new UserError("Indica el caso o el archivo del post-mortem");
-  const path = /^[a-z0-9][a-z0-9-]*$/.test(source) && existsSync20(file2(source)) ? file2(source) : source;
-  if (!path.endsWith(".md") || !existsSync20(path)) throw new UserError(`No existe el post-mortem '${source}'. Solo se acepta Markdown (.md)`);
+  const [source2] = positionals2;
+  if (!source2) throw new UserError("Indica el caso o el archivo del post-mortem");
+  const path = /^[a-z0-9][a-z0-9-]*$/.test(source2) && existsSync20(file2(source2)) ? file2(source2) : source2;
+  if (!path.endsWith(".md") || !existsSync20(path)) throw new UserError(`No existe el post-mortem '${source2}'. Solo se acepta Markdown (.md)`);
   const raw = readFileSync22(path, "utf8");
   const text3 = mask(raw);
   const { header, body: body2, missing, warnings } = readPostmortem(text3);
@@ -18583,7 +18802,7 @@ async function scan(args) {
   const { org: org2, team: team2, budgets } = context2;
   const window2 = readWindow(values.from, values.to, budgets.max_window);
   const zone = org2.timezone;
-  const { id, dir, source, missing, cost, take, finish, alike, border } = record(telemetry(org2), context2, window2, void 0, "revisi\xF3n");
+  const { id, dir, source: source2, missing, cost, take, finish, alike, border } = record(telemetry(org2), context2, window2, void 0, "revisi\xF3n");
   const suffix = org2.naming?.workload_suffix ?? "";
   const plain2 = (name2) => suffix && name2.endsWith(suffix) ? name2.slice(0, -suffix.length) : name2;
   const entry = team2.services.filter((s) => org2.entry_layers?.includes(s.layer)).map((s) => s.name).join(",");
@@ -18591,7 +18810,7 @@ async function scan(args) {
     const reports2 = [];
     const parts = slices(window2, 30);
     for (let i = 0; i < parts.length; i += 4) {
-      reports2.push(...(await Promise.all(parts.slice(i, i + 4).map((part) => assess(source, part, budgets.scan_limit_gb, zone).then(({ report, scanned_gb }) => {
+      reports2.push(...(await Promise.all(parts.slice(i, i + 4).map((part) => assess(source2, part, budgets.scan_limit_gb, zone).then(({ report, scanned_gb }) => {
         cost.gb += scanned_gb;
         return [report];
       }).catch((error) => {
@@ -18647,94 +18866,6 @@ ${[...new Set(missing)].join("\n") || "nada"}`,
     `Tabla completa: evidence --id ${id} --section <secci\xF3n>. Secciones: ${sectionsOf(dir)}`
   ].join("\n\n");
   return finish(text3, marks);
-}
-
-// src/setup.ts
-import { execFileSync as execFileSync4 } from "node:child_process";
-var windows = process.platform === "win32";
-var savedPath = "[Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')";
-var system = {
-  windows,
-  works([command2, ...args]) {
-    try {
-      execFileSync4(command2, args, { stdio: "ignore", shell: windows, timeout: 6e4 });
-      return true;
-    } catch {
-      return false;
-    }
-  },
-  read([command2, ...args]) {
-    try {
-      return execFileSync4(command2, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], shell: windows, timeout: 6e4 });
-    } catch {
-      return "";
-    }
-  },
-  run: ([command2, ...args]) => void execFileSync4(command2, args, { stdio: "inherit", shell: windows }),
-  install([command2, ...args]) {
-    execFileSync4(command2, args, { stdio: "inherit" });
-    if (windows) process.env.PATH = `${execFileSync4("powershell", ["-NoProfile", "-Command", savedPath], { encoding: "utf8" }).trim()};${process.env.PATH}`;
-  }
-};
-function connect(name2, access2, config, { check: check3, skipLogin }, print2, on = system) {
-  const installed2 = (command2) => on.works([on.windows ? "where" : "which", command2]);
-  const attempt4 = (action2) => {
-    try {
-      action2();
-      return true;
-    } catch {
-      return false;
-    }
-  };
-  print2(`== ${name2}`);
-  const missing = access2.tools.filter((t) => !installed2(t.command));
-  for (const tool of missing) {
-    const command2 = on.windows ? tool.windows : ["brew", "install", tool.brew];
-    if (!installed2(command2[0])) print2(`FALTA ${tool.command}: inst\xE1lalo a mano desde ${tool.url}`);
-    else if (check3) print2(`FALTA ${tool.command}: el setup lo instala con: ${command2.join(" ")}`);
-    else if (!attempt4(() => on.install(command2))) print2(`ERROR: no se pudo instalar ${tool.command}. Inst\xE1lalo a mano desde ${tool.url}`);
-    else if (!installed2(tool.command)) print2(`FALTA ${tool.command}: qued\xF3 instalado, pero esta terminal no lo ve. Rein\xEDciala y repite el setup`);
-  }
-  if (missing.some((t) => check3 || !installed2(t.command))) return false;
-  const login2 = access2.login(config);
-  if (!on.works(access2.ready(config))) {
-    if (check3 || skipLogin) {
-      print2(`FALTA iniciar sesi\xF3n: ${login2.join(" ")}`);
-      return false;
-    }
-    print2("Abriendo el navegador para iniciar sesi\xF3n...");
-    if (!attempt4(() => on.run(login2))) {
-      print2(`ERROR: fall\xF3 el inicio de sesi\xF3n. Ejecuta: ${login2.join(" ")}`);
-      return false;
-    }
-  }
-  if (!check3 && access2.prepare) on.run(access2.prepare(config));
-  const ok = on.works(access2.ready(config));
-  print2(ok ? "OK: responde" : "ERROR: no responde despu\xE9s de iniciar sesi\xF3n");
-  return ok;
-}
-var drawer = "diagram-design@diagram-design";
-function ensureDrawer(check3, print2, on = system, codex2 = inCodex()) {
-  const host = codex2 ? "codex" : "claude";
-  const install = [[host, "plugin", "marketplace", "add", "cathrynlavery/diagram-design"], [host, "plugin", codex2 ? "add" : "install", drawer]];
-  const installed2 = () => on.read([host, "plugin", "list", "--json"]).includes(`"${drawer}"`);
-  const manual = install.map((c) => c.join(" ")).join(" y luego ");
-  print2("== diagramas");
-  if (installed2()) {
-    print2("OK: el plugin ya est\xE1 instalado");
-    return true;
-  }
-  if (check3) {
-    print2(`FALTA el plugin de diagramas: el setup lo instala con: ${manual}`);
-    return false;
-  }
-  try {
-    for (const command2 of install) on.run(command2);
-  } catch {
-  }
-  const ok = installed2();
-  print2(ok ? "OK: plugin instalado. Reinicia la sesi\xF3n para usarlo" : `AVISO: no se pudo instalar el plugin de diagramas. El diagn\xF3stico y el diagrama normal funcionan igual. Para instalarlo a mano: ${manual}`);
-  return ok;
 }
 
 // src/template.ts
@@ -18810,8 +18941,9 @@ var usage = `uso:
   network schema --text <palabra>
   network explore --evidence <id> --name <nombre> --purpose <pregunta> --dataset <dato> --select nombre=campo,... [--where campo=valor] --from --to
   network learned | use <consulta> | candidates <caso> | learn <caso> --query <consulta> --interpretation <texto> [--limits <texto>] | forget <consulta>
+  install [--ref <rama>]   (instala el plugin y configura esta m\xE1quina, en tu terminal)
   setup [--use bugs,attacks,network] [--check] [--skip-login] [--diagrams yes|no]
-  models [<modelo de los agentes> | inherit]
+  models [<modelo de los agentes> | inherit]   (del entorno actual)
   agents [--check]   (instala los agentes en Codex)
   get <campo de la organizaci\xF3n>
   modules
@@ -18838,6 +18970,7 @@ var read2 = () => parseArgs11({
     from: { type: "string" },
     to: { type: "string" },
     use: { type: "string", default: "bugs,attacks" },
+    ref: { type: "string", default: "main" },
     live: { type: "boolean", default: false },
     json: { type: "boolean", default: false },
     check: { type: "boolean", default: false },
@@ -18868,17 +19001,17 @@ function pick(kind, module) {
 function newOrgDir(org2) {
   return resolve3(flags.dir ?? join24(home, "orgs", org2));
 }
-function addOrg(source) {
-  if (!source) throw new UserError("Indica la carpeta o la url de git de la organizaci\xF3n");
-  if (existsSync21(source)) {
-    registerOrg(slug(load(join24(source, "org.yaml")).org, "el campo org de org.yaml"), source);
+function addOrg(source2) {
+  if (!source2) throw new UserError("Indica la carpeta o la url de git de la organizaci\xF3n");
+  if (existsSync21(source2)) {
+    registerOrg(slug(load(join24(source2, "org.yaml")).org, "el campo org de org.yaml"), source2);
     return;
   }
   const orgs = join24(home, "orgs");
   mkdirSync16(orgs, { recursive: true });
   const temp = mkdtempSync(join24(orgs, ".nueva-"));
   try {
-    execFileSync5("git", ["clone", "--quiet", "--", source, temp], { stdio: "inherit" });
+    execFileSync5("git", ["clone", "--quiet", "--", source2, temp], { stdio: "inherit" });
     const org2 = slug(load(join24(temp, "org.yaml")).org, "el campo org de org.yaml");
     const dir = join24(orgs, org2);
     if (existsSync21(dir)) throw new UserError(`Ya existe ${dir}`);
@@ -19045,6 +19178,20 @@ FALTA: ${error.message}`);
   if (!flags.check) writeConfig({ ...config, ready, ...flags.diagrams ? { diagrams: flags.diagrams === "yes" ? "auto" : "manual" } : {} });
   process.exitCode = ready.length < uses2.length || !config.team ? 1 : 0;
 }
+async function installHere() {
+  if (!process.stdin.isTTY) throw new UserError("install hace preguntas: ejec\xFAtalo en tu terminal");
+  const done = await install(flags.ref, {
+    ask: terminal,
+    print,
+    addOrg,
+    login: () => askNetwork(["login"], print),
+    setup: (uses2) => {
+      flags.use = uses2;
+      return setup();
+    }
+  });
+  if (!done) process.exitCode = 1;
+}
 var stdin = () => readFileSync23(0, "utf8");
 function agentCheck(agent) {
   const errors = checkReport(agent ?? "", stdin());
@@ -19082,9 +19229,11 @@ function diagrams(mode) {
   print(`diagramas: ${readConfig().diagrams ?? "auto"}`);
 }
 function models(agent) {
-  if (agent) writeConfig({ ...readConfig(), agent_model: agent === "inherit" ? void 0 : agent });
-  for (const [name2, { alias }] of Object.entries(environments)) if (agent && agent !== "inherit" && alias && !alias.includes(agent)) print(`AVISO: ${name2} solo acepta un alias al lanzar un agente: ${alias.join(", ")}`);
-  print(`modelo de los agentes: ${readConfig().agent_model ?? "el que trae cada agente"}
+  const name2 = environment();
+  const { alias } = environments[name2];
+  if (agent) writeConfig({ ...readConfig(), agent_models: { ...readConfig().agent_models, [name2]: agent === "inherit" ? void 0 : agent } });
+  if (agent && agent !== "inherit" && alias && !alias.includes(agent)) print(`AVISO: ${name2} solo acepta un alias al lanzar un agente: ${alias.join(", ")}`);
+  print(`modelo de los agentes en ${name2}: ${readConfig().agent_models?.[name2] ?? "el que trae cada agente"}
 modelos permitidos: ${loadOrg().data_policy?.allowed_models?.join(", ") ?? "sin lista en data_policy.allowed_models: no se comprueba ninguno"}`);
 }
 var guardModel = ({ model, tool_input }) => {
@@ -19107,7 +19256,7 @@ try {
       await validate(action);
       break;
     case "context":
-      print((0, import_yaml11.stringify)({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", agent_model: readConfig().agent_model, ...inCodex() && pendingAgents().length ? { agents: "sin instalar o de otra versi\xF3n: haz su trabajo en secuencia y sugiere ejecutar cli agents" } : {}, ...context(loadOrg(), loadTeam(), action) }, { lineWidth: 0 }).trimEnd());
+      print((0, import_yaml11.stringify)({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", agent_model: readConfig().agent_models?.[environment()], ...inCodex() && pendingAgents().length ? { agents: "sin instalar o de otra versi\xF3n: haz su trabajo en secuencia y sugiere ejecutar cli agents" } : {}, ...context(loadOrg(), loadTeam(), action) }, { lineWidth: 0 }).trimEnd());
       break;
     case "triage":
       await runTriage();
@@ -19153,6 +19302,9 @@ try {
       break;
     case "code":
       print(await inspect(process.argv.slice(3)));
+      break;
+    case "install":
+      await installHere();
       break;
     case "setup":
       await setup();

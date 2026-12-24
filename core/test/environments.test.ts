@@ -169,6 +169,7 @@ test("el modelo de los agentes se configura y llega al contexto", () => {
   assert.match(cli(home, ["models", "economico"]).stdout, /AVISO: claude-code solo acepta un alias/);
   assert.doesNotMatch(cli(home, ["models", "sonnet"]).stdout, /AVISO/);
   assert.match(cli(home, ["context", "pago"]).stdout, /agent_model: sonnet/);
+  assert.doesNotMatch(cli(home, ["context", "pago"], { CODEX_THREAD_ID: "prueba" }).stdout, /agent_model/);
   cli(home, ["models", "inherit"]);
   assert.doesNotMatch(cli(home, ["context", "pago"]).stdout, /agent_model/);
 });
