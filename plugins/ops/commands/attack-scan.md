@@ -15,8 +15,8 @@ Busca ataques en la ventana `$ARGUMENTS`. Es una revisión en solo lectura: no b
 
 | Resultado | Cuándo |
 |---|---|
-| `ATAQUE` | El triage da ataque o mixto. |
-| `SOSPECHOSO` | El triage da no concluyente. |
+| `ATAQUE` | El triage da ataque o mixto, o el borde lo contuvo. Di si llegó a los servicios. |
+| `SOSPECHOSO` | El triage da no concluyente, o el borde dejó pasar un pico que los servicios no muestran como ataque. |
 | `SIN SEÑALES` | Todas las consultas de la revisión terminaron completas y no hay indicios. Un escaneo que solo recibe 4xx o errores del tráfico legítimo entran aquí, como nota. |
 | `NO REVISADO` | Falló el login, la telemetría o alguna consulta de la revisión, no estaba disponible o quedó incompleta, y lo que sí se vio no muestra un ataque. Nunca lo reportes como `SIN SEÑALES`. |
 

@@ -3,6 +3,7 @@
   "common": ["Revisión", "Confianza", "Faltó"],
   "agents": {
     "attack-investigator": ["Patrón", "Estado", "Ventana real", "Marcador", "Datos expuestos", "Cuentas", "Impacto en clientes", "Vulnerabilidad probable"],
+    "network-investigator": ["Borde", "Llegó al origen", "Evidencia", "Preguntas para otras fuentes", "Consultas usadas"],
     "logs-investigator": ["Muestras", "Dependencias señaladas", "Consultas"],
     "traces-investigator": ["Inicio de degradación", "Traza ejemplo", "Llamada saliente culpable", "Despliegues en la ventana"],
     "infra-investigator": ["Problemas abiertos", "Hallazgo de infra"],

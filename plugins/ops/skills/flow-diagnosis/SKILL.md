@@ -54,6 +54,8 @@ Un escaneo suelto que solo recibe 4xx no explica un incidente: menciónalo y sig
 
 Lee [references/attack-playbook.md](references/attack-playbook.md) solo si hay ataque o duda. Para identificar el patrón usa `cli patterns`, que muestra el índice por señal, y `cli patterns "<patrón>, <patrón>"`, que trae solo esas fichas. Usa los nombres del índice, en español. No leas el catálogo completo.
 
+**Borde de red.** Si la evidencia trae la sección `borde de red`, úsala: dice si el ataque se detuvo ahí o llegó a los servicios. Con `contenido en el borde` el `type` es `ataque`, `cause.origin` es el borde y no hay servicio dañado. Con cualquier otra señal lee [references/network-playbook.md](references/network-playbook.md). Si no se consultó o falló, nunca concluyas que no hubo ataque.
+
 Muestra una línea antes de seguir: `Triage: <resultado> [<patrón>] (confianza alta|media|baja) — <evidencia con números>`. Si hay ataque, agrega de inmediato la ruta que hay que bloquear y el `estado del ataque` tal como lo imprime la evidencia: no lo llames activo si dice que se detuvo.
 
 ## 3. Tipo de falla
@@ -92,6 +94,7 @@ La evidencia suele bastar. Lanza un agente solo por una pregunta que ella dejó 
 | Agente | Cuándo |
 |---|---|
 | `attack-investigator` | En un ataque, solo si el rastro muestra éxitos en login, OTP, contraseña, correo, device, transferencias o backoffice fuera de la ruta atacada, si el patrón permite ejecutar código o leer secretos, o si no se vio el inicio. El inicio, el final, las pausas, el alcance y el efecto en los demás ya vienen en la evidencia. |
+| `network-investigator` | Solo en un ataque, con la red activada, si el estado del borde deja una duda que cambia la contención: por dónde entró, qué regla falló o qué bloquear. |
 | `code-correlator` | El tipo es código o despliegue y sin leer más código no hay causa. Espera su respuesta antes de pedir la solución. En los demás casos no lo lances: `solution-proposer` ya lee el código y explica el mecanismo, el control que falta y los campos que devuelve la ruta. |
 | `logs-investigator`, `traces-investigator`, `infra-investigator` | Ninguna candidata se sostiene, o dos empatan y la que falta comprobar es de su área. |
 

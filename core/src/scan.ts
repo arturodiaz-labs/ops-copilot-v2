@@ -2,7 +2,7 @@ import { parseArgs } from "node:util";
 import { stringify } from "yaml";
 import { assess } from "./assess.ts";
 import { csv, local, readWindow, setting } from "./ask.ts";
-import { digest, follow, record, sectionsOf, seen, status } from "./evidence.ts";
+import { borderText, digest, follow, record, sectionsOf, seen, status, zonesOf } from "./evidence.ts";
 import { UserError } from "./home.ts";
 import { telemetry } from "./modules.ts";
 import { fingerprint } from "./similar.ts";
@@ -16,8 +16,10 @@ export function slices({ from, to }: Window, minutes: number): Window[] {
   return Array.from({ length: Math.ceil((end - start) / step) }, (_, i) => ({ from: new Date(start + i * step).toISOString(), to: new Date(Math.min(end, start + (i + 1) * step)).toISOString() }));
 }
 
-export function verdict(attacks: AttackSignal[], missing: string[]): string {
+export function verdict(attacks: AttackSignal[], missing: string[], edge?: string): string {
   if (attacks.length) return "ATAQUE";
+  if (edge === "contenido en el borde") return "ATAQUE, contenido en el borde. No llegó a los servicios";
+  if (edge === "llegó al origen") return "SOSPECHOSO: el borde dejó pasar un pico que los servicios no muestran como ataque";
   if (missing.length) return "NO REVISADO, salvo que una sección muestre un ataque";
   return "SIN SEÑALES, salvo que una sección muestre algo distinto de escaneos rechazados o errores del tráfico legítimo";
 }
@@ -29,7 +31,7 @@ export async function scan(args: string[]): Promise<string> {
   const { org, team, budgets } = context;
   const window = readWindow(values.from, values.to, budgets.max_window);
   const zone = org.timezone as string;
-  const { id, dir, source, missing, cost, take, finish, alike } = record(telemetry(org), context, window, undefined, "revisión");
+  const { id, dir, source, missing, cost, take, finish, alike, border } = record(telemetry(org), context, window, undefined, "revisión");
   const suffix = org.naming?.workload_suffix ?? "";
   const plain = (name: string) => (suffix && name.endsWith(suffix) ? name.slice(0, -suffix.length) : name);
   const entry = team.services.filter((s) => org.entry_layers?.includes(s.layer as string)).map((s) => s.name).join(",");
@@ -61,6 +63,8 @@ export async function scan(args: string[]): Promise<string> {
   const strongest = [...reports.flatMap((r) => r.attacks)].sort((a, b) => b.total - a.total);
   const attacks = strongest.filter((a, i) => strongest.findIndex((o) => o.service === a.service && o.endpoint === a.endpoint) === i);
   const followed = (await Promise.all(attacks.slice(0, 2).map((attack, i) => follow(attack, i, take, window, plain(attack.service), zone)))).flat();
+  const activity = followed.find(([title]) => title.startsWith("actividad real"))?.[1][0];
+  const atEdge = await border(Promise.resolve({ attacks, measured: reports.length > 0, started: activity && new Date(String(activity.first)).toISOString(), route: attacks[0] && (routes.find((r) => r.service === attacks[0].service)?.route as string | undefined), zones: attacks[0] ? zonesOf(org, plain(attacks[0].service)) : [] }));
   const slow = reports.flatMap((r) => r.slow_dependencies);
   const auth = rest[0].filter((r) => number(r.total) >= 20 && number(r.total) > number(r.base) * 2);
   const sections: [string, Row[]][] = [
@@ -71,16 +75,17 @@ export async function scan(args: string[]): Promise<string> {
     ["auth-errors", auth],
     ...whole.slice(1).map((name, i): [string, Row[]] => [name, rest[i + 1].slice(0, 10)]),
   ];
-  const marks = fingerprint(attacks.map((a) => ({ type: "ataque", role: "origen posible", where: `${a.service}, ${a.endpoint}` })), []);
+  const marks = fingerprint(attacks.map((a) => ({ type: "ataque", role: "origen posible" as const, where: `${a.service}, ${a.endpoint}` })).concat(atEdge?.cause ? [{ type: "ataque", role: "origen posible" as const, where: atEdge.cause.where }] : []), []);
   const past = await alike(marks);
   const text = [
     `evidencia ${id} | ${local(window.from, zone)} a ${local(window.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
-    `resultado: ${verdict(attacks, missing)}`,
+    `resultado: ${verdict(attacks, missing, atEdge?.state)}`,
     ...status(followed),
     `revisado: ${Math.max(0, ...reports.map((r) => r.reviewed.services))} servicios y ${reports.reduce((n, r) => n + r.reviewed.requests, 0)} requests, frente a ${[...new Set(reports.flatMap((r) => r.compared_with))].join(" y ") || "nada"}`,
     `## ataques\n${attacks.length ? stringify(attacks, { lineWidth: 0 }).trimEnd() : "ninguno"}`,
     ...(slow.length ? [`## dependencias lentas\n${stringify(slow.slice(0, 3), { lineWidth: 0 }).trimEnd()}`] : []),
     ...seen(past),
+    ...borderText(atEdge, zone),
     ...sections.filter(([, rows]) => rows.length).map(([title, rows]) => `## ${title}\n${csv(rows, Object.keys(rows[0]))}`),
     `## revisado y sin nada anómalo\n${sections.filter(([, rows]) => !rows.length).map(([title]) => title).join(", ") || "nada"}`,
     `## no medido\n${[...new Set(missing)].join("\n") || "nada"}`,

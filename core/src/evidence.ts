@@ -9,8 +9,12 @@ import { allCases } from "./cases.ts";
 import { causes, slowProviders, type Measures } from "./causes.ts";
 import { facts, type Suspect } from "./facts.ts";
 import { home, slug, UserError } from "./home.ts";
-import { target } from "./manifest.ts";
-import { language, telemetry } from "./modules.ts";
+import { target, type Org } from "./manifest.ts";
+import { edgeOnly, language, network, telemetry } from "./modules.ts";
+import { gapLines } from "./network/ask.ts";
+import { edge, type Edge, type Services } from "./network/edge.ts";
+import type { Gap } from "./network/port.ts";
+import { recordNetwork } from "./network/recorded.ts";
 import { fingerprint, similar } from "./similar.ts";
 import { recorder } from "./telemetry/recorded.ts";
 import { session } from "./usage.ts";
@@ -55,7 +59,7 @@ export const digest: Partial<Record<OperationName, (rows: Row[]) => Row[]>> = {
 
 export const sectionsOf = (dir: string) => readdirSync(dir).filter((f) => f.endsWith(".txt")).map((f) => f.replace(/\.txt$/, "")).filter((f) => f !== "resumen").join(", ");
 
-export type Meta = Window & { team: string; flow?: string; gb: number; started?: string; fingerprint: string[]; missing?: string[]; org?: string; session?: string; at?: number; kind?: string; attack?: boolean };
+export type Meta = Window & { team: string; flow?: string; gb: number; started?: string; fingerprint: string[]; missing?: string[]; org?: string; session?: string; at?: number; kind?: string; attack?: boolean; gaps?: Gap[] };
 
 export function evidenceDir(id: string): string {
   const dir = join(root, slug(id, "el id de la evidencia"));
@@ -86,6 +90,7 @@ export function record(inner: Telemetry, context: ReturnType<typeof setting>, wi
   const save = (name: string, text: string) => writeFileSync(join(dir, `${name}.txt`), `${text}\n`, { mode: 0o600 });
   const missing: string[] = [];
   const cost = { gb: 0 };
+  const gaps: Gap[] = [];
   const at = Date.now();
   const take: Take = async (operation, params, period = window, name = operation, days = 1) => {
     if (!source.supports(operation)) {
@@ -105,7 +110,7 @@ export function record(inner: Telemetry, context: ReturnType<typeof setting>, wi
     }
   };
   const finish = (text: string, marks: string[], started?: string): string => {
-    const meta: Meta = { ...window, team: context.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)], org: context.org.org, session: session(), at, kind, attack: marks.some((m) => m.startsWith("ataque @")) };
+    const meta: Meta = { ...window, team: context.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)], org: context.org.org, session: session(), at, kind, attack: marks.some((m) => m.startsWith("ataque @")), gaps };
     writeFileSync(join(dir, "meta.json"), JSON.stringify(meta), { mode: 0o600 });
     save("resumen", text);
     return text;
@@ -114,7 +119,27 @@ export function record(inner: Telemetry, context: ReturnType<typeof setting>, wi
     missing.push(`casos parecidos: ${(error as Error).message.slice(0, 160)}`);
     return [];
   });
-  return { id, dir, source, save, missing, cost, take, finish, alike };
+  const border = async (seen: Promise<Services>): Promise<Edge | undefined> => {
+    const net = network(context.org, { fresh: true });
+    if (!net) return;
+    const found = await edge(process.env.OPS_COPILOT_CASE ? net : recordNetwork(net, join(dir, "operations")), window, shift(window, 1), seen);
+    gaps.push(...found.gaps);
+    missing.push(...gapLines(found.gaps.filter((g) => !g.alternative && g.why !== "muestreo")).map((l) => `red, ${l}`));
+    for (const [title, rows] of found.sections) save(title.replace(/[^\p{L}]+/gu, "-"), csv(rows, Object.keys(rows[0])));
+    return found;
+  };
+  return { id, dir, source, save, missing, cost, take, finish, alike, border };
+}
+
+export const zonesOf = (org: Org, service: string) => org.modules.network?.config.zones.filter((z) => z.services?.includes(service)).map((z) => z.name) ?? [];
+
+export function borderText(found: Edge | undefined, zone: string): string[] {
+  if (!found) return [];
+  return [
+    [`## borde de red`, `estado: ${found.state} (confianza ${found.confidence})`, `motivo: ${found.reason}`, `cruce con los servicios: ${found.link}`, "Lo detenido en el borde no aparece en los servicios: no es una contradicción. Un evento no es una petición.", ...(found.gaps.length ? [`límites: ${gapLines(found.gaps).join("; ")}`] : [])].join("\n"),
+    ...(found.events.length ? [`## línea de tiempo, borde y servicios\n${csv(found.events.map((e) => ({ ...e, time: local(e.time, zone) })), ["time", "source", "kind", "what"])}`] : []),
+    ...found.sections.map(([title, rows]) => `## ${title}\n${csv(rows, Object.keys(rows[0]))}`),
+  ];
 }
 
 export function activity(rows: Row[], from: string, to: string, zone: string): Row[] {
@@ -172,7 +197,9 @@ export async function evidence(args: string[]): Promise<string> {
   if (!named.length) throw new UserError("Indica --flow o --services");
   const window = readWindow(values.from, values.to, budgets.max_window);
   const zone = org.timezone as string;
-  const { id, dir, source, save, missing, cost, take, finish, alike } = record(telemetry(org), context, window, values.flow);
+  const { id, dir, source, save, missing, cost, take, finish, alike, border } = record(telemetry(org), context, window, values.flow);
+  let tell: (seen: Services) => void;
+  const bordering = border(new Promise<Services>((done) => (tell = done)));
 
   const middle = (Date.parse(window.from) + Date.parse(window.to)) / 2;
   const short = Date.parse(window.to) - Date.parse(window.from) <= quarter ? window : { from: new Date(middle - quarter / 2).toISOString(), to: new Date(middle + quarter / 2).toISOString() };
@@ -238,6 +265,17 @@ export async function evidence(args: string[]): Promise<string> {
   const followed = (await Promise.all(attacks.map((attack, i) => follow(attack, i, take, window, plain(attack.service), zone)))).flat();
   sections.push(...followed);
 
+  const [attack] = attacks;
+  const rows = (title: string) => followed.find(([t]) => t.startsWith(title))?.[1][0];
+  tell!({
+    attacks, measured: judged !== undefined, onset: started[0] && String(started[0].since), started: rows("actividad real") && new Date(String(rows("actividad real")!.first)).toISOString(), client: rows("cliente nuevo") && String(rows("cliente nuevo")!.client),
+    route: (attack && (measured.get("routes")!.find((r) => r.service === attack.service)?.route as string | undefined)) || undefined, zones: attack ? zonesOf(org, plain(attack.service)) : [],
+    find: attack && source.supports("log-samples") ? async (ray) => (await take("log-samples", { services: plain(attack.service), text: ray }, window, "cruce-ray")).length > 0 : undefined,
+  });
+  const atEdge = await bordering;
+  if (atEdge?.cause) candidates.unshift({ type: "ataque", role: "origen posible", ...atEdge.cause, discard_if: "es una campaña o un cliente legítimo que creció" });
+  else if (attack && org.modules.network && !atEdge) missing.push("red: el borde no se consultó, porque el módulo está apagado en este equipo. No prueba nada sobre lo que se bloqueó");
+
   const incident = Boolean(started.length || attacks.length || candidates.some((c) => c.role === "origen posible"));
   const calm = !incident && judged !== undefined;
   const callers = attacks.length ? [] : slowProviders(measured.get("outbound")!).filter((r) => String(r.destination).includes(".")).slice(0, 1).map((r) => plain(r.service));
@@ -264,12 +302,13 @@ export async function evidence(args: string[]): Promise<string> {
 
   const text = [
     `evidencia ${id} | ${local(window.from, zone)} a ${local(window.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
-    `incidente medido: ${incident ? "sí" : judged ? "no. Ningún servicio se degradó y ninguna regla encontró una causa en esta ventana" : "no se sabe. El triage falló: no se puede descartar un ataque"}`,
+    `incidente medido: ${incident ? (atEdge?.state === "contenido en el borde" ? "sí, en el borde. No llegó a los servicios" : "sí") : edgeOnly(org) ? "no en el borde. Los servicios no se midieron: este equipo solo tiene red" : judged ? "no. Ningún servicio se degradó y ninguna regla encontró una causa en esta ventana" : "no se sabe. El triage falló: no se puede descartar un ataque"}`,
     ...status(followed),
     ...(calm ? [stop] : []),
     `## triage\n${judged ? stringify(judged.report, { lineWidth: 0 }).trimEnd() : "no se pudo medir"}`,
     `## causas candidatas\n${candidates.length ? stringify(candidates, { lineWidth: 0 }).trimEnd() : "ninguna regla encontró una causa: busca en los errores y en las trazas"}`,
     ...seen(past),
+    ...borderText(atEdge, zone),
     ...sections.filter(([, rows]) => rows.length).map(([title, rows]) => `## ${title}\n${csv(rows, Object.keys(rows[0]))}`),
     `## revisado y sin nada anómalo\n${sections.filter(([, rows]) => !rows.length).map(([title]) => title).join(", ") || "nada"}`,
     `## deriva\n${stringify(drift, { lineWidth: 0 }).trimEnd()}`,

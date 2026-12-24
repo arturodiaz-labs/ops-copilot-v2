@@ -7,12 +7,12 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { parse, stringify } from "yaml";
 import { agentContracts, agentHook, checkReport, commonLabels, readReport } from "../src/agents.ts";
-import { render, review, type Diagnosis } from "../src/diagnosis.ts";
+import { render, review, type Context, type Diagnosis } from "../src/diagnosis.ts";
 
 const plugin = join(import.meta.dirname, "..", "..", "plugins", "ops");
 const skill = readFileSync(join(plugin, "skills", "flow-diagnosis", "SKILL.md"), "utf8");
 const example = /diagnosis --evidence <id> <<'FIN'\n([\s\S]*?)\nFIN/.exec(skill)![1];
-const evidence = { sections: ["outbound", "pool-wait", "health"], missing: [] as string[] };
+const evidence: Context = { sections: ["outbound", "pool-wait", "health"], missing: [] };
 const good = () => parse(example) as Diagnosis;
 const change = (changes: Partial<Diagnosis>, context = evidence) => review({ ...good(), ...changes }, context).join("\n");
 const attack = { pattern: "Enumeración", status: "detenido desde las 22:32", exposed: "no medible", accounts: "sin señales", vulnerability: "sin comprobar quién llama" };
@@ -32,7 +32,8 @@ test("rechaza lo que falta, lo que sobra y las opciones inventadas, con el campo
 test("revisa la coherencia entre hechos, confianza y lo que faltó", () => {
   assert.match(change({ confidence_reason: undefined }), /Falta confidence_reason/);
   assert.match(change({ confidence: "alta" }), /no puede ser alta si 'estado del banco'/);
-  assert.equal(change({ confidence: "alta", missing: [{ what: "agrupado", why: "plan", alternative: "una muestra" }] }), "");
+  assert.equal(change({ confidence: "alta", missing: [{ what: "agrupado", why: "plan", alternative: "una muestra" }] }, { ...evidence, gaps: [{ why: "plan" }] }), "");
+  assert.match(change({ missing: [{ what: "agrupado", why: "plan" }] }, { ...evidence, gaps: [{ why: "plan o permiso" }] }), /no confirma que sea por el plan/);
   assert.match(change({ confidence: "alta", missing: [], contradictions: ["la hora no coincide"] }), /contradicciones/);
   assert.match(change({ facts: [{ fact: "p95 de 2 s", source: "me lo imagino" }] }), /no está en la evidencia/);
   assert.match(change({ type: "ataque" }), /Falta attack[\s\S]*usa ataque/);

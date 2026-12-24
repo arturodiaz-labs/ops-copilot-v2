@@ -20,7 +20,7 @@ test("los casos ficticios dan la causa esperada sin conexión ni modelo", () => 
     assert.ok(id, stderr);
     const [first] = JSON.parse(readFileSync(join(home, "evidence", id, "meta.json"), "utf8")).fingerprint;
     assert.ok(first.startsWith(`${cause} @ ${origin}`), `${name}: ${first}`);
-    assert.match(stdout, type === "ataque" ? /result: ataque/ : /result: sin_senales_de_ataque/);
+    assert.match(stdout, type === "ataque" && !origin.startsWith("borde") ? /result: ataque/ : /result: sin_senales_de_ataque/);
   }
 });
 

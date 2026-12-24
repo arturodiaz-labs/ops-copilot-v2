@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 import { stringify } from "yaml";
 import { local } from "./ask.ts";
 import { draw, readSpec } from "./diagram.ts";
-import { evidenceDir, type Meta } from "./evidence.ts";
+import { evidenceDir, evidences, type Meta } from "./evidence.ts";
 import { orgDir, slug, UserError } from "./home.ts";
 import { load, loadOrg } from "./manifest.ts";
 import { mask } from "./mask.ts";
@@ -56,7 +56,8 @@ export function storeCase(evidence: string, header: Header, files: Record<string
   mkdirSync(folder, { recursive: true });
   const before: Case = saved ? readCase(saved) : { schema_version: 1, id, status: "propuesto", team: meta!.team, flow: meta!.flow, window: { from: local(meta!.from, zone), to: local(meta!.to, zone) }, evidence, by: userInfo().username, scanned_gb: meta!.gb, started_at: meta!.started, fingerprint: meta!.fingerprint };
   if (before.status === "propuesto") writeCase({ ...before, ...header });
-  if (dir) cpSync(join(dir, "operations"), join(folder, "operations"), { recursive: true });
+  const source = evidences().some((e) => e.id === evidence) ? evidenceDir(evidence) : undefined;
+  if (source && existsSync(join(source, "operations"))) cpSync(join(source, "operations"), join(folder, "operations"), { recursive: true });
   for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text);
   return [`caso: ${folder}`, ...Object.keys(files).filter((f) => !f.endsWith(".yaml")).map((f) => `${f.startsWith("diagrama") ? "diagrama" : "diagnóstico"}: ${join(folder, f)}`), publishCase(id)].join("\n");
 }

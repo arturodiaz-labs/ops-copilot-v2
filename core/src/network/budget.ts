@@ -15,8 +15,8 @@ function diagnosis(): { at: number; attack: boolean } {
   return last ? { at: last.at, attack: Boolean(last.attack) } : { at: Date.now() - hour, attack: false };
 }
 
-export function budget(config: NetworkConfig, extra: boolean): (kind: "consulta" | "exploración") => void {
-  const { at, attack } = diagnosis();
+export function budget(config: NetworkConfig, extra: boolean, fresh: boolean): (kind: "consulta" | "exploración") => void {
+  const { at, attack } = fresh ? { at: Date.now(), attack: true } : diagnosis();
   const file = join(root, `red-${session().replace(/[^\w-]/g, "")}.txt`);
   const spent = existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => l.split(" ")).filter(([time]) => Number(time) >= at) : [];
   const used = { consulta: spent.filter(([, kind]) => kind === "consulta").length, exploración: spent.filter(([, kind]) => kind === "exploración").length };
