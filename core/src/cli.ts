@@ -12,7 +12,7 @@ import { assess } from "./assess.ts";
 import { evidence } from "./evidence.ts";
 import { home, orgDir, readConfig, registerOrg, slug, teamFile, teamNames, UserError, writeConfig } from "./home.ts";
 import { validateLive } from "./live.ts";
-import { context, load, loadOrg, loadTeam, type Org, type Team } from "./manifest.ts";
+import { blockedModel, context, load, loadOrg, loadTeam, type Org, type Team } from "./manifest.ts";
 import { migrateOrg, migrateTeam } from "./migrate.ts";
 import { access, telemetry } from "./modules.ts";
 import { askNetwork, expiry, status as networkStatus } from "./network/ask.ts";
@@ -53,6 +53,7 @@ const usage = `uso:
   code [list | <operación>]
   network [status | login | check | on | off | logout | list | <operación>] [--extra]
   setup [--use bugs,attacks,network] [--check] [--skip-login] [--diagrams yes|no]
+  models [<modelo de los agentes> | inherit]
   get <campo de la organización>
   modules
   migrate <org> --from <carpeta del plugin V1> [--dir <carpeta>]`;
@@ -77,6 +78,7 @@ const read = () => parseArgs({
     to: { type: "string" },
     use: { type: "string", default: "bugs,attacks" },
     live: { type: "boolean", default: false },
+    json: { type: "boolean", default: false },
     check: { type: "boolean", default: false },
     "skip-login": { type: "boolean", default: false },
   },
@@ -245,17 +247,17 @@ function migrate(): void {
   print(dir);
 }
 
-function session(): void {
+const greeting = (): string => {
   const config = readConfig();
-  if (!config.org) return print("Sin organización configurada. No se puede diagnosticar: sugiere /ops:setup.");
+  if (!config.org) return "Sin organización configurada. No se puede diagnosticar: sugiere /ops:setup.";
   const state = sync(orgDir());
   const org = loadOrg();
   const { errors } = validateOrg(org, []);
-  if (errors.length) return print(`El manifiesto de la organización '${config.org}' tiene errores. Sugiere /ops:validate.`);
+  if (errors.length) return `El manifiesto de la organización '${config.org}' tiene errores. Sugiere /ops:validate.`;
   const warning = expiry(org.org);
-  if (!config.team) return print(`Organización activa: ${config.org} (${state}). Sin equipo activo: sugiere /ops:team.`);
-  print(`Organización activa: ${config.org} (${state}). Equipo activo: ${config.team}.${config.ready ? ` Listo para: ${config.ready.join(", ") || "nada, sugiere /ops:setup"}.` : ""} Para incidentes productivos usa la skill flow-diagnosis.${warning ? ` AVISO: ${warning}.` : ""}`);
-}
+  if (!config.team) return `Organización activa: ${config.org} (${state}). Sin equipo activo: sugiere /ops:team.`;
+  return `Organización activa: ${config.org} (${state}). Equipo activo: ${config.team}.${config.ready ? ` Listo para: ${config.ready.join(", ") || "nada, sugiere /ops:setup"}.` : ""} Para incidentes productivos usa la skill flow-diagnosis.${warning ? ` AVISO: ${warning}.` : ""}`;
+};
 
 async function runTriage(): Promise<void> {
   const { org, budgets } = setting();
@@ -304,8 +306,8 @@ const guardToken = ({ tool_input }: { tool_input?: { command?: string } }) =>
     : "";
 
 function hook(event?: string): void {
-  const run = { agent: agentHook, stop: costHook, secrets: guardToken }[event ?? ""];
-  if (!run) throw new UserError("Usa hook agent, hook stop o hook secrets");
+  const run = { agent: agentHook, stop: costHook, secrets: guardToken, model: guardModel }[event ?? ""];
+  if (!run) throw new UserError("Usa hook agent, stop, secrets o model");
   try {
     const answer = run(JSON.parse(stdin()));
     if (answer) print(answer);
@@ -331,6 +333,17 @@ function diagrams(mode?: string): void {
   print(`diagramas: ${readConfig().diagrams ?? "auto"}`);
 }
 
+function models(agent?: string): void {
+  if (agent) writeConfig({ ...readConfig(), agent_model: agent === "inherit" ? undefined : agent });
+  print(`modelo de los agentes: ${readConfig().agent_model ?? "el mismo de la conversación"}\nmodelos permitidos: ${loadOrg().data_policy?.allowed_models?.join(", ") ?? "sin lista en data_policy.allowed_models: no se comprueba ninguno"}`);
+}
+
+const guardModel = ({ model, tool_input }: { model?: string; tool_input?: { command?: string } }) => {
+  if (!readConfig().org || !/cli\.mjs["']? (evidence|scan|telemetry|code|network|diagnosis|triage)\b/.test(tool_input?.command ?? "")) return "";
+  const reason = blockedModel(model ?? process.env.OPS_COPILOT_MODEL, loadOrg(), readConfig().team ? loadTeam() : undefined);
+  return reason && JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } });
+};
+
 function get(path?: string): void {
   const value = path?.split(".").reduce<any>((node, key) => node?.[key], loadOrg());
   if (value !== undefined) print(typeof value === "object" ? stringify(value).trimEnd() : String(value));
@@ -341,7 +354,7 @@ try {
     case "org": org(); break;
     case "team": team(); break;
     case "validate": await validate(action); break;
-    case "context": print(stringify({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", ...(context(loadOrg(), loadTeam(), action) as object) }, { lineWidth: 0 }).trimEnd()); break;
+    case "context": print(stringify({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", agent_model: readConfig().agent_model, ...(context(loadOrg(), loadTeam(), action) as object) }, { lineWidth: 0 }).trimEnd()); break;
     case "triage": await runTriage(); break;
     case "evidence": print(await evidence(process.argv.slice(3))); break;
     case "scan": print(await scan(process.argv.slice(3))); break;
@@ -353,6 +366,7 @@ try {
     case "cost": print(costCommand(process.argv.slice(3))); break;
     case "postmortem": print(postmortem(process.argv.slice(3))); break;
     case "diagrams": diagrams(action); break;
+    case "models": models(action); break;
     case "telemetry": print(await ask(process.argv.slice(3))); break;
     case "code": print(await inspect(process.argv.slice(3))); break;
     case "setup": await setup(); break;
@@ -360,7 +374,7 @@ try {
     case "get": get(action); break;
     case "modules": for (const [kind, options] of Object.entries(moduleSchemas)) print(`${kind}: ${Object.keys(options).join(", ")}`); break;
     case "migrate": migrate(); break;
-    case "session": session(); break;
+    case "session": print(flags.json ? JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: `ops: ${greeting()}` } }) : greeting()); break;
     default: throw new UserError(usage);
   }
 } catch (error) {

@@ -14438,6 +14438,12 @@ function target(name2, team2, org2) {
   const { workload, telemetry_service } = service2;
   return { ...service2, workloads: own ? [workload] : [.../* @__PURE__ */ new Set([name2, workload])], targets: own ? [telemetry_service ?? workload] : [.../* @__PURE__ */ new Set([name2, telemetry_service ?? workload])] };
 }
+var plainModel = (model) => model.toLowerCase().replace(/\[.*\]$/, "").replace(/-\d{8}$/, "");
+function blockedModel(model, org2, team2) {
+  const allowed = team2?.data_policy?.allowed_models ?? org2.data_policy?.allowed_models;
+  if (!allowed || !model || allowed.some((a) => plainModel(a) === plainModel(model))) return "";
+  return `La organizaci\xF3n no permite enviar datos de producci\xF3n a '${model}'. Permitidos: ${allowed.join(", ")}. Pide a la persona que cambie de modelo`;
+}
 function context(org2, team2, flowName) {
   const { services, flows, external_deps, known_issues, budgets, data_policy, ...rest } = team2;
   const flow = flowName ? flows[flowName] : void 0;
@@ -17160,6 +17166,7 @@ async function evidence(args) {
   const followed = (await Promise.all(attacks.map((attack, i) => follow(attack, i, take, window2, plain2(attack.service), zone)))).flat();
   sections2.push(...followed);
   const incident = Boolean(started.length || attacks.length || candidates.some((c) => c.role === "origen posible"));
+  const calm = !incident && judged !== void 0;
   const callers = attacks.length ? [] : slowProviders(measured.get("outbound")).filter((r) => String(r.destination).includes(".")).slice(0, 1).map((r) => plain2(r.service));
   const suspects = [.../* @__PURE__ */ new Set([...attacks.map((a) => plain2(a.service)), ...callers, ...started.map((r) => plain2(r.service))])].slice(0, 3).map((service2) => ({
     service: service2,
@@ -17181,9 +17188,9 @@ async function evidence(args) {
   const drift = { discovered_outside_flow: discovered.filter((name2) => !named.includes(name2)), hops_without_traffic: found.length ? (flow?.hops ?? []).filter((h) => !discovered.includes(h)) : void 0 };
   const text3 = [
     `evidencia ${id} | ${local(window2.from, zone)} a ${local(window2.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
-    `incidente medido: ${incident ? "s\xED" : "no. Ning\xFAn servicio se degrad\xF3 y ninguna regla encontr\xF3 una causa en esta ventana"}`,
+    `incidente medido: ${incident ? "s\xED" : judged ? "no. Ning\xFAn servicio se degrad\xF3 y ninguna regla encontr\xF3 una causa en esta ventana" : "no se sabe. El triage fall\xF3: no se puede descartar un ataque"}`,
     ...status(followed),
-    ...incident ? [] : [stop],
+    ...calm ? [stop] : [],
     `## triage
 ${judged ? (0, import_yaml3.stringify)(judged.report, { lineWidth: 0 }).trimEnd() : "no se pudo medir"}`,
     `## causas candidatas
@@ -17198,7 +17205,7 @@ ${(0, import_yaml3.stringify)(drift, { lineWidth: 0 }).trimEnd()}`,
     `## no medido
 ${missing.join("\n") || "nada"}`,
     `Solo aparece lo an\xF3malo. Tabla completa: evidence --id ${id} --section <secci\xF3n>. Secciones: ${sectionsOf(dir)}`,
-    ...incident ? [] : [stop]
+    ...calm ? [stop] : []
   ].join("\n\n");
   return finish(text3, marks, started[0] && local(String(started[0].since), zone));
 }
@@ -17425,18 +17432,18 @@ function spentBy(all, prices) {
   });
 }
 function compute(reading, all, prices) {
-  const models = shares(reading.uses, "model", prices);
-  const missing = models.filter((m) => m.amount === null).map((m) => m.name);
-  const known2 = models.length > 0 && !missing.length;
+  const models2 = shares(reading.uses, "model", prices);
+  const missing = models2.filter((m) => m.amount === null).map((m) => m.name);
+  const known2 = models2.length > 0 && !missing.length;
   return {
     environment: reading.environment,
     seconds: Math.round((reading.to - reading.from) / 1e3),
     context_max_tokens: Math.max(0, ...reading.uses.filter((u) => u.agent === "principal").map(prompt)),
     tokens: reading.uses.reduce(add, none),
-    models,
+    models: models2,
     agents: shares(reading.uses, "agent", prices),
     sources: spentBy(all, prices),
-    money: { amount: known2 ? round2(models.reduce((n2, m) => n2 + m.amount, 0)) : null, currency: prices?.currency, status: known2 ? "estimado" : "no disponible", billing: prices?.billing, prices: prices?.version, without_price: missing }
+    money: { amount: known2 ? round2(models2.reduce((n2, m) => n2 + m.amount, 0)) : null, currency: prices?.currency, status: known2 ? "estimado" : "no disponible", billing: prices?.billing, prices: prices?.version, without_price: missing }
   };
 }
 var whole = (value) => Math.round(value).toLocaleString("es").replace(/\u00a0/g, ".");
@@ -17504,8 +17511,8 @@ function settle(event, own) {
 function keep(cost) {
   const id = cost.case;
   const saved = readCase(id);
-  const { money, tokens, seconds, models, environment } = cost;
-  writeCase({ ...saved, cost: { ...money, tokens, seconds, models: models.map((m) => m.name), environment } });
+  const { money, tokens, seconds, models: models2, environment } = cost;
+  writeCase({ ...saved, cost: { ...money, tokens, seconds, models: models2.map((m) => m.name), environment } });
   const file3 = join18(caseDir2(id), "diagnostico.md");
   if (existsSync15(file3)) writeFileSync11(file3, `${readFileSync15(file3, "utf8").replace(/\n## Costo\n[\s\S]*$/, "").trimEnd()}
 
@@ -17589,7 +17596,7 @@ function review(data, { sections: sections2, missing }) {
   if (d.confidence === "alta" && relevant.length) errors.push(`confidence: no puede ser alta si '${relevant[0].what}' afecta una conclusi\xF3n. B\xE1jala, o quita affects si no la cambia`);
   if (d.confidence === "alta" && d.contradictions?.length) errors.push("confidence: no puede ser alta con contradicciones sin resolver");
   if (d.confidence === "alta" && d.cause.type === "sin determinar") errors.push("confidence: no puede ser alta sin una causa");
-  const known2 = [...sections2, "triage", "causas candidatas", "codigo", "casos parecidos", "persona"];
+  const known2 = [...sections2, "triage", "slow_dependencies", "estado del ataque", "qu\xE9 se degrad\xF3", "causas candidatas", "codigo", "casos parecidos", "persona"];
   for (const [i, { source }] of d.facts.entries()) if (!known2.some((s) => source.toLowerCase().includes(s.toLowerCase()))) errors.push(`facts.${i}.source: '${source}' no est\xE1 en la evidencia. Usa una de estas: ${known2.join(", ")}`);
   const told = JSON.stringify(d.missing).toLowerCase();
   for (const gap2 of missing.filter((g) => !unavailable(g))) if (!told.includes(nameOf(gap2).toLowerCase())) errors.push(`missing: falta reportar '${nameOf(gap2)}'. La evidencia dice: ${gap2}`);
@@ -18453,6 +18460,7 @@ var usage = `uso:
   code [list | <operaci\xF3n>]
   network [status | login | check | on | off | logout | list | <operaci\xF3n>] [--extra]
   setup [--use bugs,attacks,network] [--check] [--skip-login] [--diagrams yes|no]
+  models [<modelo de los agentes> | inherit]
   get <campo de la organizaci\xF3n>
   modules
   migrate <org> --from <carpeta del plugin V1> [--dir <carpeta>]`;
@@ -18479,6 +18487,7 @@ var read = () => parseArgs11({
     to: { type: "string" },
     use: { type: "string", default: "bugs,attacks" },
     live: { type: "boolean", default: false },
+    json: { type: "boolean", default: false },
     check: { type: "boolean", default: false },
     "skip-login": { type: "boolean", default: false }
   }
@@ -18641,17 +18650,17 @@ function migrate() {
   registerOrg(action, dir);
   print(dir);
 }
-function session2() {
+var greeting = () => {
   const config = readConfig();
-  if (!config.org) return print("Sin organizaci\xF3n configurada. No se puede diagnosticar: sugiere /ops:setup.");
+  if (!config.org) return "Sin organizaci\xF3n configurada. No se puede diagnosticar: sugiere /ops:setup.";
   const state = sync(orgDir());
   const org2 = loadOrg();
   const { errors } = validateOrg(org2, []);
-  if (errors.length) return print(`El manifiesto de la organizaci\xF3n '${config.org}' tiene errores. Sugiere /ops:validate.`);
+  if (errors.length) return `El manifiesto de la organizaci\xF3n '${config.org}' tiene errores. Sugiere /ops:validate.`;
   const warning = expiry(org2.org);
-  if (!config.team) return print(`Organizaci\xF3n activa: ${config.org} (${state}). Sin equipo activo: sugiere /ops:team.`);
-  print(`Organizaci\xF3n activa: ${config.org} (${state}). Equipo activo: ${config.team}.${config.ready ? ` Listo para: ${config.ready.join(", ") || "nada, sugiere /ops:setup"}.` : ""} Para incidentes productivos usa la skill flow-diagnosis.${warning ? ` AVISO: ${warning}.` : ""}`);
-}
+  if (!config.team) return `Organizaci\xF3n activa: ${config.org} (${state}). Sin equipo activo: sugiere /ops:team.`;
+  return `Organizaci\xF3n activa: ${config.org} (${state}). Equipo activo: ${config.team}.${config.ready ? ` Listo para: ${config.ready.join(", ") || "nada, sugiere /ops:setup"}.` : ""} Para incidentes productivos usa la skill flow-diagnosis.${warning ? ` AVISO: ${warning}.` : ""}`;
+};
 async function runTriage() {
   const { org: org2, budgets } = setting();
   const { report } = await assess(telemetry(org2), readWindow(flags.from, flags.to, budgets.max_window), budgets.scan_limit_gb, org2.timezone);
@@ -18692,8 +18701,8 @@ function agentCheck(agent) {
 }
 var guardToken = ({ tool_input }) => [service, variable].some((name2) => tool_input?.command?.includes(name2)) ? JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "El token de red no se lee desde el agente. Usa las operaciones de network" } }) : "";
 function hook(event) {
-  const run = { agent: agentHook, stop: costHook, secrets: guardToken }[event ?? ""];
-  if (!run) throw new UserError("Usa hook agent, hook stop o hook secrets");
+  const run = { agent: agentHook, stop: costHook, secrets: guardToken, model: guardModel }[event ?? ""];
+  if (!run) throw new UserError("Usa hook agent, stop, secrets o model");
   try {
     const answer = run(JSON.parse(stdin()));
     if (answer) print(answer);
@@ -18716,6 +18725,16 @@ function diagrams(mode) {
   if (mode) writeConfig({ ...readConfig(), diagrams: mode });
   print(`diagramas: ${readConfig().diagrams ?? "auto"}`);
 }
+function models(agent) {
+  if (agent) writeConfig({ ...readConfig(), agent_model: agent === "inherit" ? void 0 : agent });
+  print(`modelo de los agentes: ${readConfig().agent_model ?? "el mismo de la conversaci\xF3n"}
+modelos permitidos: ${loadOrg().data_policy?.allowed_models?.join(", ") ?? "sin lista en data_policy.allowed_models: no se comprueba ninguno"}`);
+}
+var guardModel = ({ model, tool_input }) => {
+  if (!readConfig().org || !/cli\.mjs["']? (evidence|scan|telemetry|code|network|diagnosis|triage)\b/.test(tool_input?.command ?? "")) return "";
+  const reason = blockedModel(model ?? process.env.OPS_COPILOT_MODEL, loadOrg(), readConfig().team ? loadTeam() : void 0);
+  return reason && JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } });
+};
 function get(path) {
   const value = path?.split(".").reduce((node, key) => node?.[key], loadOrg());
   if (value !== void 0) print(typeof value === "object" ? (0, import_yaml10.stringify)(value).trimEnd() : String(value));
@@ -18732,7 +18751,7 @@ try {
       await validate(action);
       break;
     case "context":
-      print((0, import_yaml10.stringify)({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", ...context(loadOrg(), loadTeam(), action) }, { lineWidth: 0 }).trimEnd());
+      print((0, import_yaml10.stringify)({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", agent_model: readConfig().agent_model, ...context(loadOrg(), loadTeam(), action) }, { lineWidth: 0 }).trimEnd());
       break;
     case "triage":
       await runTriage();
@@ -18767,6 +18786,9 @@ try {
     case "diagrams":
       diagrams(action);
       break;
+    case "models":
+      models(action);
+      break;
     case "telemetry":
       print(await ask(process.argv.slice(3)));
       break;
@@ -18789,7 +18811,7 @@ try {
       migrate();
       break;
     case "session":
-      session2();
+      print(flags.json ? JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: `ops: ${greeting()}` } }) : greeting());
       break;
     default:
       throw new UserError(usage);
