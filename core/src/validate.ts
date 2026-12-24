@@ -1,13 +1,14 @@
 import { Ajv, type ErrorObject } from "ajv";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { load, type Org, type Team } from "./manifest.ts";
-import { deref, moduleSchemas, orgSchema, teamSchema, type Schema } from "./schema.ts";
+import { parse } from "yaml";
+import { caseSchema, deref, diagnosisSchema, moduleSchemas, orgSchema, postmortemSchema, teamSchema, type Schema } from "./schema.ts";
 
 export type Report = { errors: string[]; warnings: string[] };
 export type Use = "bugs" | "attacks";
 
-const ajv = new Ajv({ allErrors: true, strict: false });
+const ajv = new Ajv({ allErrors: true, strict: false, allowUnionTypes: true });
 ajv.addFormat("timezone", (zone: string) => {
   try {
     new Intl.DateTimeFormat("es", { timeZone: zone });
@@ -16,8 +17,7 @@ ajv.addFormat("timezone", (zone: string) => {
     return false;
   }
 });
-ajv.addSchema(orgSchema);
-ajv.addSchema(teamSchema);
+for (const schema of [orgSchema, teamSchema, diagnosisSchema, caseSchema, postmortemSchema]) ajv.addSchema(schema);
 for (const schema of Object.values(moduleSchemas).flatMap(Object.values)) ajv.addSchema(schema);
 
 const at = (path: string) => path.replace(/^\//, "").replaceAll("/", ".") || "raíz";
@@ -38,7 +38,7 @@ function explain(error: ErrorObject, prefix: string): string {
   }
 }
 
-function check(id: string, data: unknown, prefix = ""): string[] {
+export function check(id: string, data: unknown, prefix = ""): string[] {
   const validate = ajv.getSchema(id)!;
   return validate(data) ? [] : validate.errors!.filter((e) => e.keyword !== "propertyNames").map((e) => explain(e, prefix));
 }
@@ -137,6 +137,32 @@ export function validateStructure(dir: string): Report {
     if (!entry.isDirectory()) continue;
     if (!existsSync(resolve(cases, entry.name, "case.yaml"))) report.warnings.push(`cases/${entry.name}: se ignora, porque no tiene case.yaml`);
     else if (!/^[a-z0-9][a-z0-9-]*$/.test(entry.name)) report.warnings.push(`cases/${entry.name}: no se puede abrir. Usa minúsculas, números y guiones`);
+  }
+  return report;
+}
+
+export function validateCases(dir: string): Report {
+  const report: Report = { errors: [], warnings: [] };
+  const root = resolve(dir, "cases");
+  for (const name of existsSync(root) ? readdirSync(root).filter((f) => existsSync(resolve(root, f, "case.yaml"))).sort() : []) {
+    const read = (file: string): Record<string, unknown> | undefined => {
+      const path = resolve(root, name, file);
+      if (!existsSync(path)) return;
+      const text = readFileSync(path, "utf8");
+      try {
+        return (parse(file.endsWith(".md") ? (/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? "") : text) ?? {}) as Record<string, unknown>;
+      } catch (error) {
+        report.errors.push(`cases/${name}/${file}: no es YAML válido: ${(error as Error).message.split("\n")[0]}`);
+      }
+    };
+    const add = (file: string, errors: string[]) => report.errors.push(...errors.map((e) => `cases/${name}/${file}: ${e}`));
+    const found = read("case.yaml");
+    if (found) add("case.yaml", [...check("case", found), ...(found.id && found.id !== name ? [`id: dice '${found.id}' y la carpeta se llama '${name}'`] : [])]);
+    const diagnosis = read("diagnostico.yaml");
+    if (diagnosis && found?.validated !== false) add("diagnostico.yaml", check("diagnosis", diagnosis));
+    const header = read("postmortem.md");
+    if (header && found?.closed) add("postmortem.md", check("postmortem", Object.fromEntries(Object.entries(header).filter(([, v]) => v !== null && v !== ""))));
+    else if (header) report.warnings.push(`cases/${name}/postmortem.md: está sin cargar`);
   }
   return report;
 }

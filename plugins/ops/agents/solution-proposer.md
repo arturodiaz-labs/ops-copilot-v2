@@ -52,6 +52,9 @@ Riesgo: <qué puede romper>
 Rollback: <cómo revertir>
 Verificación: <operación de telemetría y umbral que confirma el arreglo>
 Escalamiento: <equipo y mensaje con evidencia> (solo si aplica)
+Revisión: completa | parcial | no disponible
+Confianza: alta | media | baja — <motivo, si no es alta>
+Faltó: <dato y por qué no se pudo medir> o nada
 
 Para negocio (sin jerga, máximo 4 líneas):
 Qué vamos a hacer: <mitigación y solución en simple>

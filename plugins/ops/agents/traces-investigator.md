@@ -30,4 +30,7 @@ Hop | total | fallidos | p95 ms | endpoint principal | status
 Traza ejemplo: <traza> — cadena de hops con duración, paso que falla y su excepción
 Llamada saliente culpable: <destino> o ninguna
 Despliegues en la ventana: <servicio versión hora> o ninguno
+Revisión: completa | parcial | no disponible
+Confianza: alta | media | baja — <motivo, si no es alta>
+Faltó: <dato y por qué no se pudo medir> o nada
 ```

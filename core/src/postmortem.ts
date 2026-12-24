@@ -6,20 +6,17 @@ import { caseDir, publishCase, readCase, writeCase, type Case } from "./cases.ts
 import { slug, teamNames, UserError } from "./home.ts";
 import { mask } from "./mask.ts";
 import { proposal, reviewer } from "./review.ts";
+import { postmortemSchema } from "./schema.ts";
+import { check } from "./validate.ts";
 
 type Header = Record<string, string | string[] | number | undefined>;
 
-const options: Record<string, string[]> = {
-  type: ["bug", "incidente", "ataque"],
-  status: ["mitigado", "resuelto"],
-  root_cause_type: ["codigo", "infra", "configuracion", "dependencia", "ataque"],
-  diagnosis_was: ["correcto", "parcial", "incorrecto", "sin-diagnostico"],
-};
-const required = ["id", "type", "status", "team", "started_at", "resolved_at", "origin_service", "root_cause_type", "root_cause", "diagnosis_was"];
-const recommended = ["detected_at", "flows", "signature", "affected_users", "fixed_in"];
+const fields = Object.entries(postmortemSchema.properties!);
+const options = Object.fromEntries(fields.flatMap(([key, { enum: values }]) => (values ? [[key, values]] : [])));
+const required = postmortemSchema.required!;
+const recommended = fields.filter(([, f]) => f["x-recommended"]).map(([key]) => key);
 const times = ["started_at", "detected_at", "resolved_at"];
-const sections = ["Qué pasó", "Línea de tiempo", "Causa raíz", "Qué intervino", "Cómo se llegó a la solución", "Qué se probó y no sirvió", "Solución aplicada", "Cómo prevenirlo", "Acciones pendientes"];
-const needed = ["Causa raíz", "Solución aplicada"];
+const { all: sections, required: needed } = postmortemSchema["x-sections"]!;
 const empty = (value: unknown) => value === undefined || value === null || value === "" || (Array.isArray(value) && !value.length);
 const file = (id: string) => join(caseDir(id), "postmortem.md");
 const same = (a = "", b = "") => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -75,7 +72,7 @@ export function readPostmortem(text: string): { header: Header; body: Record<str
   }));
   const missing = [...required, ...(header.type === "ataque" ? ["attack_pattern"] : [])].filter((k) => empty(header[k]));
   missing.push(...needed.filter((title) => !body[title]).map((title) => `sección "${title}"`));
-  const wrong = Object.entries(options).filter(([k, valid]) => !empty(header[k]) && !valid.includes(String(header[k]))).map(([k, valid]) => `${k}: usa ${valid.join(", ")}`);
+  const wrong = check("postmortem", Object.fromEntries(Object.entries(header).filter(([, v]) => !empty(v)))).filter((e) => !e.startsWith("Falta "));
   for (const k of times) if (!empty(header[k]) && (!/T\d{2}:\d{2}.*(Z|[+-]\d{2}:\d{2})$/.test(String(header[k])) || Number.isNaN(Date.parse(String(header[k]))))) wrong.push(`${k}: usa fecha, hora y zona, por ejemplo 2026-01-15T10:30:00-05:00`);
   const order = times.map((k) => header[k]).filter((t) => !empty(t)).map((t) => Date.parse(String(t)));
   if (order.some((t, i) => i && t < order[i - 1])) wrong.push("las horas no están en orden: started_at, detected_at, resolved_at");

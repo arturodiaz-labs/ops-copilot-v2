@@ -1505,7 +1505,7 @@ var require_stringify = __commonJS({
         props.push(doc.directives.tagString(tag));
       return props.join(" ");
     }
-    function stringify6(item, ctx, onComment, onChompKeep) {
+    function stringify7(item, ctx, onComment, onChompKeep) {
       if (identity.isPair(item))
         return item.toString(ctx, onComment, onChompKeep);
       if (identity.isAlias(item)) {
@@ -1534,7 +1534,7 @@ var require_stringify = __commonJS({
 ${ctx.indent}${str}`;
     }
     exports.createStringifyContext = createStringifyContext;
-    exports.stringify = stringify6;
+    exports.stringify = stringify7;
   }
 });
 
@@ -1544,7 +1544,7 @@ var require_stringifyPair = __commonJS({
     "use strict";
     var identity = require_identity();
     var Scalar = require_Scalar();
-    var stringify6 = require_stringify();
+    var stringify7 = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyPair({ key, value }, ctx, onComment, onChompKeep) {
       const { allNullValues, doc, indent, indentStep, options: { commentString, indentSeq, simpleKeys } } = ctx;
@@ -1566,7 +1566,7 @@ var require_stringifyPair = __commonJS({
       });
       let keyCommentDone = false;
       let chompKeep = false;
-      let str = stringify6.stringify(key, ctx, () => keyCommentDone = true, () => chompKeep = true);
+      let str = stringify7.stringify(key, ctx, () => keyCommentDone = true, () => chompKeep = true);
       if (!explicitKey && !ctx.inFlow && str.length > 1024) {
         if (simpleKeys)
           throw new Error("With simple keys, single line scalar must not span more than 1024 characters");
@@ -1618,7 +1618,7 @@ ${indent}:`;
         ctx.indent = ctx.indent.substring(2);
       }
       let valueCommentDone = false;
-      const valueStr = stringify6.stringify(value, ctx, () => valueCommentDone = true, () => chompKeep = true);
+      const valueStr = stringify7.stringify(value, ctx, () => valueCommentDone = true, () => chompKeep = true);
       let ws = " ";
       if (keyComment || vsb || vcb) {
         ws = vsb ? "\n" : "";
@@ -1759,7 +1759,7 @@ var require_addPairToJSMap = __commonJS({
     "use strict";
     var log = require_log();
     var merge = require_merge();
-    var stringify6 = require_stringify();
+    var stringify7 = require_stringify();
     var identity = require_identity();
     var toJS = require_toJS();
     function addPairToJSMap(ctx, map, { key, value }) {
@@ -1795,7 +1795,7 @@ var require_addPairToJSMap = __commonJS({
       if (typeof jsKey !== "object")
         return String(jsKey);
       if (identity.isNode(key) && ctx?.doc) {
-        const strCtx = stringify6.createStringifyContext(ctx.doc, {});
+        const strCtx = stringify7.createStringifyContext(ctx.doc, {});
         strCtx.anchors = /* @__PURE__ */ new Set();
         for (const node of ctx.anchors.keys())
           strCtx.anchors.add(node.anchor);
@@ -1862,12 +1862,12 @@ var require_stringifyCollection = __commonJS({
   "node_modules/yaml/dist/stringify/stringifyCollection.js"(exports) {
     "use strict";
     var identity = require_identity();
-    var stringify6 = require_stringify();
+    var stringify7 = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyCollection(collection, ctx, options2) {
       const flow = ctx.inFlow ?? collection.flow;
-      const stringify7 = flow ? stringifyFlowCollection : stringifyBlockCollection;
-      return stringify7(collection, ctx, options2);
+      const stringify8 = flow ? stringifyFlowCollection : stringifyBlockCollection;
+      return stringify8(collection, ctx, options2);
     }
     function stringifyBlockCollection({ comment, items }, ctx, { blockItemPrefix, flowChars, itemIndent, onChompKeep, onComment }) {
       const { indent, options: { commentString } } = ctx;
@@ -1892,7 +1892,7 @@ var require_stringifyCollection = __commonJS({
           }
         }
         chompKeep = false;
-        let str2 = stringify6.stringify(item, itemCtx, () => comment2 = null, () => chompKeep = true);
+        let str2 = stringify7.stringify(item, itemCtx, () => comment2 = null, () => chompKeep = true);
         if (comment2)
           str2 += stringifyComment.lineComment(str2, itemIndent, commentString(comment2));
         if (chompKeep && comment2)
@@ -1959,7 +1959,7 @@ ${indent}${line}` : "\n";
         }
         if (comment)
           reqNewline = true;
-        let str = stringify6.stringify(item, itemCtx, () => comment = null);
+        let str = stringify7.stringify(item, itemCtx, () => comment = null);
         reqNewline || (reqNewline = lines.length > linesAtValue || str.includes("\n"));
         if (i < items.length - 1) {
           str += ",";
@@ -3320,7 +3320,7 @@ var require_stringifyDocument = __commonJS({
   "node_modules/yaml/dist/stringify/stringifyDocument.js"(exports) {
     "use strict";
     var identity = require_identity();
-    var stringify6 = require_stringify();
+    var stringify7 = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyDocument(doc, options2) {
       const lines = [];
@@ -3335,7 +3335,7 @@ var require_stringifyDocument = __commonJS({
       }
       if (hasDirectives)
         lines.push("---");
-      const ctx = stringify6.createStringifyContext(doc, options2);
+      const ctx = stringify7.createStringifyContext(doc, options2);
       const { commentString } = ctx.options;
       if (doc.commentBefore) {
         if (lines.length !== 1)
@@ -3357,7 +3357,7 @@ var require_stringifyDocument = __commonJS({
           contentComment = doc.contents.comment;
         }
         const onChompKeep = contentComment ? void 0 : () => chompKeep = true;
-        let body2 = stringify6.stringify(doc.contents, ctx, () => contentComment = null, onChompKeep);
+        let body2 = stringify7.stringify(doc.contents, ctx, () => contentComment = null, onChompKeep);
         if (contentComment)
           body2 += stringifyComment.lineComment(body2, "", commentString(contentComment));
         if ((body2[0] === "|" || body2[0] === ">") && lines[lines.length - 1] === "---") {
@@ -3365,7 +3365,7 @@ var require_stringifyDocument = __commonJS({
         } else
           lines.push(body2);
       } else {
-        lines.push(stringify6.stringify(doc.contents, ctx));
+        lines.push(stringify7.stringify(doc.contents, ctx));
       }
       if (doc.directives?.docEnd) {
         if (doc.comment) {
@@ -5501,7 +5501,7 @@ var require_cst_scalar = __commonJS({
 var require_cst_stringify = __commonJS({
   "node_modules/yaml/dist/parse/cst-stringify.js"(exports) {
     "use strict";
-    var stringify6 = (cst) => "type" in cst ? stringifyToken(cst) : stringifyItem(cst);
+    var stringify7 = (cst) => "type" in cst ? stringifyToken(cst) : stringifyItem(cst);
     function stringifyToken(token) {
       switch (token.type) {
         case "block-scalar": {
@@ -5554,7 +5554,7 @@ var require_cst_stringify = __commonJS({
         res += stringifyToken(value);
       return res;
     }
-    exports.stringify = stringify6;
+    exports.stringify = stringify7;
   }
 });
 
@@ -6349,15 +6349,15 @@ var require_parser = __commonJS({
     var node_process = __require("process");
     var cst = require_cst();
     var lexer = require_lexer();
-    function includesToken(list2, type) {
-      for (let i = 0; i < list2.length; ++i)
-        if (list2[i].type === type)
+    function includesToken(list3, type) {
+      for (let i = 0; i < list3.length; ++i)
+        if (list3[i].type === type)
           return true;
       return false;
     }
-    function findNonEmptyIndex(list2) {
-      for (let i = 0; i < list2.length; ++i) {
-        switch (list2[i].type) {
+    function findNonEmptyIndex(list3) {
+      for (let i = 0; i < list3.length; ++i) {
+        switch (list3[i].type) {
           case "space":
           case "comment":
           case "newline":
@@ -7265,7 +7265,7 @@ var require_public_api = __commonJS({
       }
       return doc;
     }
-    function parse3(src, reviver, options2) {
+    function parse5(src, reviver, options2) {
       let _reviver = void 0;
       if (typeof reviver === "function") {
         _reviver = reviver;
@@ -7284,7 +7284,7 @@ var require_public_api = __commonJS({
       }
       return doc.toJS(Object.assign({ reviver: _reviver }, options2));
     }
-    function stringify6(value, replacer, options2) {
+    function stringify7(value, replacer, options2) {
       let _replacer = null;
       if (typeof replacer === "function" || Array.isArray(replacer)) {
         _replacer = replacer;
@@ -7306,10 +7306,10 @@ var require_public_api = __commonJS({
         return value.toString(options2);
       return new Document.Document(value, _replacer, options2).toString(options2);
     }
-    exports.parse = parse3;
+    exports.parse = parse5;
     exports.parseAllDocuments = parseAllDocuments;
     exports.parseDocument = parseDocument;
-    exports.stringify = stringify6;
+    exports.stringify = stringify7;
   }
 });
 
@@ -7493,10 +7493,10 @@ var require_code = __commonJS({
     function interpolate(x) {
       return typeof x == "number" || typeof x == "boolean" || x === null ? x : safeStringify(Array.isArray(x) ? x.join(",") : x);
     }
-    function stringify6(x) {
+    function stringify7(x) {
       return new _Code(safeStringify(x));
     }
-    exports.stringify = stringify6;
+    exports.stringify = stringify7;
     function safeStringify(x) {
       return JSON.stringify(x).replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
     }
@@ -11203,7 +11203,7 @@ var require_fast_uri = __commonJS({
         normalizeString(uri, options2);
       } else if (typeof uri === "object") {
         uri = /** @type {T} */
-        parse3(serialize(uri, options2), options2);
+        parse5(serialize(uri, options2), options2);
       }
       return uri;
     }
@@ -11246,8 +11246,8 @@ var require_fast_uri = __commonJS({
     function resolveComponent(base2, relative, options2, skipNormalization) {
       const target2 = {};
       if (!skipNormalization) {
-        base2 = parse3(serialize(base2, options2), options2);
-        relative = parse3(serialize(relative, options2), options2);
+        base2 = parse5(serialize(base2, options2), options2);
+        relative = parse5(serialize(relative, options2), options2);
       }
       options2 = options2 || {};
       if (!options2.tolerant && relative.scheme) {
@@ -11565,7 +11565,7 @@ var require_fast_uri = __commonJS({
       }
       return { parsed: parsed2, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme };
     }
-    function parse3(uri, opts) {
+    function parse5(uri, opts) {
       return parseWithStatus(uri, opts).parsed;
     }
     function normalizeString(uri, opts) {
@@ -11602,7 +11602,7 @@ var require_fast_uri = __commonJS({
       resolveComponent,
       equal,
       serialize,
-      parse: parse3
+      parse: parse5
     };
     module.exports = fastUri;
     module.exports.default = fastUri;
@@ -14271,23 +14271,30 @@ var require_ajv = __commonJS({
 });
 
 // src/cli.ts
-var import_yaml7 = __toESM(require_dist(), 1);
+var import_yaml9 = __toESM(require_dist(), 1);
 import { execFileSync as execFileSync3 } from "node:child_process";
-import { existsSync as existsSync9, mkdirSync as mkdirSync8, mkdtempSync, renameSync, rmSync as rmSync3, writeFileSync as writeFileSync9, readFileSync as readFileSync10 } from "node:fs";
-import { join as join12, resolve as resolve3 } from "node:path";
-import { parseArgs as parseArgs8 } from "node:util";
+import { existsSync as existsSync11, mkdirSync as mkdirSync8, mkdtempSync, renameSync, rmSync as rmSync3, writeFileSync as writeFileSync11, readFileSync as readFileSync13 } from "node:fs";
+import { join as join14, resolve as resolve3 } from "node:path";
+import { parseArgs as parseArgs9 } from "node:util";
 
-// src/cases.ts
-var import_yaml3 = __toESM(require_dist(), 1);
-import { copyFileSync, cpSync, existsSync as existsSync6, mkdirSync as mkdirSync6, readdirSync as readdirSync5, readFileSync as readFileSync7, writeFileSync as writeFileSync7 } from "node:fs";
-import { userInfo } from "node:os";
-import { extname, join as join9 } from "node:path";
-import { parseArgs as parseArgs3 } from "node:util";
+// src/agents.ts
+import { existsSync as existsSync2, readFileSync as readFileSync2, writeFileSync as writeFileSync2 } from "node:fs";
+import { tmpdir } from "node:os";
+import { join as join2 } from "node:path";
 
-// src/ask.ts
-import { mkdirSync as mkdirSync4, writeFileSync as writeFileSync4 } from "node:fs";
-import { join as join6 } from "node:path";
-import { parseArgs } from "node:util";
+// src/schemas/agents.json
+var agents_default = {
+  schema_version: 1,
+  common: ["Revisi\xF3n", "Confianza", "Falt\xF3"],
+  agents: {
+    "attack-investigator": ["Patr\xF3n", "Estado", "Ventana real", "Marcador", "Datos expuestos", "Cuentas", "Impacto en clientes", "Vulnerabilidad probable"],
+    "logs-investigator": ["Muestras", "Dependencias se\xF1aladas", "Consultas"],
+    "traces-investigator": ["Inicio de degradaci\xF3n", "Traza ejemplo", "Llamada saliente culpable", "Despliegues en la ventana"],
+    "infra-investigator": ["Problemas abiertos", "Hallazgo de infra"],
+    "code-correlator": ["Repo/versi\xF3n", "Lenguaje", "Frame clave", "Mecanismo", "Cambios recientes relevantes"],
+    "solution-proposer": ["Tipo", "Mecanismo", "Mitigaci\xF3n inmediata", "Soluci\xF3n definitiva", "Riesgo", "Rollback", "Verificaci\xF3n"]
+  }
+};
 
 // src/home.ts
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -14330,10 +14337,68 @@ function teamFile(name2 = readConfig().team, dir = orgDir()) {
   return join(dir, "teams", `${name2}.yaml`);
 }
 
+// src/agents.ts
+var agentContracts = agents_default.agents;
+var commonLabels = agents_default.common;
+var plain = (text2) => text2.replace(/\*\*/g, "").replace(/^\s*[-#>]+\s*/, "").trim();
+function readReport(text2, labels) {
+  const found = {};
+  let current = "";
+  for (const line of text2.split("\n")) {
+    const clean = plain(line);
+    const label = labels.find((l) => new RegExp(`(^|\\| )${l.replace(/[/()]/g, "\\$&")}( \\([^)]*\\))?:`).test(clean));
+    if (label) {
+      current = label;
+      found[label] = clean.slice(clean.indexOf(":", clean.indexOf(label)) + 1).trim();
+    } else if (current && clean && !clean.startsWith("```")) found[current] = `${found[current]} ${clean}`.trim();
+  }
+  return found;
+}
+function checkReport(agent, text2) {
+  const own = agentContracts[agent];
+  if (!own) throw new UserError(`No hay un contrato para '${agent}'. Agentes: ${Object.keys(agentContracts).join(", ")}`);
+  const labels = [...own, ...commonLabels];
+  const report = readReport(text2, labels);
+  const errors = labels.filter((l) => !report[l]).map((l) => `Falta la l\xEDnea "${l}: ..."`);
+  const { Revisi\u00F3n: reviewed2, Confianza: confidence, Falt\u00F3: missing } = report;
+  if (reviewed2 && !/^(completa|parcial|no disponible)/i.test(reviewed2)) errors.push("Revisi\xF3n: usa completa, parcial o no disponible");
+  if (confidence && !/^(alta|media|baja)/i.test(confidence)) errors.push("Confianza: usa alta, media o baja");
+  if (/^(media|baja)[.\s]*$/i.test(confidence ?? "")) errors.push("Confianza: si no es alta, agrega el motivo despu\xE9s de un guion");
+  if (/^(parcial|no disponible)/i.test(reviewed2 ?? "") && /^nada\b/i.test(missing ?? "")) errors.push("Falt\xF3: la revisi\xF3n no fue completa, di qu\xE9 falt\xF3 y por qu\xE9");
+  return errors;
+}
+function agentHook(event) {
+  const agent = event.agent_type?.split(":").at(-1) ?? "";
+  const handed = event.tool_input?.message;
+  const text2 = handed ?? event.last_assistant_message ?? "";
+  if (!agentContracts[agent] || !event.agent_id || !text2) return "";
+  const transcript = event.agent_transcript_path;
+  if (!handed && transcript && existsSync2(transcript) && readFileSync2(transcript, "utf8").includes('"SubagentHandback"')) return "";
+  const retried = join2(tmpdir(), `ops-agente-${event.agent_id.replace(/\W/g, "")}`);
+  const errors = checkReport(agent, text2);
+  if (!errors.length || existsSync2(retried)) return "";
+  writeFileSync2(retried, "", { mode: 384 });
+  const reason = `Tu respuesta no cumple el formato. Entr\xE9gala completa otra vez, sin repetir consultas:
+${errors.map((e) => `- ${e}`).join("\n")}`;
+  return JSON.stringify(handed ? { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } } : { decision: "block", reason });
+}
+
+// src/cases.ts
+var import_yaml4 = __toESM(require_dist(), 1);
+import { copyFileSync, cpSync, existsSync as existsSync8, mkdirSync as mkdirSync6, readdirSync as readdirSync6, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
+import { userInfo } from "node:os";
+import { extname, join as join11 } from "node:path";
+import { parseArgs as parseArgs3 } from "node:util";
+
+// src/ask.ts
+import { mkdirSync as mkdirSync4, writeFileSync as writeFileSync5 } from "node:fs";
+import { join as join8 } from "node:path";
+import { parseArgs } from "node:util";
+
 // src/manifest.ts
 var import_yaml = __toESM(require_dist(), 1);
-import { readFileSync as readFileSync2 } from "node:fs";
-import { join as join2 } from "node:path";
+import { readFileSync as readFileSync3 } from "node:fs";
+import { join as join3 } from "node:path";
 function prune(value) {
   if (Array.isArray(value)) {
     const items = value.map(prune).filter((v) => v !== void 0);
@@ -14347,12 +14412,12 @@ function prune(value) {
 }
 function load(file3) {
   try {
-    return prune((0, import_yaml.parse)(readFileSync2(file3, "utf8"))) ?? {};
+    return prune((0, import_yaml.parse)(readFileSync3(file3, "utf8"))) ?? {};
   } catch (error) {
     throw new UserError(`No se pudo leer ${file3}: ${error.message}`);
   }
 }
-var loadOrg = (dir = orgDir()) => load(join2(dir, "org.yaml"));
+var loadOrg = (dir = orgDir()) => load(join3(dir, "org.yaml"));
 var loadTeam = (name2, dir = orgDir()) => load(teamFile(name2, dir));
 function resolveService(service, team2, org2) {
   const pattern = org2.modules.telemetry.config.service_pattern;
@@ -14367,9 +14432,9 @@ function resolveService(service, team2, org2) {
 }
 function target(name2, team2, org2) {
   const suffix = org2.naming?.workload_suffix ?? "";
-  const plain = suffix && name2.endsWith(suffix) ? name2.slice(0, -suffix.length) : name2;
-  const own = team2.services.find((s) => s.name === plain || s.workload === name2);
-  const service = resolveService(own ?? { name: plain }, team2, org2);
+  const plain2 = suffix && name2.endsWith(suffix) ? name2.slice(0, -suffix.length) : name2;
+  const own = team2.services.find((s) => s.name === plain2 || s.workload === name2);
+  const service = resolveService(own ?? { name: plain2 }, team2, org2);
   const { workload, telemetry_service } = service;
   return { ...service, workloads: own ? [workload] : [.../* @__PURE__ */ new Set([name2, workload])], targets: own ? [telemetry_service ?? workload] : [.../* @__PURE__ */ new Set([name2, telemetry_service ?? workload])] };
 }
@@ -14425,7 +14490,7 @@ function maskRows(rows, columns2) {
 }
 
 // src/modules.ts
-import { join as join5 } from "node:path";
+import { join as join6 } from "node:path";
 
 // src/code/azure-devops.ts
 import { execFile } from "node:child_process";
@@ -14544,8 +14609,8 @@ var javaSpring = {
 
 // src/telemetry/cache.ts
 import { createHash as createHash2 } from "node:crypto";
-import { existsSync as existsSync2, mkdirSync as mkdirSync2, readdirSync as readdirSync2, readFileSync as readFileSync3, rmSync, statSync, writeFileSync as writeFileSync2 } from "node:fs";
-import { join as join3 } from "node:path";
+import { existsSync as existsSync3, mkdirSync as mkdirSync2, readdirSync as readdirSync2, readFileSync as readFileSync4, rmSync, statSync, writeFileSync as writeFileSync3 } from "node:fs";
+import { join as join4 } from "node:path";
 
 // src/telemetry/port.ts
 var statuses = { total: "number", base: "number", ok: "number", s4xx: "number", s5xx: "number", ips: "number" };
@@ -14638,14 +14703,14 @@ function cached(inner, dir, now2 = Date.now) {
     async run(operation, query) {
       const { current, columns: columns2 } = operations[operation];
       if (current || operation === "affected" || Date.parse(query.to) > now2() - settled) return inner.run(operation, query);
-      const file3 = join3(dir, `${createHash2("sha256").update(JSON.stringify([operation, query])).digest("hex").slice(0, 24)}.json`);
-      if (existsSync2(file3)) return { ...JSON.parse(readFileSync3(file3, "utf8")), scanned_gb: 0 };
+      const file3 = join4(dir, `${createHash2("sha256").update(JSON.stringify([operation, query])).digest("hex").slice(0, 24)}.json`);
+      if (existsSync3(file3)) return { ...JSON.parse(readFileSync4(file3, "utf8")), scanned_gb: 0 };
       const result = await inner.run(operation, query);
       if (result.incomplete) return result;
       mkdirSync2(dir, { recursive: true, mode: 448 });
-      for (const old of readdirSync2(dir).map((f) => join3(dir, f))) if (now2() - statSync(old).mtimeMs > lifetime) rmSync(old, { force: true });
+      for (const old of readdirSync2(dir).map((f) => join4(dir, f))) if (now2() - statSync(old).mtimeMs > lifetime) rmSync(old, { force: true });
       const safe = { ...result, rows: maskRows(result.rows, columns2) };
-      writeFileSync2(file3, JSON.stringify(safe), { mode: 384 });
+      writeFileSync3(file3, JSON.stringify(safe), { mode: 384 });
       return safe;
     }
   };
@@ -14962,8 +15027,8 @@ function dynatrace(config, security, exec = promisify2(execFile2)) {
 
 // src/telemetry/recorded.ts
 import { createHash as createHash3 } from "node:crypto";
-import { existsSync as existsSync3, mkdirSync as mkdirSync3, readdirSync as readdirSync3, readFileSync as readFileSync4, writeFileSync as writeFileSync3 } from "node:fs";
-import { join as join4 } from "node:path";
+import { existsSync as existsSync4, mkdirSync as mkdirSync3, readdirSync as readdirSync3, readFileSync as readFileSync5, writeFileSync as writeFileSync4 } from "node:fs";
+import { join as join5 } from "node:path";
 var params = ["route", "client", "text", "trace", "endpoint", "owner", "filter", "success"];
 var span = (w) => Date.parse(w.to) - Date.parse(w.from);
 var overlap = (a, b) => Math.min(Date.parse(a.to), Date.parse(b.to)) - Math.max(Date.parse(a.from), Date.parse(b.from));
@@ -14974,7 +15039,7 @@ function recorder(inner, dir) {
   const save = (recording) => {
     mkdirSync3(dir, { recursive: true });
     const id = createHash3("sha256").update(JSON.stringify([recording.operation, recording.key, recording.window, recording.workloads])).digest("hex").slice(0, 10);
-    writeFileSync3(join4(dir, `${recording.operation}-${id}.json`), JSON.stringify(recording, null, 1), { mode: 384 });
+    writeFileSync4(join5(dir, `${recording.operation}-${id}.json`), JSON.stringify(recording, null, 1), { mode: 384 });
     return recording.result;
   };
   return {
@@ -14990,8 +15055,8 @@ function recorder(inner, dir) {
   };
 }
 function recorded(dir) {
-  if (!existsSync3(dir)) throw new UserError(`No hay grabaciones en ${dir}`);
-  const all = readdirSync3(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync4(join4(dir, f), "utf8")));
+  if (!existsSync4(dir)) throw new UserError(`No hay grabaciones en ${dir}`);
+  const all = readdirSync3(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync5(join5(dir, f), "utf8")));
   const find = (operation, key, wanted, workloads = []) => {
     const [best] = all.filter((r) => r.operation === operation && JSON.stringify(r.key) === JSON.stringify(key) && (!r.workloads?.length || workloads.every((w) => r.workloads.includes(w)))).map((r) => ({ ...r, shared: overlap(r.window, wanted) })).filter((r) => r.shared >= span(wanted) / 2).sort((a, b) => b.shared - a.shared || span(a.window) - span(b.window));
     if (!best) throw new UserError(`Este caso no tiene grabado '${operation}' con esos datos. Decl\xE1ralo como no medido`);
@@ -15012,13 +15077,13 @@ var telemetryModules = { dynatrace };
 var codeModules = { "azure-devops": azureDevops };
 var access = { dynatrace: dynatraceAccess, "azure-devops": azureDevopsAccess };
 var languages = { "java-spring": javaSpring };
-var caseDir = (name2) => join5(orgDir(), "cases", slug(name2, "el caso"), "operations");
+var caseDir = (name2) => join6(orgDir(), "cases", slug(name2, "el caso"), "operations");
 function telemetry(org2) {
   const { OPS_COPILOT_CASE: replay, OPS_COPILOT_RECORD: record2 } = process.env;
   if (replay) return recorded(caseDir(replay));
   const { name: name2, config } = org2.modules.telemetry;
   const live = telemetryModules[name2](config, org2.security ?? {});
-  return record2 ? recorder(live, caseDir(record2)) : cached(live, join5(home, "cache", org2.org));
+  return record2 ? recorder(live, caseDir(record2)) : cached(live, join6(home, "cache", org2.org));
 }
 function code(org2) {
   if (!org2.modules.code) throw new UserError("La organizaci\xF3n no tiene m\xF3dulo de c\xF3digo. Declara que no se pudo revisar el c\xF3digo");
@@ -15026,1492 +15091,11 @@ function code(org2) {
 }
 var language = (stack) => languages[stack ?? ""] ?? generic;
 
-// src/ask.ts
-var day = 864e5;
-function hours(text2) {
-  const [, amount, unit] = /^(\d+)([mhd])$/.exec(text2) ?? [];
-  if (!amount) throw new UserError(`Duraci\xF3n no v\xE1lida: ${text2}`);
-  return Number(amount) * { m: 1 / 60, h: 1, d: 24 }[unit];
-}
-function readWindow(from, to, max) {
-  const zoned = /(Z|[+-]\d{2}:\d{2})$/;
-  const [start, end] = [from, to].map((t) => t && zoned.test(t) ? Date.parse(t) : NaN);
-  if (!(start < end)) throw new UserError("Indica --from y --to en ISO-8601 con zona horaria");
-  if (max && end - start > hours(max) * 36e5) throw new UserError(`La ventana supera el m\xE1ximo de ${max}. Div\xEDdela en tramos`);
-  return { from: new Date(start).toISOString(), to: new Date(end).toISOString() };
-}
-var shift = ({ from, to }, days) => ({
-  from: new Date(Date.parse(from) - days * day).toISOString(),
-  to: new Date(Date.parse(to) - days * day).toISOString()
-});
-function local(time, timeZone) {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "longOffset" }).formatToParts(new Date(time));
-  const p = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}${p.timeZoneName.slice(3) || "Z"}`;
-}
-function csv(rows, columns2) {
-  const cell = (value) => {
-    if (value === null || value === void 0) return "";
-    if (typeof value === "number") return String(Math.round(value * 100) / 100);
-    const text2 = typeof value === "object" ? JSON.stringify(value) : String(value);
-    return /[",\n\r]/.test(text2) ? `"${text2.replaceAll('"', '""')}"` : text2;
-  };
-  return [columns2, ...rows.map((r) => columns2.map((c) => r[c]))].map((line) => line.map(cell).join(",")).join("\n");
-}
-function setting() {
-  const org2 = loadOrg();
-  const team2 = loadTeam();
-  return { org: org2, team: team2, budgets: { ...org2.budgets, ...team2.budgets } };
-}
-function help(org2) {
-  const source = telemetry(org2);
-  const lines = Object.entries(operations).map(([name2, { about, needs = [], accepts = [], compares }]) => {
-    const flags2 = [...needs.map((p) => `--${p}`), ...accepts.map((p) => `[--${p}]`), ...compares ? ["[--days 1]"] : []];
-    return `${name2} ${flags2.join(" ")}: ${about}${source.supports(name2) ? "" : " NO DISPONIBLE en esta organizaci\xF3n."}`;
-  });
-  const current = Object.entries(operations).filter(([, o]) => o.current).map(([name2]) => name2).join(", ");
-  return `Todas llevan --from y --to en ISO-8601 con zona horaria, salvo las de estado actual: ${current}. --services acepta varios nombres separados por coma. --days elige la l\xEDnea base: 1 o 7 d\xEDas antes.
-${lines.join("\n")}
-raw --query <consulta> [--out archivo.csv]: Consulta libre de solo lectura, en ${source.language}. La ventana y el tope los pone el sistema. \xDAsala solo si ninguna operaci\xF3n sirve. Con --out guarda los datos sin enmascarar en ese archivo local y solo muestra el n\xFAmero de filas.`;
-}
-async function measure(source, { org: org2, team: team2, budgets }, operation, { services, ...params2 }, window2, days = 1) {
-  const { columns: columns2 } = operations[operation];
-  const targets = (services ?? "").split(",").filter(Boolean).map((name2) => target(name2.trim(), team2, org2));
-  const query = {
-    ...window2,
-    ...params2,
-    base: shift(window2, days),
-    gb: budgets.scan_limit_gb,
-    workloads: targets.flatMap((t) => t.workloads),
-    targets: targets.flatMap((t) => t.targets),
-    security: org2.security ?? {}
-  };
-  const result = await source.run(operation, query);
-  const rows = maskRows(cast(result.rows, columns2), columns2).map((row) => present(row, columns2, org2.timezone));
-  return { rows, result, targets, window: result.window ?? window2, scanned_gb: result.scanned_gb, incomplete: result.incomplete };
-}
-async function ask(args) {
-  const option = { type: "string" };
-  const { values, positionals: [operation] } = parseArgs({
-    args,
-    allowPositionals: true,
-    options: { from: option, to: option, services: option, service: option, route: option, client: option, text: option, trace: option, endpoint: option, owner: option, filter: option, success: option, days: { type: "string", default: "1" }, query: option, out: option }
-  });
-  values.services ??= values.service;
-  const { org: org2, team: team2, budgets } = setting();
-  if (!operation || operation === "list") return help(org2);
-  const source = telemetry(org2);
-  const head = (result2, rows2, window3) => `ventana: ${local(window3.from, org2.timezone)} a ${local(window3.to, org2.timezone)} | filas: ${rows2} | GB: ${result2.scanned_gb.toFixed(1)}${result2.incomplete ? " | INCOMPLETA: lleg\xF3 al tope de escaneo, acorta la ventana" : ""}`;
-  if (operation === "raw") {
-    if (!values.query) throw new UserError("Indica --query");
-    const window3 = readWindow(values.from, values.to, budgets.max_window);
-    const result2 = await source.raw(values.query, window3, budgets.scan_limit_gb, values.out ? 1e5 : 200);
-    const columns3 = [...new Set(result2.rows.flatMap(Object.keys))];
-    if (!values.out) return `${head(result2, result2.rows.length, result2.window ?? window3)}
-${csv(maskRows(result2.rows), columns3)}`;
-    writeFileSync4(values.out, `${csv(result2.rows, columns3)}
-`, { mode: 384, flag: "wx" });
-    return `${head(result2, result2.rows.length, result2.window ?? window3)}
-guardado en ${values.out}`;
-  }
-  const spec = operations[operation];
-  if (!spec) throw new UserError(`No existe la operaci\xF3n '${operation}'. Ejecuta telemetry list`);
-  const missing = spec.needs?.filter((p) => !values[p]);
-  if (missing?.length) throw new UserError(`Falta ${missing.map((p) => `--${p}`).join(", ")}`);
-  const extra = ["services", "route", "client", "text", "trace", "endpoint", "owner", "filter", "success"].filter((p) => values[p] && !spec.needs?.includes(p) && !spec.accepts?.includes(p));
-  if (extra.length) throw new UserError(`${operation} no usa ${extra.map((p) => `--${p}`).join(", ")}`);
-  const { route, client, text: text2, trace, endpoint, owner, filter, success } = values;
-  if (success && text2?.includes(success)) throw new UserError("--success y --text no pueden ser el mismo texto: elige uno que solo salga en el error");
-  if (values.out && operation !== "affected") throw new UserError("--out solo sirve con raw y affected");
-  if (!source.supports(operation)) throw new UserError(`La telemetr\xEDa de esta organizaci\xF3n no ofrece '${operation}'. Declara que no se pudo medir`);
-  if (!/^[1-9]\d?$/.test(values.days)) throw new UserError("--days debe ser un n\xFAmero de d\xEDas");
-  const recent = spec.current && !values.from && !values.to;
-  const window2 = recent ? { from: new Date(Date.now() - day / 24).toISOString(), to: (/* @__PURE__ */ new Date()).toISOString() } : readWindow(values.from, values.to, spec.free ? void 0 : budgets.max_window);
-  const params2 = { services: values.services, route, client, text: text2, trace, endpoint, owner, filter, success };
-  const { rows, result, targets, window: measured } = await measure(source, { org: org2, team: team2, budgets }, operation, params2, window2, Number(values.days));
-  if (operation === "affected") return people(segments(cast(result.rows, spec.columns)), org2.timezone, (count) => head(result, count, measured), values.out);
-  const columns2 = Object.keys(spec.columns);
-  const summary = head(result, rows.length, measured);
-  const lines = [spec.current ? summary.replace(/^ventana: [^|]+/, "estado actual, no el de la ventana ") : summary, csv(rows, columns2)];
-  if (operation === "log-samples") {
-    const { name: name2, confidence, frames } = language(targets[0].stack);
-    const own = result.rows.flatMap((r) => frames(String(r.content)));
-    const unique = [...new Map(own.map((f) => [`${f.path}:${f.line}`, f])).values()].slice(0, 10);
-    if (unique.length) lines.push(`c\xF3digo propio en el stacktrace (m\xF3dulo ${name2}, confianza ${confidence}):`, csv(unique, ["symbol", "path", "line"]));
-  }
-  return lines.join("\n");
-}
-function tally(rows) {
-  return Object.entries(Object.groupBy(rows, (r) => r.state)).map(([state, group]) => ({ state, people: state === "sin identificar" ? "" : group.length, attempts: group.reduce((n2, r) => n2 + Number(r.total), 0) }));
-}
-function people(rows, zone, head, out) {
-  const states = Object.entries(Object.groupBy(rows, (r) => r.state));
-  const lines = [head(rows.length), csv(tally(rows), ["state", "people", "attempts"])];
-  if (out) {
-    const columns2 = { ...operations.affected.columns, state: "exact" };
-    mkdirSync4(out, { mode: 448 });
-    for (const [state, group] of states) {
-      const file3 = join6(out, `${state.replaceAll(" ", "_").replace("\xF3", "o")}.csv`);
-      writeFileSync4(file3, `${csv(group.map((r) => present(r, columns2, zone)), ["person", "state", "total", "first", "last", "later", "done"])}
-`, { mode: 384, flag: "wx" });
-      lines.push(`guardado en ${file3}`);
-    }
-  }
-  return lines.join("\n");
-}
-var present = (row, columns2, zone) => Object.fromEntries(Object.entries(row).map(([name2, value]) => [name2, columns2[name2] === "time" && value ? local(String(value), zone) : typeof value === "string" ? value.slice(0, 3e3) : value]));
-
-// src/diagram.ts
-var [width, height, gap, rowGap, left, top] = [184, 104, 160, 48, 40, 40];
-var ink = "#2d3142";
-var muted = "#4f5d75";
-var accent = "#bf4520";
-var paper = "#f5f5f5";
-var looks = {
-  origen: { fill: "rgba(191,69,32,0.08)", stroke: accent, text: accent, label: "Origen" },
-  atacante: { fill: "rgba(45,49,66,0.10)", stroke: ink, text: ink, label: "Atacante" },
-  afectado: { fill: "#ffffff", stroke: ink, text: ink, label: "Afectado" },
-  sano: { fill: "rgba(45,49,66,0.03)", stroke: "rgba(45,49,66,0.30)", text: muted, label: "Sin falla" }
-};
-var escape2 = (text2) => text2.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-function wrap(text2, size, max) {
-  const lines = text2.split(/(?<=[\s\-_/])|(?<=\.)(?=[a-z])|(?<=[a-z])(?=[A-Z])/).flatMap((part) => part.match(new RegExp(`.{1,${size}}`, "g")) ?? []).reduce((all, part) => {
-    if (all.length && (all.at(-1) + part).trimEnd().length <= size) all[all.length - 1] += part;
-    else all.push(part);
-    return all;
-  }, []).map((l) => l.trim()).filter(Boolean);
-  if (lines.length <= max) return lines;
-  return [...lines.slice(0, max - 1), `${lines[max - 1].slice(0, size - 1).trimEnd()}\u2026`];
-}
-function readSpec(text2) {
-  const lines = text2.split("\n").map((l) => l.trim()).filter(Boolean);
-  const field2 = (name2) => lines.find((l) => l.startsWith(`${name2}:`))?.slice(name2.length + 1).trim().replace(/^"(.*)"$/, "$1") || (() => {
-    throw new UserError(`Falta ${name2}`);
-  })();
-  const rows = lines.filter((l) => l.includes("|")).map((l) => l.replace(/^- /, "").split("|").map((c) => c.trim()));
-  const link2 = /^(\S+) (->|\.\.>) (\S+)$/;
-  const nodes = rows.filter(([first]) => !link2.test(first)).map(([id, name2, kind, detail, role]) => ({ id, name: name2, kind, detail, role: role || "afectado" }));
-  const edges = [...rows, ...lines.filter((l) => !l.includes("|")).map((l) => [l.replace(/^- /, "")])].flatMap(([first, label]) => {
-    const found = link2.exec(first);
-    return found ? [{ from: found[1], to: found[3], label, probable: found[2] === "..>" }] : [];
-  });
-  const type = field2("type");
-  if (type !== "falla" && type !== "ataque") throw new UserError("type es falla o ataque");
-  const fields = { type, title: field2("title"), window: field2("window"), cause: field2("cause"), confidence: field2("confidence") };
-  if (!nodes.length && !edges.length) return { ...fields, origin: field2("origin"), nodes, edges };
-  if (nodes.length < 2 || nodes.length > 9) throw new UserError("Van de 2 a 9 nodos: id | nombre | clase | detalle | rol");
-  if (!edges.length || edges.length > 12) throw new UserError("Van de 1 a 12 flechas: a -> b | etiqueta");
-  const ids = new Set(nodes.map((n2) => n2.id));
-  if (ids.size !== nodes.length) throw new UserError("Hay ids de nodo repetidos");
-  for (const n2 of nodes) if (!n2.id || !n2.name || !n2.kind || !looks[n2.role]) throw new UserError(`Nodo incompleto o con un rol desconocido: ${Object.values(n2).join(" | ")}. Roles: ${Object.keys(looks).join(", ")}`);
-  for (const e of edges) if (!ids.has(e.from) || !ids.has(e.to) || e.from === e.to) throw new UserError(`La flecha ${e.from} a ${e.to} no une dos nodos`);
-  if (nodes.some((n2) => n2.role === "origen" && /^atacante$/i.test(n2.kind))) throw new UserError("El atacante lleva el rol atacante. El rol origen es para el servicio o la ruta atacada");
-  if (nodes.filter((n2) => n2.role === "origen").length !== 1) throw new UserError("Marca un solo nodo con el rol origen");
-  return { ...fields, origin: nodes.find((n2) => n2.role === "origen").name, nodes, edges };
-}
-function columns({ nodes, edges }) {
-  const column = new Map(nodes.map((n2) => [n2.id, 0]));
-  const visiting = /* @__PURE__ */ new Set();
-  const walk = (id, depth) => {
-    if (visiting.has(id) || depth && depth <= column.get(id)) return;
-    column.set(id, Math.max(depth, column.get(id)));
-    visiting.add(id);
-    for (const e of edges) if (e.from === id) walk(e.to, depth + 1);
-    visiting.delete(id);
-  };
-  const roots = nodes.filter((n2) => !edges.some((e) => e.to === n2.id));
-  for (const n2 of roots.length ? roots : [nodes[0]]) walk(n2.id, 0);
-  return column;
-}
-function draw(spec) {
-  const column = columns(spec);
-  const count = Math.max(...column.values()) + 1;
-  const stacks = Array.from({ length: count }, (_, c) => spec.nodes.filter((n2) => column.get(n2.id) === c));
-  const tallest = Math.max(...stacks.map((s) => s.length));
-  const area = tallest * height + (tallest - 1) * rowGap;
-  const place = new Map(stacks.flatMap((stack, c) => stack.map((n2, i) => [n2.id, { x: left + c * (width + gap), y: top + (area - stack.length * height - (stack.length - 1) * rowGap) / 2 + i * (height + rowGap) }])));
-  const near = (e) => column.get(e.to) - column.get(e.from) === 1;
-  const port = (list2, e, side) => {
-    const other = side === "from" ? "to" : "from";
-    const sorted = [...list2].sort((a, b) => place.get(a[other]).y - place.get(b[other]).y);
-    return place.get(e[side]).y + height * (sorted.indexOf(e) + 1) / (sorted.length + 1);
-  };
-  const out = (id) => spec.edges.filter((e) => e.from === id && near(e));
-  const into = (id) => spec.edges.filter((e) => e.to === id && near(e));
-  const far = spec.edges.filter((e) => !near(e));
-  const [paths, labels] = [[], []];
-  for (const e of spec.edges) {
-    const [a, b] = [place.get(e.from), place.get(e.to)];
-    const focal = [e.from, e.to].some((id) => spec.nodes.find((n2) => n2.id === id).role === "origen");
-    const color = focal ? accent : muted;
-    let path;
-    let at3;
-    if (near(e)) {
-      const [x1, x2] = [a.x + width, b.x];
-      let [y1, y2] = [port(out(e.from), e, "from"), port(into(e.to), e, "to")];
-      if (Math.abs(y1 - y2) < 20 && (out(e.from).length === 1 || into(e.to).length === 1)) out(e.from).length === 1 ? y1 = y2 : y2 = y1;
-      const fans = out(e.from).length > 1;
-      const siblings = fans ? out(e.from) : into(e.to);
-      const mid = fans ? x1 + 16 + siblings.indexOf(e) * 6 : x2 - 24 - siblings.indexOf(e) * 6;
-      const turn = y2 > y1 ? 8 : -8;
-      path = y1 === y2 ? `M ${x1},${y1} H ${x2}` : `M ${x1},${y1} H ${mid - 8} Q ${mid},${y1} ${mid},${y1 + turn} V ${y2 - turn} Q ${mid},${y2} ${mid + 8},${y2} H ${x2}`;
-      at3 = y1 === y2 ? { x: (x1 + x2) / 2 - 4, y: y1 } : fans ? { x: (mid + x2) / 2, y: y2 } : { x: (x1 + mid) / 2, y: y1 };
-    } else {
-      const lane = top + area + 40 + far.indexOf(e) * 36;
-      const [x1, x2] = [a.x + width / 2 + 12 + far.indexOf(e) * 8, b.x + width / 2 - 12 - far.indexOf(e) * 8];
-      const turn = x2 > x1 ? 8 : -8;
-      path = `M ${x1},${a.y + height} V ${lane - 8} Q ${x1},${lane} ${x1 + turn},${lane} H ${x2 - turn} Q ${x2},${lane} ${x2},${lane - 8} V ${b.y + height}`;
-      at3 = { x: (x1 + x2) / 2, y: lane };
-    }
-    paths.push(`<path d="${path}" fill="none" stroke="${color}" stroke-width="${focal ? 1.4 : 1.2}"${e.probable ? ' stroke-dasharray="4,3"' : ""} marker-end="url(#${focal ? "arrow-accent" : "arrow"})"/>`);
-    if (!e.label) continue;
-    const lines = wrap(e.label, 21, 2);
-    const wide = Math.max(...lines.map((l) => l.length)) * 5.4 + 8;
-    const base2 = at3.y - 6 - (lines.length - 1) * 11;
-    labels.push(`<rect x="${at3.x - wide / 2}" y="${base2 - 9}" width="${wide}" height="${lines.length * 11 + 1}" rx="2" fill="${paper}"/>${lines.map((l, n2) => `<text x="${at3.x}" y="${base2 + n2 * 11}" fill="${color}" font-size="8.5" font-family="var(--font-mono)" text-anchor="middle">${escape2(l)}</text>`).join("")}`);
-  }
-  const boxes = spec.nodes.map((n2) => {
-    const { x, y } = place.get(n2.id);
-    const look = looks[n2.role ?? "afectado"];
-    const [name2, detail] = [wrap(n2.name, 24, 2), n2.detail ? wrap(n2.detail, 30, 2) : []];
-    const [kind2] = wrap(n2.kind.toUpperCase(), 26, 1);
-    return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="6" fill="${paper}"/><rect x="${x}" y="${y}" width="${width}" height="${height}" rx="6" fill="${look.fill}" stroke="${look.stroke}" stroke-width="1"/>
-<text x="${x + 12}" y="${y + 18}" fill="${look.text}" font-size="7.5" font-family="var(--font-mono)" letter-spacing="0.08em">${escape2(kind2)}</text>
-${name2.map((l, i) => `<text x="${x + 12}" y="${y + 38 + i * 15}" fill="${ink}" font-size="12" font-weight="600" font-family="var(--font-sans)">${escape2(l)}</text>`).join("")}
-${detail.map((l, i) => `<text x="${x + 12}" y="${y + height - 12 - (detail.length - 1 - i) * 12}" fill="${muted}" font-size="8.5" font-family="var(--font-mono)">${escape2(l)}</text>`).join("")}`;
-  });
-  const wideEnough = Math.max(720, left * 2 + count * width + (count - 1) * gap);
-  const line = top + area + 32 + (far.length ? far.length * 36 + 12 : 0);
-  const used = Object.keys(looks).filter((r) => spec.nodes.some((n2) => (n2.role ?? "afectado") === r));
-  const legend = used.map((r, i) => `<rect x="${left + i * 120}" y="${line + 16}" width="14" height="10" rx="2" fill="${looks[r].fill}" stroke="${looks[r].stroke}"/><text x="${left + 20 + i * 120}" y="${line + 24}" fill="${muted}" font-size="8.5" font-family="var(--font-sans)">${looks[r].label}</text>`);
-  if (spec.edges.some((e) => e.probable)) legend.push(`<path d="M ${left + used.length * 120},${line + 21} h 28" fill="none" stroke="${muted}" stroke-dasharray="4,3" marker-end="url(#arrow)"/><text x="${left + 36 + used.length * 120}" y="${line + 24}" fill="${muted}" font-size="8.5" font-family="var(--font-sans)">Probable, sin confirmar</text>`);
-  const marker = (id, color) => `<marker id="${id}" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="${color}"/></marker>`;
-  const kind = spec.type === "ataque" ? "Ataque" : "Falla productiva";
-  return maskSecrets(`<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escape2(spec.title)}</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --font-sans: 'Geist', system-ui, sans-serif; --font-serif: 'Instrument Serif', Georgia, serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
-body { font-family: var(--font-sans); background: ${paper}; color: ${ink}; padding: 3rem 2rem; }
-.frame { max-width: ${wideEnough}px; margin: 0 auto; }
-.eyebrow { font: 500 0.66rem var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: ${muted}; margin-bottom: 0.5rem; }
-h1 { font: 400 2rem/1.15 var(--font-serif); margin-bottom: 1.5rem; }
-.diagram { overflow-x: auto; }
-svg { width: 100%; min-width: ${wideEnough}px; display: block; }
-.cause { margin-top: 1rem; line-height: 1.5; color: ${muted}; max-width: 72ch; }
-.cause strong { color: ${ink}; font-weight: 600; }
-@media print { .diagram { overflow: visible; } svg { min-width: 0; } }
-</style>
-</head>
-<body>
-<div class="frame">
-<p class="eyebrow">${kind} \xB7 ${escape2(spec.window)}</p>
-<h1>${escape2(spec.title)}</h1>
-<div class="diagram">
-<svg viewBox="0 0 ${wideEnough} ${line + 48}" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="incidente-title incidente-desc">
-<title id="incidente-title">${escape2(spec.title)}</title>
-<desc id="incidente-desc">${escape2(spec.cause)}</desc>
-<defs>${marker("arrow", muted)}${marker("arrow-accent", accent)}</defs>
-<rect width="100%" height="100%" fill="${paper}"/>
-${[...paths, ...boxes, ...labels].join("\n")}
-<line x1="${left}" y1="${line}" x2="${wideEnough - left}" y2="${line}" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
-${legend.join("\n")}
-</svg>
-</div>
-<p class="cause"><strong>Causa:</strong> ${escape2(spec.cause)} <strong>Confianza:</strong> ${escape2(spec.confidence)}.</p>
-</div>
-</body>
-</html>
-`);
-}
-
-// src/evidence.ts
+// src/validate.ts
+var import_ajv = __toESM(require_ajv(), 1);
+import { existsSync as existsSync5, readdirSync as readdirSync4, readFileSync as readFileSync6 } from "node:fs";
+import { basename as basename2, resolve as resolve2 } from "node:path";
 var import_yaml2 = __toESM(require_dist(), 1);
-import { randomBytes } from "node:crypto";
-import { existsSync as existsSync4, mkdirSync as mkdirSync5, readdirSync as readdirSync4, readFileSync as readFileSync5, rmSync as rmSync2, statSync as statSync2, writeFileSync as writeFileSync5 } from "node:fs";
-import { join as join7 } from "node:path";
-import { parseArgs as parseArgs2 } from "node:util";
-
-// src/triage.ts
-var minSamples = 20;
-function baselineComplete(endpoints) {
-  const usual = endpoints.filter((e) => e.samples >= minSamples);
-  return usual.length > 0 && usual.filter((e) => e.base > 0).length >= usual.length * 0.7;
-}
-function attackSignals(endpoints) {
-  return endpoints.filter((e) => e.samples >= minSamples && e.base <= e.total * 0.1 && e.ips >= 10 && e.agents <= Math.max(2, e.ips * 0.05)).filter((e) => e.s4xx >= e.total * 0.1 && e.ok > 0).map((e) => ({
-    ...e,
-    confidence: e.s4xx >= e.total * 0.2 && e.ok >= e.total * 0.1 ? "alta" : "media",
-    reasons: [
-      `el tr\xE1fico pas\xF3 de ${e.base} a ${e.total}`,
-      `${e.ips} IPs comparten ${e.agents} User-Agent`,
-      `mezcla de ${e.ok} respuestas correctas y ${e.s4xx} rechazos`
-    ]
-  })).sort((a, b) => b.total - a.total);
-}
-var weighted = (rows, count, ms) => {
-  const calls = rows.reduce((sum2, r) => sum2 + r[count], 0);
-  return calls ? rows.reduce((sum2, r) => sum2 + r[count] * r[ms], 0) / calls : 0;
-};
-function slowDependencies(usage2) {
-  return Object.values(Object.groupBy(usage2, (u) => `${u.kind} ${u.instance}`)).map((group) => {
-    const rows = group.filter((r) => r.samples >= minSamples);
-    const loaded = rows.filter((r) => r.total > r.base * 1.5 && r.total - r.base >= 1e3).sort((a, b) => b.total - b.base - (a.total - a.base));
-    return {
-      kind: group[0].kind,
-      instance: group[0].instance,
-      ms: Math.round(weighted(rows, "total", "ms") * 10) / 10,
-      base_ms: Math.round(weighted(rows, "base", "base_ms") * 10) / 10,
-      loaded_by: loaded.map(({ service, total, base: base2 }) => ({ service, total, base: base2 })),
-      victims: rows.filter((r) => !loaded.includes(r) && r.ms > r.base_ms * 3).map((r) => r.service)
-    };
-  }).filter((d) => d.ms >= 5 && d.base_ms > 0 && d.ms > d.base_ms * 3);
-}
-function triage(comparisons, usage2) {
-  const found = comparisons.flatMap(attackSignals);
-  const attacks = found.filter((a, i) => found.findIndex((b) => b.service === a.service && b.endpoint === a.endpoint) === i);
-  const slow_dependencies = slowDependencies(usage2);
-  const attacked = new Set(attacks.map((a) => a.service));
-  const spreads = slow_dependencies.some((d) => d.loaded_by.some((l) => attacked.has(l.service)));
-  return { result: !attacks.length ? "sin_senales_de_ataque" : spreads ? "mixto" : "ataque", attacks, slow_dependencies };
-}
-
-// src/assess.ts
-async function assess(source, window2, gb, zone) {
-  let scanned_gb = 0;
-  const rows = async (operation, days) => {
-    const query = { ...window2, base: shift(window2, days), workloads: [], targets: [], gb, security: {} };
-    const result = await source.run(operation, query);
-    scanned_gb += result.scanned_gb;
-    return cast(result.rows, operations[operation].columns);
-  };
-  const compared = await Promise.all([1, 7].map(async (days) => ({ days, endpoints: await rows("endpoints", days) })));
-  const complete = compared.filter((c) => baselineComplete(c.endpoints));
-  if (!complete.length) throw new UserError("No hay una l\xEDnea base completa para esa ventana. No se puede descartar un ataque");
-  const report = {
-    window: { from: local(window2.from, zone), to: local(window2.to, zone) },
-    compared_with: complete.map((c) => `${c.days} d\xEDas antes`),
-    not_compared: compared.filter((c) => !complete.includes(c)).map((c) => `${c.days} d\xEDas antes: l\xEDnea base incompleta`),
-    reviewed: { services: new Set(complete[0].endpoints.map((e) => e.service)).size, requests: complete[0].endpoints.reduce((n2, e) => n2 + e.total, 0) },
-    counts: "requests estimados con el factor de muestreo; ips y agents son un m\xEDnimo",
-    ...triage(complete.map((c) => c.endpoints), await rows("dependencies", complete[0].days))
-  };
-  return { report, scanned_gb };
-}
-
-// src/causes.ts
-var n = (value) => Number(value ?? 0);
-var round = (value) => Math.round(n(value) * 10) / 10;
-var cache = /redis|memcache|valkey|hazelcast/i;
-var external = (host) => host.includes(".") && !/\.(local|internal|svc)(:\d+)?$|^\d+(\.\d+){3}/.test(host);
-var ranks = ["origen posible", "evento previo", "consecuencia probable"];
-var minutes = (from, to) => (Date.parse(String(to)) - Date.parse(String(from))) / 6e4;
-function slowProviders(rows) {
-  return rows.filter((r) => n(r.total) >= 20 && (n(r.p95_ms) >= 1e3 && n(r.p95_ms) > n(r.base_p95_ms) * 2.5 || n(r.failed) >= 10 && n(r.failed) > n(r.base_failed) * 3));
-}
-function providerOnset(rows) {
-  const middle = (list2, key) => list2.map((r) => n(r[key])).sort((a, b) => a - b)[Math.floor(list2.length / 2)] ?? 0;
-  const calm = rows.slice(0, Math.max(3, Math.floor(rows.length / 4)));
-  const [p50, p95, total] = [middle(calm, "p50_ms"), middle(calm, "p95_ms"), middle(calm, "total")];
-  const start = rows.findIndex((r) => n(r.total) >= 10 && (n(r.p95_ms) >= 1e3 && n(r.p95_ms) > p95 * 2 || n(r.failed) >= n(r.total) * 0.2));
-  if (start < 0) return;
-  const during = rows.slice(start, start + 3);
-  return { since: String(rows[start].time), before: { p50, p95, total }, during: { p50: middle(during, "p50_ms"), p95: middle(during, "p95_ms"), total: middle(during, "total") } };
-}
-function trafficDrop(rows) {
-  const middle = (key) => rows.map((r) => n(r[key])).sort((a, b) => a - b)[Math.floor(rows.length / 2)];
-  const [usual, received] = [middle("total"), middle("received_mb")];
-  const runs = rows.reduce((all, r, i) => {
-    if (n(r.total) < usual * 0.5) i > 0 && n(rows[i - 1].total) < usual * 0.5 ? all.at(-1).push(r) : all.push([r]);
-    return all;
-  }, []);
-  const longest = runs.sort((a, b) => b.length - a.length)[0];
-  if (!longest || longest.length < 2 || !usual) return;
-  const mean = (list2, key) => list2.reduce((sum2, r) => sum2 + n(r[key]), 0) / list2.length;
-  const after = rows.slice(rows.indexOf(longest.at(-1)) + 1, rows.indexOf(longest.at(-1)) + 4);
-  const pct = (value, of) => Math.round(100 * value / (of || 1));
-  return { from: String(longest[0].time), to: String(longest.at(-1).time), minutes: longest.length, left_pct: pct(mean(longest, "total"), usual), received_left_pct: pct(mean(longest, "received_mb"), received), back_pct: after.length ? pct(Math.max(...after.map((r) => n(r.total))), usual) : 0 };
-}
-function causes(m, failures) {
-  const found = [];
-  const add = (type, role, where, evidence2, discard_if, since) => found.push({ type, role, where: String(where), ...since ? { since: String(since) } : {}, evidence: evidence2, discard_if });
-  const origin = "origen posible";
-  const effect = "consecuencia probable";
-  for (const a of m.attacks) add("ataque", origin, `${a.service}, ${a.endpoint}`, a.reasons.join("; "), "el tr\xE1fico es leg\xEDtimo: est\xE1 en known_normal o viene de clientes habituales");
-  const drop = trafficDrop(m.traffic);
-  const past = drop && m.onset && drop.to < m.onset ? minutes(drop.to, m.onset) : 0;
-  if (drop && drop.received_left_pct < 60) add("entrada o red del ambiente", past ? "evento previo" : origin, "todo el ambiente", `el tr\xE1fico baj\xF3 a ${drop.left_pct}% de lo habitual y los bytes de red a ${drop.received_left_pct}% durante ${drop.minutes} min; al volver lleg\xF3 a ${drop.back_pct}%${past ? `. Termin\xF3 ${Math.round(past)} min antes de la primera degradaci\xF3n` : ""}`, past ? "es un incidente aparte. Solo ser\xEDa el origen si el rebote satur\xF3 al servicio: su CPU pas\xF3 el 85% antes de los errores" : "los pods estaban ca\xEDdos o hubo errores masivos al empezar el corte: entonces la falla es interna. Si no, revisa balanceador, WAF, DNS y proveedor de red, que no salen en la telemetr\xEDa", drop.from);
-  else if (drop) add("hueco de telemetr\xEDa", origin, "todo el ambiente", `los requests medidos bajaron a ${drop.left_pct}% pero los bytes de red siguieron en ${drop.received_left_pct}%`, "los clientes reportaron un corte a esa hora", drop.from);
-  const slow = slowProviders(m.outbound);
-  for (const r of slow.filter((r2) => external(String(r2.destination)))) {
-    const began = providerOnset(m.providers[`${r.service} ${r.destination}`] ?? []);
-    const cpu = m.resources.find((c) => c.service === r.service);
-    const detail = began ? `. Al empezar, la mediana pas\xF3 de ${round(began.before.p50)} a ${round(began.during.p50)} ms con ${n(began.before.total)} a ${n(began.during.total)} llamadas cada 2 min` : "";
-    const own = cpu ? `. CPU m\xE1xima de quien llama: ${round(cpu.cpu_pct)}%` : "";
-    add("proveedor externo", origin, `${r.destination}, llamado por ${r.service}`, `p95 de ${round(r.base_p95_ms)} a ${round(r.p95_ms)} ms, fallos de ${n(r.base_failed)} a ${n(r.failed)} en ${n(r.total)} llamadas${detail}${own}`, "otros destinos externos del mismo servicio tambi\xE9n empeoraron (ser\xEDa red o el propio servicio), o las llamadas al proveedor se dispararon", began?.since);
-  }
-  const externals = m.outbound.filter((r) => external(String(r.destination)) && n(r.total) >= 20);
-  if (slow.filter((r) => external(String(r.destination))).length >= 3 && slow.length >= externals.length * 0.6) add("red de salida", origin, "varios destinos externos", `${slow.length} de ${externals.length} destinos empeoraron a la vez`, "todos comparten un solo servicio lento");
-  for (const d of m.dependencies) {
-    const loaded = d.loaded_by.map((l) => `${l.service} (${l.base} a ${l.total})`).join(", ");
-    add(cache.test(d.kind) ? "cach\xE9" : "base de datos", d.loaded_by.some((l) => m.attacks.some((a) => a.service === l.service)) ? effect : origin, `${d.kind} ${d.instance}`, `latencia media de ${d.base_ms} a ${d.ms} ms. ${loaded ? `Quien aument\xF3 la carga: ${loaded}` : "Nadie aument\xF3 su carga: apunta a la propia instancia, a bloqueos o a una consulta lenta"}`, loaded ? "la carga subi\xF3 despu\xE9s de la lentitud" : "la lentitud es solo de un servicio: revisa sus consultas y su CPU");
-  }
-  for (const r of m["pool-wait"].filter((r2) => n(r2.total) >= 10 && n(r2.total) > n(r2.base) * 3)) add("pool de conexiones agotado", effect, `${r.service} hacia ${r.instance}`, `${n(r.total)} esperas de m\xE1s de 1 s por una conexi\xF3n libre, base ${n(r.base)}`, "ninguna otra causa empez\xF3 antes: revisa el tama\xF1o del pool y conexiones que no se devuelven");
-  for (const r of m.queues) {
-    if (n(r.base) >= 50 && n(r.total) < n(r.base) * 0.3) add("cola", origin, `${r.queue || r.system} en ${r.service}`, `${r.role === "consumer" ? "consumo" : "env\xEDo"} de ${n(r.base)} a ${n(r.total)} mensajes`, "todo el tr\xE1fico baj\xF3 igual");
-    else if (n(r.failed) >= 10 || n(r.ms) >= 1e3 && n(r.ms) > n(r.base_ms) * 3) add("cola", origin, `${r.queue || r.system} en ${r.service}`, `${n(r.failed)} fallos, ${round(r.base_ms)} a ${round(r.ms)} ms por mensaje`, "el consumidor espera a otro servicio lento");
-  }
-  const probes2 = new Map(m["cluster-changes"].filter((r) => String(r.event).includes("failed liveness probe")).map((r) => [r.service, r]));
-  for (const r of m.resources) {
-    if (n(r.oom_kills) > 0) add("memoria del contenedor", origin, r.service, `${n(r.oom_kills)} muertes por memoria, uso m\xE1ximo ${round(r.memory_pct)}% del l\xEDmite`, "la memoria subi\xF3 porque se acumularon requests en espera de otra falla");
-    else if (n(r.memory_pct) >= 90) add("memoria del contenedor", origin, r.service, `memoria en ${round(r.memory_pct)}% del l\xEDmite, sin muertes`, "ese porcentaje es habitual en el servicio");
-    if (n(r.cpu_pct) >= 90 && n(r.throttled_pct) >= 25) add("CPU del contenedor", n(r.restarts) || m.attacks.some((a) => a.service === r.service) ? effect : origin, r.service, `CPU en ${round(r.cpu_pct)}% del l\xEDmite y frenada ${round(r.throttled_pct)}%`, "empez\xF3 antes que los reinicios y que los errores", r.saturated_since);
-    if (n(r.restarts) > 0 && !n(r.oom_kills)) add("reinicios de pods", effect, r.service, `${n(r.restarts)} reinicios${probes2.has(r.service) ? ", porque fall\xF3 la comprobaci\xF3n de salud" : ", motivo sin confirmar"}`, "empezaron antes que los errores: revisa arranque, configuraci\xF3n y la comprobaci\xF3n de salud", probes2.get(r.service)?.first);
-  }
-  for (const r of m.nodes) add("nodo", origin, r.node, `condici\xF3n ${r.condition}`, "los pods afectados est\xE1n en otros nodos", r.first);
-  for (const r of m["cluster-changes"].filter((r2) => /ImagePull|Error creating|FailedScheduling|Insufficient|Back-off/.test(String(r2.event)))) add("Kubernetes", origin, r.service, `${r.event} (${n(r.total)} veces)`, "el servicio conserva r\xE9plicas sanas suficientes", r.first);
-  const fewer = m["cluster-changes"].flatMap((r) => {
-    const [, before, after] = /'replicas'.*from '(\d+)' to '(\d+)'/.exec(String(r.event)) ?? [];
-    return Number(after) < Number(before) ? [{ text: `${r.service} de ${before} a ${after}`, first: String(r.first) }] : [];
-  });
-  if (fewer.length) {
-    const first = fewer.map((f) => f.first).sort()[0];
-    add("menos r\xE9plicas", drop && first >= drop.from ? effect : origin, fewer.map((f) => f.text).join(", "), "el autoescalado o un cambio manual quit\xF3 capacidad", "los servicios no perdieron capacidad \xFAtil: CPU baja y sin espera", first);
-  }
-  for (const r of m.runtime) {
-    if (n(r.heap_pct) >= 90) add("m\xE1quina virtual", origin, r.service, `memoria interna en ${round(r.heap_pct)}% de su m\xE1ximo, pausas de ${round(r.pause_pct)}%`, "ese porcentaje es habitual y las pausas no subieron");
-    else if (n(r.pause_pct) >= 20 && n(r.pause_pct) > n(r.base_pause_pct) * 3) add("m\xE1quina virtual", origin, r.service, `pausas por limpieza de memoria de ${round(r.base_pause_pct)}% a ${round(r.pause_pct)}% del tiempo`, "coincide con el arranque de los pods o con la CPU frenada");
-    if (n(r.threads) >= 200 && n(r.threads) > n(r.base_threads) * 2) add("hilos acumulados", effect, r.service, `hilos de ${n(r.base_threads)} a ${n(r.threads)}`, "no hay ninguna dependencia lenta: puede ser una fuga o un bloqueo entre hilos");
-  }
-  for (const r of m.network) if (n(r.resent_pct) >= 2 && n(r.resent_pct) > n(r.base_resent_pct) * 3 || n(r.timeouts) >= 20 || n(r.resets) >= 50) add("red", origin, r.service, `${round(r.resent_pct)}% de paquetes reenviados (base ${round(r.base_resent_pct)}%), ${n(r.resets)} conexiones cortadas, ${n(r.timeouts)} vencidas`, "solo afecta a un destino: es ese destino, no la red");
-  for (const r of m.deployments.filter((r2) => m.deployments.some((o) => o.service === r2.service && o.version !== r2.version && String(o.first) < String(r2.first)))) {
-    const gap2 = m.onset ? minutes(r.first, m.onset) : NaN;
-    if (gap2 >= -5 && gap2 <= 120) add("despliegue", origin, r.service, `versi\xF3n ${r.version}, ${Math.round(gap2)} min antes de la primera degradaci\xF3n`, "los errores exist\xEDan con la versi\xF3n anterior, o ese servicio no est\xE1 en la cadena que falla", r.first);
-  }
-  const errors = [...m["error-signatures"].filter((r) => r.state !== "habitual").map((r) => ({ service: r.service, text: `${r.logger} ${r.signature}`, total: r.total, first: r.first })), ...m.exceptions.map((r) => ({ service: r.service, text: `${r.type} ${r.message ?? ""}`, total: r.total, first: void 0 }))];
-  for (const { type, pattern, discard_if } of failures) {
-    const hits = errors.filter((e) => pattern.test(e.text));
-    for (const e of hits.slice(0, 2)) add(type, origin, e.service, `${n(e.total)} veces: ${e.text.trim().slice(0, 140)}`, discard_if, e.first);
-  }
-  for (const c of found) if (c.role === origin && c.since && m.onset && minutes(m.onset, c.since) > 5) c.role = effect;
-  return found.sort((a, b) => ranks.indexOf(a.role) - ranks.indexOf(b.role) || Number(b.type === "ataque") - Number(a.type === "ataque") || (a.since ?? "9").localeCompare(b.since ?? "9"));
-}
-
-// src/facts.ts
-var knob = /time-?out|pool|retr(?:y|ies)|circuit|rate-?limit|threads?\b|max-?(?:active|idle|wait|total|connections)|open-in-view/i;
-function excerpt(content, line, around) {
-  const all = content.split("\n");
-  const from = Math.max(1, line - around);
-  return all.slice(from - 1, line + around).map((text2, i) => `${from + i}	${text2}`).join("\n");
-}
-var knobs = (content) => content.split("\n").flatMap((text2, i) => knob.test(text2) && !/^\s*(#|\/\/)/.test(text2) ? [`${i + 1}	${text2}`] : []).slice(0, 40).join("\n");
-function linked(content, files) {
-  const names = new Set([...content.matchAll(/\b([A-Za-z]\w{3,})\b/g)].map(([, name2]) => name2[0].toUpperCase() + name2.slice(1)));
-  const stem = (file3) => file3.split("/").at(-1).replace(/\.\w+$/, "");
-  const rank = (file3) => /(response|dto|result)$/i.test(stem(file3)) ? 0 : /impl$/i.test(stem(file3)) ? 1 : /service$/i.test(stem(file3)) ? 2 : 3;
-  return files.filter((f) => /\.\w+$/.test(f) && !/test/i.test(f) && names.has(stem(f).replace(/Impl$/, ""))).sort((a, b) => rank(a) - rank(b)).slice(0, 5);
-}
-var body = (content) => content.split("\n").map((text2, i) => `${i + 1}	${text2}`).filter((l) => !/^\d+\t\s*(import\b|package\b|from\b|using\b|$)/.test(l)).slice(0, 60).join("\n");
-async function facts(org2, team2, suspects) {
-  const missing = [];
-  const source = code(org2);
-  async function one({ service, version, samples, route }) {
-    const { repo, code_project: project, stack } = target(service, team2, org2);
-    if (!project) throw new UserError("no se conoce su proyecto de c\xF3digo");
-    const spoken = language(stack);
-    const built = version ? await source.version(project, version).catch(() => void 0) : void 0;
-    const files = await source.files(project, repo, built?.commit);
-    const read3 = (path) => source.read(project, repo, path, built?.commit).then(maskSecrets);
-    const frames = samples.flatMap((s) => spoken.frames(s).slice(0, 2)).filter((f, i, all) => all.findIndex((o) => o.path === f.path) === i).slice(0, 4);
-    const flagged = frames.flatMap(({ path, line }) => files.filter((f) => f === path || f.endsWith(`/${path}`)).slice(0, 1).map((file3) => ({ file: file3, line })));
-    const handlers = route ? (await source.search(project, repo, route)).map((r) => r.path).filter((f) => files.includes(f) && !/test/i.test(f)).slice(0, 4) : [];
-    const near = (content) => {
-      const line = content.split("\n").findIndex((l) => l.includes(route) && !l.startsWith("import")) + 1;
-      return excerpt(content, line || 1, 24);
-    };
-    const handled = await Promise.all(handlers.map(async (file3) => ({ file: file3, text: near(await read3(file3)) })));
-    const behind = linked(handled.map((h) => h.text).join("\n"), files.filter((f) => !handlers.includes(f)));
-    const parts = await Promise.all([
-      ...files.filter((f) => spoken.config.test(f)).slice(0, 5).map(async (f) => [`${f}: tiempos, pools, reintentos y l\xEDmites`, knobs(await read3(f))]),
-      ...flagged.map(async ({ file: file3, line }) => [`${file3}, l\xEDnea ${line} se\xF1alada por el error`, excerpt(await read3(file3), line, 14)]),
-      ...handled.map(({ file: file3, text: text2 }) => [`${file3}, atiende la ruta atacada`, text2]),
-      ...behind.map(async (file3) => [`${file3}, usado por la ruta atacada`, body(await read3(file3))])
-    ]);
-    return [`# ${repo} | versi\xF3n ${version ?? "desconocida"} | commit ${built?.commit ?? "no resuelto: es la rama por defecto"}`, ...parts.filter(([, body2]) => body2).map(([title, body2]) => `## ${title}
-${body2}`)].join("\n");
-  }
-  const read2 = await Promise.all(suspects.map((s) => one(s).catch((error) => {
-    if (!(error instanceof UserError)) throw error;
-    missing.push(`c\xF3digo de ${s.service}: ${error.message}`);
-    return "";
-  })));
-  return { text: read2.filter(Boolean).join("\n\n"), missing };
-}
-
-// src/similar.ts
-var steady = (text2) => text2.replace(/\d{3,}/g, "#").replace(/\s+/g, " ").trim();
-var fingerprint = (candidates, errors) => [...new Set([...candidates.filter((c) => c.role === "origen posible").slice(0, 5).map((c) => `${c.type} @ ${c.where}`), ...errors.map((e) => `error @ ${e.service}: ${e.text}`)].map(steady))];
-var reviewed = ["aprobado", "corregido", "rechazado"];
-function mistake(c) {
-  if (c.status === "rechazado") return `${c.root_cause ?? ""}. Motivo: ${c.reviews?.at(-1)?.note ?? "sin registrar"}`.slice(0, 300);
-  return c.proposed?.root_cause && c.proposed.root_cause !== c.root_cause ? c.proposed.root_cause.slice(0, 300) : "";
-}
-var words = (signals) => [...new Set(signals.flatMap((s) => s.split(/[\s@,|;:"'()[\]{}=]+/)).filter((w) => w.length >= 6 && /[a-z]/i.test(w)))].slice(0, 60);
-async function similar(signals, cases2) {
-  const known = cases2.filter((c) => reviewed.includes(c.status));
-  if (!known.length || !signals.length) return [];
-  process.removeAllListeners("warning");
-  const { DatabaseSync } = await import("node:sqlite");
-  const db = new DatabaseSync(":memory:");
-  db.exec("create table mark (id text, value text); create virtual table story using fts5(id unindexed, body, tokenize = 'unicode61 remove_diacritics 2')");
-  const [mark, story] = [db.prepare("insert into mark values (?, ?)"), db.prepare("insert into story values (?, ?)")];
-  for (const c of known) {
-    for (const value of c.fingerprint ?? []) mark.run(c.id, value);
-    story.run(c.id, [c.title, c.origin, c.root_cause, c.signature, ...c.fingerprint ?? [], c.story].filter(Boolean).join("\n"));
-  }
-  const hits = new Map(known.map((c) => [c.id, { cause: [], errors: [], loose: [] }]));
-  const same2 = db.prepare("select distinct id from mark where value = ?");
-  const near = db.prepare("select id from story where story match ?");
-  for (const s of signals) for (const { id } of same2.all(s)) hits.get(String(id))[s.startsWith("error @") ? "errors" : "cause"].push(s);
-  for (const w of words(signals)) for (const { id } of near.all(`"${w}"`)) hits.get(String(id)).loose.push(w);
-  db.close();
-  return known.map((c) => ({ c, ...hits.get(c.id) })).filter(({ cause, errors, loose }) => cause.length || errors.length || loose.length >= 2).sort((a, b) => b.cause.length - a.cause.length || b.errors.length - a.errors.length || b.loose.length - a.loose.length).slice(0, 3).map(({ c, cause, errors, loose }) => ({
-    case: c.id,
-    status: c.closed ? `${c.status}, con post-mortem` : c.status,
-    type: c.type,
-    ...c.status === "rechazado" ? { origin: "", cause: "", worked: "", fixed_in: "" } : { origin: c.origin ?? "", cause: (c.root_cause ?? "").slice(0, 300), worked: (c.worked ?? "sin registrar").slice(0, 300), fixed_in: c.fixed_in ?? "" },
-    wrong_before: mistake(c),
-    match: cause.length ? `misma causa medida: ${cause.slice(0, 3).join("; ")}` : errors.length ? `solo los mismos errores, el origen puede ser otro: ${errors.slice(0, 3).join("; ")}` : `solo por texto: ${loose.slice(0, 5).join(", ")}`
-  }));
-}
-
-// src/evidence.ts
-var root = join7(home, "evidence");
-var number = (value) => Number(value ?? 0);
-var quarter = 15 * 6e4;
-var hour = 36e5;
-var lifetime2 = 7 * 864e5;
-function onsets(timeline) {
-  return Object.values(Object.groupBy(timeline, (r) => String(r.service))).flatMap((rows) => {
-    const usual = rows.map((r) => number(r.p95_ms)).sort((a, b) => a - b)[Math.floor(rows.length / 4)];
-    const first = rows.find((r) => number(r.failed) >= 5 && number(r.failed) >= number(r.total) * 0.05 || number(r.p95_ms) >= 1e3 && number(r.p95_ms) > usual * 2.5);
-    const peak = Math.max(...rows.map((r) => number(r.p95_ms)));
-    return first ? [{ since: first.time, service: first.service, failed: first.failed, total: first.total, p95_ms: first.p95_ms, usual_p95_ms: usual, peak_p95_ms: peak }] : [];
-  }).sort((a, b) => String(a.since).localeCompare(String(b.since)));
-}
-var stop = "SIGUIENTE PASO: entrega el veredicto corto de \xABincidente medido: no\xBB y termina. Los errores de esta evidencia son menores y no degradaron ning\xFAn servicio: menci\xF3nalos en una nota. No lances agentes, no dibujes y no propongas una soluci\xF3n.";
-var fragment = (signature2) => String(signature2).split(/[#"\\]/).map((t) => t.trim()).sort((a, b) => b.length - a.length)[0].slice(0, 60);
-var digest = {
-  health: (rows) => rows.filter((r) => number(r.failed) > 0 || number(r.p95_ms) >= 1e3).slice(0, 12),
-  outbound: slowProviders,
-  "error-signatures": (rows) => rows.filter((r) => r.state !== "habitual").slice(0, 10),
-  "failed-endpoints": (rows) => rows.slice(0, 8),
-  exceptions: (rows) => rows.slice(0, 6),
-  resources: (rows) => rows.filter((r) => number(r.memory_pct) >= 85 || number(r.cpu_pct) >= 90 || number(r.restarts) > 0),
-  "cluster-changes": (rows) => rows.slice(0, 8),
-  events: (rows) => rows.slice(0, 10),
-  deployments: (rows) => rows.filter((r) => rows.filter((o) => o.service === r.service).length > 1),
-  routes: (rows) => rows.filter((r) => number(r.total) > number(r.base) * 3).slice(0, 6),
-  clients: (rows) => rows.slice(0, 5),
-  probing: (rows) => rows.slice(0, 8),
-  trail: (rows) => rows.slice(0, 15),
-  "legit-impact": (rows) => rows.slice(0, 12)
-};
-var sectionsOf = (dir) => readdirSync4(dir).filter((f) => f.endsWith(".txt")).map((f) => f.replace(/\.txt$/, "")).filter((f) => f !== "resumen").join(", ");
-function evidenceDir(id) {
-  const dir = join7(root, slug(id, "el id de la evidencia"));
-  if (!existsSync4(dir)) throw new UserError(`No existe la evidencia '${id}'. Se guarda 7 d\xEDas`);
-  return dir;
-}
-function show(id, section) {
-  const dir = evidenceDir(id);
-  const file3 = join7(dir, `${section ? slug(section, "la secci\xF3n") : "resumen"}.txt`);
-  if (!existsSync4(file3)) throw new UserError(`Esa evidencia no tiene la secci\xF3n '${section}'. Tiene: ${sectionsOf(dir)}`);
-  return readFileSync5(file3, "utf8").trimEnd();
-}
-var seen = (past) => past.length ? [`## casos parecidos ya revisados. Son hip\xF3tesis: compru\xE9balas con los datos de esta ventana. wrong_before es una causa que se propuso y no era
-${csv(past, Object.keys(past[0]))}`] : [];
-function record(inner, context2, window2, flow) {
-  const id = `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace(/\D/g, "")}-${randomBytes(2).toString("hex")}`;
-  const dir = join7(root, id);
-  mkdirSync5(dir, { recursive: true, mode: 448 });
-  const source = recorder(inner, join7(dir, "operations"));
-  for (const old of readdirSync4(root).map((f) => join7(root, f))) if (Date.now() - statSync2(old).mtimeMs > lifetime2) rmSync2(old, { recursive: true, force: true });
-  const save = (name2, text2) => writeFileSync5(join7(dir, `${name2}.txt`), `${text2}
-`, { mode: 384 });
-  const missing = [];
-  const cost = { gb: 0 };
-  const take = async (operation, params2, period = window2, name2 = operation, days = 1) => {
-    if (!source.supports(operation)) {
-      missing.push(`${name2}: no disponible en esta organizaci\xF3n`);
-      return [];
-    }
-    try {
-      const { rows, scanned_gb, incomplete } = await measure(source, context2, operation, params2, period, days);
-      cost.gb += scanned_gb;
-      if (incomplete) missing.push(`${name2}: incompleta, lleg\xF3 al tope de escaneo`);
-      save(name2, csv(rows, Object.keys(operations[operation].columns)));
-      return rows;
-    } catch (error) {
-      if (!(error instanceof UserError)) throw error;
-      missing.push(`${name2}: ${error.message.slice(0, 160)}`);
-      return [];
-    }
-  };
-  const finish = (text2, marks, started) => {
-    const meta = { ...window2, team: context2.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks };
-    writeFileSync5(join7(dir, "meta.json"), JSON.stringify(meta), { mode: 384 });
-    save("resumen", text2);
-    return text2;
-  };
-  const alike = (marks) => similar(marks, allCases()).catch((error) => {
-    missing.push(`casos parecidos: ${error.message.slice(0, 160)}`);
-    return [];
-  });
-  return { id, dir, source, save, missing, cost, take, finish, alike };
-}
-function activity(rows, from, to, zone) {
-  const active = rows.filter((r) => number(r.total) > 0).map((r) => Date.parse(String(r.time))).sort((a, b) => a - b);
-  if (!active.length) return [];
-  const at3 = (time) => local(new Date(time).toISOString(), zone);
-  const margin = 10 * 6e4;
-  const pauses = active.slice(1).flatMap((time, i) => time - active[i] > margin ? [`${at3(active[i])} a ${at3(time)}`] : []);
-  return [{
-    first: at3(active[0]),
-    last: at3(active.at(-1)),
-    total: rows.reduce((n2, r) => n2 + number(r.total), 0),
-    start: active[0] - Date.parse(from) < margin ? "no se vio el inicio: puede haber empezado antes" : "confirmado: no hay actividad previa en el periodo revisado",
-    end: Date.parse(to) - active.at(-1) < margin ? Date.now() - Date.parse(to) < margin ? "sigue activo" : "no se vio el final: puede haber seguido" : "se detuvo; la causa no est\xE1 confirmada",
-    pauses: pauses.join("; ") || "ninguna",
-    reviewed: `${local(from, zone)} a ${local(to, zone)}`
-  }];
-}
-var status = (followed) => followed.filter(([title]) => title.startsWith("actividad real")).flatMap(([title, [seen2]]) => seen2 ? [`estado del ataque${title.slice(title.lastIndexOf(" "))}: ${String(seen2.end).toUpperCase()}. Primer request ${seen2.first}, \xFAltimo ${seen2.last}, pausas: ${seen2.pauses}`] : []);
-async function follow(attack, i, take, window2, attacked, zone) {
-  const [client] = await take("clients", { services: attacked }, window2, `clients-${i + 1}`);
-  if (!client) return [[`cliente nuevo en ${attacked}`, []]];
-  const marker = String(client.client);
-  const from = new Date(Date.parse(window2.from) - 3 * hour).toISOString();
-  const to = new Date(Math.min(Date.now(), Date.parse(window2.to) + 3 * hour)).toISOString();
-  const [impact, ...spans] = await Promise.all([
-    take("legit-impact", { services: attacked, client: marker }, window2, `legit-impact-${i + 1}`),
-    take("timeline", { services: attacked, client: marker }, { from, to: window2.from }, `actividad-antes-${i + 1}`),
-    take("timeline", { services: attacked, client: marker }, { from: window2.from, to }, `actividad-${i + 1}`)
-  ]);
-  const active = activity(spans.flat(), from, to, zone);
-  const range = active.length ? { from: String(active[0].first), to: new Date(Math.min(Date.now(), Date.parse(String(active[0].last)) + 5 * 6e4)).toISOString() } : window2;
-  const [trail, usual] = await Promise.all([
-    take("trail", { client: marker }, range, `trail-${i + 1}`),
-    take("trail", { client: marker }, shift(range, 1), `trail-dia-anterior-${i + 1}`)
-  ]);
-  const before = (r) => number(usual.find((u) => u.service === r.service && u.method === r.method && u.route === r.route)?.total);
-  return [
-    [`cliente nuevo en ${attacked}`, [client]],
-    [`actividad real de ese cliente en ${attacked}`, active],
-    ["todo lo que toc\xF3 ese cliente en su actividad real. day_before es lo que hizo ese mismo User-Agent un d\xEDa antes: si ya usaba la ruta, son clientes reales", digest.trail(trail.map((r) => ({ ...r, day_before: before(r) })))],
-    ["efecto en el resto de clientes", digest["legit-impact"](impact)]
-  ];
-}
-async function evidence(args) {
-  const option = { type: "string" };
-  const { values } = parseArgs2({ args, options: { flow: option, services: option, from: option, to: option, id: option, section: option } });
-  if (values.id) return show(values.id, values.section);
-  const context2 = setting();
-  const { org: org2, team: team2, budgets } = context2;
-  const flow = values.flow ? team2.flows[values.flow] : void 0;
-  if (values.flow && !flow) throw new UserError(`No existe el flujo '${values.flow}'. Flujos: ${Object.keys(team2.flows).join(", ")}`);
-  const named = [...flow?.hops ?? [], ...flow?.side_deps ?? [], ...values.services?.split(",").map((s) => s.trim()) ?? []].filter(Boolean);
-  if (!named.length) throw new UserError("Indica --flow o --services");
-  const window2 = readWindow(values.from, values.to, budgets.max_window);
-  const zone = org2.timezone;
-  const { id, dir, source, save, missing, cost, take, finish, alike } = record(telemetry(org2), context2, window2, values.flow);
-  const middle = (Date.parse(window2.from) + Date.parse(window2.to)) / 2;
-  const short = Date.parse(window2.to) - Date.parse(window2.from) <= quarter ? window2 : { from: new Date(middle - quarter / 2).toISOString(), to: new Date(middle + quarter / 2).toISOString() };
-  const [judged, found] = await Promise.all([
-    assess(source, window2, budgets.scan_limit_gb, zone).catch((error) => {
-      if (!(error instanceof UserError)) throw error;
-      missing.push(`triage: ${error.message}`);
-      return void 0;
-    }),
-    take("flow-services", { services: named[0] }, short)
-  ]);
-  if (judged) cost.gb += judged.scanned_gb;
-  const suffix = org2.naming?.workload_suffix ?? "";
-  const plain = (name2) => suffix && String(name2).endsWith(suffix) ? String(name2).slice(0, -suffix.length) : String(name2);
-  const discovered = found.map((r) => plain(r.service));
-  const services = [.../* @__PURE__ */ new Set([...named, ...discovered])].slice(0, 30).join(",");
-  const names = ["timeline", "health", "outbound", "error-signatures", "failed-endpoints", "exceptions", "events", "resources", "cluster-changes", "deployments"];
-  const quiet2 = ["pool-wait", "queues", "runtime", "network", "nodes"];
-  const inward = ["routes", "clients"];
-  const entry = team2.services.filter((s) => services.split(",").includes(s.name) && org2.entry_layers?.includes(s.layer)).map((s) => s.name).join(",");
-  const before = { from: new Date(Date.parse(window2.from) - 2 * quarter).toISOString(), to: window2.to };
-  const [traffic, ...taken] = await Promise.all([
-    take("traffic", {}, before),
-    ...[...names, ...quiet2].map(async (name2) => [name2, await take(name2, name2 === "nodes" ? {} : { services })]),
-    ...inward.map(async (name2) => [name2, entry ? await take(name2, { services: entry }) : []]),
-    take("probing", {}).then((rows) => ["probing", rows])
-  ]);
-  const measured = new Map(taken);
-  if (measured.get("queues").some((r) => number(r.base) >= 50 && number(r.total) < number(r.base) * 0.3)) {
-    const week = await take("queues", { services }, window2, "queues-7", 7);
-    const usual = (r) => number(week.find((w) => w.queue === r.queue && w.role === r.role && w.service === r.service)?.base);
-    measured.set("queues", measured.get("queues").map((r) => ({ ...r, base: Math.min(number(r.base), usual(r)) })));
-  }
-  const providers = Object.fromEntries(await Promise.all(slowProviders(measured.get("outbound")).filter((r) => String(r.destination).includes(".")).slice(0, 3).map(async (r, i) => [`${r.service} ${r.destination}`, await take("outbound-timeline", { services: plain(r.service), text: String(r.destination) }, before, `outbound-timeline-${i + 1}`)])));
-  const started = onsets(measured.get("timeline"));
-  const spoken = language(target(named[0], team2, org2).stack);
-  const candidates = causes({ ...Object.fromEntries(measured), traffic, dependencies: judged?.report.slow_dependencies ?? [], attacks: judged?.report.attacks ?? [], providers, onset: started[0] && String(started[0].since) }, spoken.failures);
-  const sections2 = [
-    ["qu\xE9 se degrad\xF3 primero", started],
-    ...[...names.slice(1), ...inward, "probing"].map((name2) => [name2, digest[name2](measured.get(name2))])
-  ];
-  const top2 = digest["error-signatures"](measured.get("error-signatures")).slice(0, 3);
-  const samples = await Promise.all(top2.map((r, i) => take("log-samples", { services: plain(r.service), text: fragment(r.signature) }, window2, `log-samples-${i + 1}`)));
-  sections2.push(["muestra de cada error", samples.flatMap((rows) => rows.slice(0, 1)).map((r) => ({ service: r.service, trace: r.trace, content: String(r.content).slice(0, 700) }))]);
-  const fresh = measured.get("error-signatures").filter((r) => r.state === "nueva" && number(r.total) >= 10).slice(0, 5);
-  if (fresh.length && source.supports("affected")) {
-    const failing = measured.get("health").filter((r) => number(r.failed) >= 10).map((r) => plain(r.service)).filter((s) => named.includes(s));
-    const where = [.../* @__PURE__ */ new Set([...fresh.map((r) => plain(r.service)), ...failing])].join(",");
-    try {
-      const { result, scanned_gb } = await measure(source, { org: org2, team: team2, budgets }, "affected", { services: where, text: fresh.map((r) => fragment(r.signature)).join(" || ") }, window2);
-      cost.gb += scanned_gb;
-      sections2.push(["personas afectadas, m\xEDnimo, por los errores nuevos", tally(segments(cast(result.rows, operations.affected.columns)))]);
-    } catch (error) {
-      if (!(error instanceof UserError)) throw error;
-      missing.push(`affected: ${error.message.slice(0, 160)}`);
-    }
-  }
-  const attacks = (judged?.report.attacks ?? []).slice(0, 2);
-  const followed = (await Promise.all(attacks.map((attack, i) => follow(attack, i, take, window2, plain(attack.service), zone)))).flat();
-  sections2.push(...followed);
-  const incident = Boolean(started.length || attacks.length || candidates.some((c) => c.role === "origen posible"));
-  const callers = attacks.length ? [] : slowProviders(measured.get("outbound")).filter((r) => String(r.destination).includes(".")).slice(0, 1).map((r) => plain(r.service));
-  const suspects = [.../* @__PURE__ */ new Set([...attacks.map((a) => plain(a.service)), ...callers, ...started.map((r) => plain(r.service))])].slice(0, 3).map((service) => ({
-    service,
-    version: measured.get("deployments").filter((r) => plain(r.service) === service).map((r) => String(r.version)).at(-1),
-    samples: samples.flat().filter((r) => plain(r.service) === service).map((r) => String(r.content)),
-    route: attacks.find((a) => plain(a.service) === service)?.endpoint
-  }));
-  if (process.env.OPS_COPILOT_CASE) missing.push("c\xF3digo: no se lee al repetir un caso");
-  else if (incident && org2.modules.code && suspects.length) {
-    const { text: text3, missing: unread } = await facts(org2, team2, suspects);
-    missing.push(...unread);
-    if (text3) save("codigo", text3);
-  }
-  const marks = fingerprint(candidates, fresh.map((r) => ({ service: plain(r.service), text: fragment(r.signature) })));
-  const past = incident ? await alike(marks) : [];
-  const known = new Set(team2.services.map((s) => s.name));
-  const strangers = discovered.filter((name2) => !known.has(name2));
-  if (strangers.length) sections2.push(["due\xF1o de servicios fuera del equipo", await take("owner", { services: strangers.join(",") })]);
-  const drift = { discovered_outside_flow: discovered.filter((name2) => !named.includes(name2)), hops_without_traffic: found.length ? (flow?.hops ?? []).filter((h) => !discovered.includes(h)) : void 0 };
-  const text2 = [
-    `evidencia ${id} | ${local(window2.from, zone)} a ${local(window2.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
-    `incidente medido: ${incident ? "s\xED" : "no. Ning\xFAn servicio se degrad\xF3 y ninguna regla encontr\xF3 una causa en esta ventana"}`,
-    ...status(followed),
-    ...incident ? [] : [stop],
-    `## triage
-${judged ? (0, import_yaml2.stringify)(judged.report, { lineWidth: 0 }).trimEnd() : "no se pudo medir"}`,
-    `## causas candidatas
-${candidates.length ? (0, import_yaml2.stringify)(candidates, { lineWidth: 0 }).trimEnd() : "ninguna regla encontr\xF3 una causa: busca en los errores y en las trazas"}`,
-    ...seen(past),
-    ...sections2.filter(([, rows]) => rows.length).map(([title, rows]) => `## ${title}
-${csv(rows, Object.keys(rows[0]))}`),
-    `## revisado y sin nada an\xF3malo
-${sections2.filter(([, rows]) => !rows.length).map(([title]) => title).join(", ") || "nada"}`,
-    `## deriva
-${(0, import_yaml2.stringify)(drift, { lineWidth: 0 }).trimEnd()}`,
-    `## no medido
-${missing.join("\n") || "nada"}`,
-    `Solo aparece lo an\xF3malo. Tabla completa: evidence --id ${id} --section <secci\xF3n>. Secciones: ${sectionsOf(dir)}`,
-    ...incident ? [] : [stop]
-  ].join("\n\n");
-  return finish(text2, marks, started[0] && local(String(started[0].since), zone));
-}
-
-// src/repo.ts
-import { execFileSync } from "node:child_process";
-import { existsSync as existsSync5, readFileSync as readFileSync6, writeFileSync as writeFileSync6 } from "node:fs";
-import { join as join8 } from "node:path";
-var ignored = [".DS_Store"];
-var limits = { push: 3e5, pull: 8e3 };
-var quiet = { ...process.env, GIT_TERMINAL_PROMPT: "0" };
-var git = (dir, ...args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", timeout: limits[args[0]] ?? 15e3, stdio: ["ignore", "pipe", "ignore"], env: quiet }).trim();
-var attempt = (action2) => {
-  try {
-    action2();
-    return true;
-  } catch {
-    return false;
-  }
-};
-var remoteOf = (dir) => {
-  if (!existsSync5(join8(dir, ".git"))) return void 0;
-  try {
-    return git(dir, "remote", "get-url", "origin").replace(/\/\/[^/@]*@/, "//");
-  } catch {
-    return void 0;
-  }
-};
-function protect(dir) {
-  const file3 = join8(dir, ".gitignore");
-  const lines = existsSync5(file3) ? readFileSync6(file3, "utf8").split("\n").filter(Boolean) : [];
-  const missing = ignored.filter((l) => !lines.includes(l));
-  if (missing.length) writeFileSync6(file3, `${[...lines, ...missing].join("\n")}
-`);
-}
-function pull(dir) {
-  if (attempt(() => git(dir, "pull", "--rebase", "--autostash", "--quiet"))) return true;
-  if (existsSync5(join8(dir, ".git", "rebase-merge")) || existsSync5(join8(dir, ".git", "rebase-apply"))) attempt(() => git(dir, "rebase", "--abort"));
-  return false;
-}
-function publish(dir, paths, message) {
-  const remote = remoteOf(dir);
-  if (!remote) return "guardado solo en esta m\xE1quina: la organizaci\xF3n no tiene repositorio remoto";
-  protect(dir);
-  const pending = `guardado en esta m\xE1quina, pero no se pudo subir a ${remote}. Se sube con el pr\xF3ximo caso o con org push`;
-  const committed = attempt(() => {
-    git(dir, "add", "--", ".gitignore", ...paths);
-    if (git(dir, "status", "--porcelain", "--", ".gitignore", ...paths)) git(dir, "commit", "--quiet", "-m", message, "--", ".gitignore", ...paths);
-  });
-  if (!committed) return pending;
-  return push(dir) ? `subido a ${remote}` : pending;
-}
-var push = (dir) => {
-  const send = () => attempt(() => git(dir, "push", "--quiet", "-u", "origin", "HEAD"));
-  return send() || pull(dir) && send();
-};
-var webUrl = (url) => url.replace(/^(?:ssh:\/\/)?git@([^:/]+)[:/]/, "https://$1/").replace(/\/\/[^/@]*@/, "//");
-var isPublic = (url) => /^https?:/.test(webUrl(url)) && attempt(() => execFileSync("git", ["-c", "credential.helper=", "ls-remote", "--heads", "--", webUrl(url)], { timeout: 15e3, stdio: "ignore", env: { ...quiet, GIT_ASKPASS: "true" } }));
-function link(dir, url, org2) {
-  if (!url) throw new UserError("Indica la url del repositorio privado");
-  if (remoteOf(dir)) throw new UserError(`La organizaci\xF3n ya usa ${remoteOf(dir)}`);
-  if (isPublic(url)) throw new UserError("Ese repositorio es p\xFAblico: cualquiera ver\xEDa los casos y las fallas de seguridad de la organizaci\xF3n. Usa uno privado");
-  let heads;
-  try {
-    heads = git(dir, "ls-remote", "--heads", "--", url);
-  } catch {
-    throw new UserError("No se pudo leer ese repositorio. Revisa la url y tu acceso");
-  }
-  if (heads) throw new UserError("Ese repositorio ya tiene contenido. Si es el de tu organizaci\xF3n, \xFAnete con org add <url>");
-  if (!existsSync5(join8(dir, ".git"))) git(dir, "init", "--quiet", "-b", "main");
-  protect(dir);
-  git(dir, "remote", "add", "origin", url);
-  git(dir, "add", "--", ...[".gitignore", "org.yaml", "teams", "cases"].filter((p) => existsSync5(join8(dir, p))));
-  if (git(dir, "status", "--porcelain", "--untracked-files=no")) git(dir, "commit", "--quiet", "-m", `Organizaci\xF3n ${org2}`);
-  if (!push(dir)) throw new UserError(`Qued\xF3 enlazado, pero no se pudo subir. Revisa tu permiso de escritura y ejecuta org push`);
-  return `subido a ${remoteOf(dir)}`;
-}
-
-// src/cases.ts
-var root2 = () => join9(orgDir(), "cases");
-var caseDir2 = (id) => join9(root2(), id);
-function readCase(id) {
-  const file3 = join9(caseDir2(slug(id, "el caso")), "case.yaml");
-  if (!existsSync6(file3)) throw new UserError(`No existe el caso '${id}'. M\xEDralos con case list`);
-  return load(file3);
-}
-var writeCase = (c) => writeFileSync7(join9(caseDir2(c.id), "case.yaml"), (0, import_yaml3.stringify)(c, { lineWidth: 0 }));
-var publishCase = (id) => publish(orgDir(), [join9("cases", id)], `caso ${id}`);
-function allCases() {
-  if (!existsSync6(root2())) return [];
-  return readdirSync5(root2()).filter((f) => existsSync6(join9(caseDir2(f), "case.yaml"))).sort().map((f) => {
-    const text2 = join9(caseDir2(f), "postmortem.md");
-    return { ...load(join9(caseDir2(f), "case.yaml")), id: f, story: existsSync6(text2) ? readFileSync7(text2, "utf8") : "" };
-  });
-}
-function free(name2) {
-  let id = name2;
-  for (let n2 = 2; existsSync6(caseDir2(id)); n2++) id = `${name2}-${n2}`;
-  return id;
-}
-function saveCase(args, input) {
-  const option = { type: "string" };
-  const { values } = parseArgs3({ args, options: { evidence: option, attach: option } });
-  if (!values.evidence) throw new UserError("Indica --evidence <id>");
-  const saved = allCases().find((c) => c.evidence === values.evidence)?.id;
-  const done = (id2, lines) => [`caso: ${caseDir2(id2)}`, ...lines, publishCase(id2)].join("\n");
-  if (values.attach) {
-    if (!saved) throw new UserError("Ese diagn\xF3stico no tiene un caso guardado");
-    if (extname(values.attach) !== ".html" || !existsSync6(values.attach)) throw new UserError("--attach lleva un archivo .html que exista");
-    const file3 = join9(caseDir2(saved), "diagrama-detallado.html");
-    copyFileSync(values.attach, file3);
-    return done(saved, [`diagrama: ${file3}`]);
-  }
-  const spec = readSpec(mask(input()));
-  const dir = saved ? void 0 : evidenceDir(values.evidence);
-  const meta = dir ? JSON.parse(readFileSync7(join9(dir, "meta.json"), "utf8")) : void 0;
-  const zone = loadOrg().timezone;
-  const id = saved ?? free(`${local(meta.from, zone).slice(0, 16).replace("T", "-").replace(":", "")}-${meta.flow ?? "revision"}`);
-  const folder = caseDir2(id);
-  mkdirSync6(folder, { recursive: true });
-  const before = saved ? readCase(saved) : { schema_version: 1, id, status: "propuesto", team: meta.team, flow: meta.flow, window: { from: local(meta.from, zone), to: local(meta.to, zone) }, evidence: values.evidence, by: userInfo().username, scanned_gb: meta.gb, started_at: meta.started, fingerprint: meta.fingerprint };
-  if (before.status === "propuesto") writeCase({ ...before, type: spec.type === "ataque" ? "ataque" : "bug", title: spec.title, origin: spec.origin, root_cause: spec.cause, confidence: spec.confidence });
-  if (dir) cpSync(join9(dir, "operations"), join9(folder, "operations"), { recursive: true });
-  if (!spec.nodes.length) return done(id, []);
-  const picture = join9(folder, "diagrama.html");
-  writeFileSync7(picture, draw(spec));
-  return done(id, [`diagrama: ${picture}`]);
-}
-
-// src/live.ts
-async function attempt2(what, report, run) {
-  try {
-    return new Set(await run());
-  } catch (error) {
-    report.errors.push(`No se pudo comprobar ${what}: ${error.message}`);
-  }
-}
-async function validateLive(org2, team2) {
-  const report = { errors: [], warnings: [] };
-  const services = team2.services.map((s) => resolveService(s, team2, org2));
-  const running = await attempt2("la telemetr\xEDa", report, () => telemetry(org2).workloads());
-  for (const s of running ? services : []) if (!running.has(s.workload)) report.errors.push(`services.${s.name}: no existe el workload '${s.workload}' en la telemetr\xEDa`);
-  if (!org2.modules.code) return report;
-  const source = code(org2);
-  for (const project of new Set(services.map((s) => s.code_project).filter((p) => p !== void 0))) {
-    const found = await attempt2(`el proyecto ${project}`, report, () => source.repos(project));
-    for (const s of found ? services : []) if (s.code_project === project && !found.has(s.repo)) report.errors.push(`services.${s.name}: no existe el repo '${s.repo}' en ${project}`);
-  }
-  return report;
-}
-
-// src/migrate.ts
-function migrateOrg(v1, org2) {
-  return {
-    schema_version: 1,
-    org: org2,
-    timezone: void 0,
-    language: "es",
-    modules: {
-      telemetry: {
-        name: "dynatrace",
-        config: {
-          environment: v1.dt_environment,
-          context: v1.dt_context,
-          service_pattern: v1.dt_service_pattern,
-          owner_tag_prefix: v1.dt_owner_tag_prefix,
-          error_filter: v1.log_error_filter,
-          warn_filter: v1.log_warn_filter,
-          client_ip_field: "request_attribute.Client IP",
-          user_agent_field: "http.request.header.user-agent"
-        }
-      },
-      code: { name: "azure-devops", config: { organization: v1.ado_org, tenant: v1.ado_tenant } }
-    },
-    runtime: { cluster: v1.k8s_cluster, namespace: v1.k8s_namespace, cloud_project: v1.gcp_project },
-    naming: { workload_suffix: v1.k8s_workload_suffix, image_version_example: v1.image_version_example, image_version_mapping: v1.image_version_mapping },
-    logs: { line_example: v1.log_line_example, notes: v1.log_level_note ? [v1.log_level_note] : void 0 },
-    budgets: { default_window: v1.default_window, max_window: v1.max_window, scan_limit_gb: v1.scan_limit_gbytes }
-  };
-}
-function migrateTeam(v1) {
-  const { team: team2, description, dt_owner, ado_project, owners, services, flows, external_deps = {}, known_issues } = v1;
-  const own = Object.keys(external_deps).filter((name2) => external_deps[name2] === team2);
-  const filled = (value) => value === "por-completar" ? void 0 : value;
-  return {
-    schema_version: 1,
-    team: team2,
-    description,
-    owner_tag: dt_owner,
-    code_project: ado_project,
-    contacts: { board: filled(owners?.ado_team), channel: filled(owners?.channel) },
-    services: [
-      ...services.map(({ ado_project: ado_project2, dt_service, k8s_workload, ...rest }) => ({ ...rest, code_project: ado_project2, telemetry_service: dt_service, workload: k8s_workload })),
-      ...own.map((name2) => ({ name: name2 }))
-    ],
-    flows,
-    external_deps: Object.fromEntries(Object.entries(external_deps).filter(([name2]) => !own.includes(name2))),
-    known_issues
-  };
-}
-
-// src/inspect.ts
-import { parseArgs as parseArgs4 } from "node:util";
-var codeUsage = `Todas llevan --service, que ya resuelve proyecto y repo. --at <commit> lee esa versi\xF3n; sin \xE9l, la rama por defecto.
-version --version <versi\xF3n desplegada>: build, commit y rama de esa versi\xF3n.
-changes --version <versi\xF3n desplegada>: cambios que entraron en ese build.
-commits --from --to: cambios del repo en ese periodo.
-read --path <ruta o final de la ruta> [--at] [--lines 80-160]: archivo con n\xFAmeros de l\xEDnea.
-config [--at]: archivos de configuraci\xF3n productiva, seg\xFAn el lenguaje.
-files [--text parte de la ruta] [--at]: rutas del repo.
-search --text <texto>: archivos que lo contienen. Con --project en vez de --service busca en todo el proyecto.
-language: c\xF3mo leer los errores de ese lenguaje.
-repos --project <proyecto>: repos del proyecto.`;
-var numbered = (content, lines) => {
-  const all = maskSecrets(content).split("\n");
-  const [from, to] = lines ? lines.split("-").map(Number) : [1, Math.min(all.length, 400)];
-  if (!(from >= 1 && to >= from)) throw new UserError("--lines va como 80-160");
-  return `l\xEDneas ${from} a ${Math.min(to, all.length)} de ${all.length}
-${all.slice(from - 1, to).map((l, i) => `${from + i}	${l}`).join("\n")}`;
-};
-async function inspect(args) {
-  const option = { type: "string" };
-  const { values, positionals: [action2] } = parseArgs4({
-    args,
-    allowPositionals: true,
-    options: { service: option, project: option, version: option, path: option, at: option, lines: option, text: option, from: option, to: option }
-  });
-  if (!action2 || action2 === "list") return codeUsage;
-  const need = (name2) => values[name2] ?? (() => {
-    throw new UserError(`Falta --${name2}`);
-  })();
-  const { org: org2, team: team2 } = setting();
-  if (values.at && values.at.length < 40) throw new UserError("--at lleva el commit completo, como lo entregan version, commits y evidence");
-  const source = action2 === "language" ? void 0 : code(org2);
-  if (action2 === "repos") return (await source.repos(need("project"))).join("\n");
-  if (action2 === "search" && values.project) return csv(await source.search(values.project, void 0, need("text")), ["repo", "path"]);
-  const { repo, code_project: project, stack } = target(need("service"), team2, org2);
-  const spoken = language(stack);
-  if (action2 === "language") return `m\xF3dulo ${spoken.name}, confianza ${spoken.confidence}
-errores que delatan un ataque:
-${Object.entries(spoken.injection).map(([error, means]) => `${error}: ${means}`).join("\n")}`;
-  if (!project) throw new UserError(`No se conoce el proyecto de c\xF3digo de '${values.service}'. Falta code_project en el manifiesto`);
-  const resolvePath = async (path) => {
-    const files = await source.files(project, repo, values.at);
-    const found = files.filter((f) => f === path || f.endsWith(`/${path}`));
-    if (found.length === 1) return found[0];
-    throw new UserError(found.length ? `Hay varios archivos: ${found.join(", ")}` : `No existe ${path} en ${repo}. B\xFAscalo con search`);
-  };
-  const history = (rows) => csv(rows.map((r) => ({ ...r, date: local(r.date, org2.timezone) })), ["commit", "author", "date", "message"]);
-  switch (action2) {
-    case "version": {
-      const { build, commit, branch, finished } = await source.version(project, need("version"));
-      return `proyecto: ${project}
-repo: ${repo}
-build: ${build}
-commit: ${commit}
-rama o tag: ${branch}
-termin\xF3: ${finished ? local(finished, org2.timezone) : "desconocido"}`;
-    }
-    case "changes":
-      return history(await source.changes(project, need("version")));
-    case "commits":
-      return history(await source.commits(project, repo, readWindow(values.from, values.to)));
-    case "read": {
-      const path = await resolvePath(need("path"));
-      return `${repo}/${path}@${values.at ?? "rama por defecto"}, ${numbered(await source.read(project, repo, path, values.at), values.lines)}`;
-    }
-    case "files":
-      return (await source.files(project, repo, values.at)).filter((f) => !values.text || f.toLowerCase().includes(values.text.toLowerCase())).slice(0, 300).join("\n");
-    case "config": {
-      const paths = (await source.files(project, repo, values.at)).filter((f) => spoken.config.test(f)).slice(0, 5);
-      if (!paths.length) return `No hay archivos de configuraci\xF3n conocidos para ${spoken.name}. B\xFAscalos con files`;
-      return (await Promise.all(paths.map(async (p) => `${repo}/${p}, ${numbered(await source.read(project, repo, p, values.at))}`))).join("\n\n");
-    }
-    case "search":
-      return csv(await source.search(project, repo, need("text")), ["repo", "path"]);
-    default:
-      throw new UserError(`No existe la operaci\xF3n '${action2}'.
-${codeUsage}`);
-  }
-}
-
-// src/patterns.ts
-import { readFileSync as readFileSync8 } from "node:fs";
-var file = new URL(import.meta.url.endsWith("/bin/cli.mjs") ? "../skills/flow-diagnosis/references/attack-patterns.md" : "../../plugins/ops/skills/flow-diagnosis/references/attack-patterns.md", import.meta.url);
-var fold = (text2) => text2.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").toLowerCase();
-function patterns(names) {
-  const sections2 = readFileSync8(file, "utf8").split(/^## /m).slice(1);
-  const index = sections2.find((s) => s.startsWith("\xCDndice por se\xF1al"));
-  const wanted = names.join(" ").split(",").map((n2) => fold(n2.trim())).filter(Boolean);
-  if (!wanted.length) return `## ${index.trimEnd()}
-
-Ficha de cada uno: patterns "<patr\xF3n>, <patr\xF3n>"`;
-  const found = sections2.filter((s) => s !== index).flatMap((section) => {
-    const lines = section.split("\n");
-    const header = lines.findIndex((l) => l.startsWith("|"));
-    const rows = lines.slice(header + 2).filter((l) => l.startsWith("|") && wanted.some((w) => fold(l.split("|")[1]).includes(w)));
-    return header < 0 || !rows.length ? [] : [[`## ${lines[0]}`, ...lines.slice(header, header + 2), ...rows].join("\n")];
-  });
-  const chains = sections2.find((s) => s.startsWith("Cadenas"))?.split("\n").filter((l) => wanted.some((w) => fold(l).includes(w))) ?? [];
-  if (!found.length) return `Ning\xFAn patr\xF3n tiene ese nombre. Elige del \xEDndice.
-
-${patterns([])}`;
-  return [...found, ...chains.length ? [`## Cadenas
-${chains.join("\n")}`] : []].join("\n\n");
-}
-
-// src/postmortem.ts
-var import_yaml5 = __toESM(require_dist(), 1);
-import { existsSync as existsSync7, mkdirSync as mkdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
-import { join as join10 } from "node:path";
-import { parseArgs as parseArgs6 } from "node:util";
-
-// src/review.ts
-var import_yaml4 = __toESM(require_dist(), 1);
-import { userInfo as userInfo2 } from "node:os";
-import { parseArgs as parseArgs5 } from "node:util";
-var verdicts = ["aprobado", "corregido", "rechazado"];
-function reviewer(team2) {
-  const setting2 = (key) => {
-    try {
-      return git(orgDir(), "config", key);
-    } catch {
-      return "";
-    }
-  };
-  const [name2, email] = [setting2("user.name") || userInfo2().username, setting2("user.email")];
-  const approvers = team2 && teamNames().includes(team2) ? loadTeam(team2).approvers : void 0;
-  if (approvers && !approvers.some((a) => [name2, email].map((v) => v.toLowerCase()).includes(a.toLowerCase()))) throw new UserError(`'${name2}' no est\xE1 en approvers del equipo '${team2}'. Aprueban: ${approvers.join(", ")}`);
-  return name2;
-}
-var proposal = (c) => c.proposed ?? { type: c.type, origin: c.origin, root_cause: c.root_cause };
-function review(args) {
-  const option = { type: "string" };
-  const { values, positionals: positionals2 } = parseArgs5({ args, allowPositionals: true, options: { verdict: option, type: option, origin: option, cause: option, worked: option, note: option } });
-  const c = readCase(positionals2[0]);
-  const { verdict: verdict2, type, origin, cause, worked, note: note2 } = values;
-  if (!verdict2 || !verdicts.includes(verdict2)) throw new UserError(`--verdict lleva ${verdicts.join(", ")}`);
-  if (!c.status) throw new UserError(`'${c.id}' no es un diagn\xF3stico por revisar`);
-  if (c.closed && verdict2 !== "rechazado") throw new UserError("Ese caso est\xE1 cerrado con su post-mortem. Corrige el post-mortem y c\xE1rgalo de nuevo");
-  if (verdict2 === "corregido" && !cause) throw new UserError("Para corregir indica --cause con la causa real, y --origin o --type si tambi\xE9n cambian");
-  if (verdict2 === "rechazado" && !note2) throw new UserError("Para rechazar indica --note con el motivo");
-  if (verdict2 !== "corregido" && (type || origin || cause)) throw new UserError("--type, --origin y --cause solo van con --verdict corregido");
-  if (type && !["bug", "incidente", "ataque"].includes(type)) throw new UserError("--type lleva bug, incidente o ataque");
-  const real = Object.fromEntries(Object.entries({ type, origin, root_cause: cause, worked }).filter(([, v]) => v).map(([k, v]) => [k, mask(v)]));
-  writeCase({ ...c, ...real, status: verdict2, ...verdict2 === "corregido" ? { proposed: proposal(c) } : {}, reviews: [...c.reviews ?? [], { verdict: verdict2, by: reviewer(c.team), at: (/* @__PURE__ */ new Date()).toISOString(), ...note2 ? { note: mask(note2) } : {} }] });
-  return [`caso ${c.id}: ${verdict2}`, verdict2 === "rechazado" ? "su causa no se usar\xE1. En un incidente parecido se avisar\xE1 que no era esa" : "se usar\xE1 como hip\xF3tesis en incidentes parecidos", publishCase(c.id)].join("\n");
-}
-function listCases(args) {
-  const { values } = parseArgs5({ args, options: { pending: { type: "boolean", default: false } } });
-  const cases2 = allCases().filter((c) => c.status);
-  const shown = cases2.filter((c) => !values.pending || c.status === "propuesto" || !c.closed);
-  const judged = cases2.map((c) => c.diagnosis_was).filter((d) => d && d !== "sin-diagnostico");
-  const count = (value) => judged.filter((d) => d === value).length;
-  return [
-    ...shown.map((c) => [c.id, c.status, c.closed ? "con post-mortem" : "sin post-mortem", c.type, c.title ?? c.root_cause?.slice(0, 80)].join(" | ")),
-    ...shown.length ? [] : ["No hay casos"],
-    ...judged.length ? [`precisi\xF3n seg\xFAn los post-mortem: ${count("correcto")} correctos, ${count("parcial")} parciales y ${count("incorrecto")} incorrectos`] : []
-  ].join("\n");
-}
-var showCase = (id) => (0, import_yaml4.stringify)(readCase(id), { lineWidth: 0 }).trimEnd();
-
-// src/postmortem.ts
-var options = {
-  type: ["bug", "incidente", "ataque"],
-  status: ["mitigado", "resuelto"],
-  root_cause_type: ["codigo", "infra", "configuracion", "dependencia", "ataque"],
-  diagnosis_was: ["correcto", "parcial", "incorrecto", "sin-diagnostico"]
-};
-var required = ["id", "type", "status", "team", "started_at", "resolved_at", "origin_service", "root_cause_type", "root_cause", "diagnosis_was"];
-var recommended = ["detected_at", "flows", "signature", "affected_users", "fixed_in"];
-var times = ["started_at", "detected_at", "resolved_at"];
-var sections = ["Qu\xE9 pas\xF3", "L\xEDnea de tiempo", "Causa ra\xEDz", "Qu\xE9 intervino", "C\xF3mo se lleg\xF3 a la soluci\xF3n", "Qu\xE9 se prob\xF3 y no sirvi\xF3", "Soluci\xF3n aplicada", "C\xF3mo prevenirlo", "Acciones pendientes"];
-var needed = ["Causa ra\xEDz", "Soluci\xF3n aplicada"];
-var empty = (value) => value === void 0 || value === null || value === "" || Array.isArray(value) && !value.length;
-var file2 = (id) => join10(caseDir2(id), "postmortem.md");
-var same = (a = "", b = "") => a.trim().toLowerCase() === b.trim().toLowerCase();
-function template(id, c) {
-  const row = (key, value, note2) => `${key}:${empty(value) ? "" : ` ${typeof value === "string" ? JSON.stringify(value) : value}`}${note2 ? `  # ${note2}` : ""}`;
-  const pick2 = (key, proposed) => `${options[key].join(" | ")}${proposed ? `. Propuesto: ${proposed}` : ""}`;
-  const guess = c && proposal(c);
-  const hints = {
-    "Qu\xE9 pas\xF3": c?.title && `Seg\xFAn el diagn\xF3stico: ${c.title}`,
-    "Causa ra\xEDz": guess?.root_cause && `Causa propuesta, sin confirmar: ${guess.root_cause}`,
-    "Soluci\xF3n aplicada": c?.worked && `Anotado en la revisi\xF3n: ${c.worked}`
-  };
-  return [
-    "---",
-    row("schema_version", 1),
-    row("id", id),
-    row("type", void 0, pick2("type", guess?.type)),
-    row("status", void 0, pick2("status")),
-    row("team", c?.team),
-    row("flows", c?.flow ? `[${c.flow}]` : "[]").replace(/"/g, ""),
-    row("started_at", void 0, c?.started_at ? `Con zona horaria. Primera degradaci\xF3n medida: ${c.started_at}` : "Con zona horaria, por ejemplo 2026-01-15T10:30:00-05:00"),
-    row("detected_at", void 0),
-    row("resolved_at", void 0),
-    row("origin_service", void 0, guess?.origin ? `Propuesto: ${guess.origin}` : void 0),
-    row("root_cause_type", void 0, pick2("root_cause_type")),
-    row("root_cause", void 0, "Una l\xEDnea con la causa confirmada"),
-    row("attack_pattern", void 0, "Obligatorio si type es ataque"),
-    row("signature", void 0, "Texto o c\xF3digo de error que lo identifica"),
-    row("affected_users", void 0),
-    row("fixed_in", void 0, "Versi\xF3n que lo corrige"),
-    row("diagnosis_was", c ? void 0 : "sin-diagnostico", pick2("diagnosis_was")),
-    "---",
-    "",
-    "<!-- No incluyas nombres de clientes, documentos, tel\xE9fonos, correos ni credenciales. Lo que no sepas, d\xE9jalo vac\xEDo. -->",
-    "",
-    ...sections.flatMap((title) => [`## ${title}`, "", ...hints[title] ? [`<!-- ${hints[title].replace(/--+>?/g, "-")} -->`, ""] : []])
-  ].join("\n");
-}
-function readPostmortem(text2) {
-  const [, front, rest] = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(text2) ?? [];
-  if (front === void 0) throw new UserError("El post-mortem empieza con una cabecera YAML entre dos l\xEDneas ---. Genera la plantilla con postmortem new <caso>");
-  let header;
-  try {
-    header = (0, import_yaml5.parse)(front) ?? {};
-  } catch (error) {
-    throw new UserError(`La cabecera no es YAML v\xE1lido: ${error.message.split("\n")[0]}`);
-  }
-  const body2 = Object.fromEntries(rest.replace(/<!--[\s\S]*?-->/g, "").split(/^## /m).slice(1).map((part) => {
-    const [title, ...lines] = part.split("\n");
-    return [title.trim(), lines.join("\n").trim()];
-  }));
-  const missing = [...required, ...header.type === "ataque" ? ["attack_pattern"] : []].filter((k) => empty(header[k]));
-  missing.push(...needed.filter((title) => !body2[title]).map((title) => `secci\xF3n "${title}"`));
-  const wrong = Object.entries(options).filter(([k, valid]) => !empty(header[k]) && !valid.includes(String(header[k]))).map(([k, valid]) => `${k}: usa ${valid.join(", ")}`);
-  for (const k of times) if (!empty(header[k]) && (!/T\d{2}:\d{2}.*(Z|[+-]\d{2}:\d{2})$/.test(String(header[k])) || Number.isNaN(Date.parse(String(header[k]))))) wrong.push(`${k}: usa fecha, hora y zona, por ejemplo 2026-01-15T10:30:00-05:00`);
-  const order = times.map((k) => header[k]).filter((t) => !empty(t)).map((t) => Date.parse(String(t)));
-  if (order.some((t, i) => i && t < order[i - 1])) wrong.push("las horas no est\xE1n en orden: started_at, detected_at, resolved_at");
-  if (!empty(header.team) && !teamNames().includes(String(header.team))) wrong.push(`team: no existe '${header.team}'. Equipos: ${teamNames().join(", ")}`);
-  if (wrong.length) throw new UserError(`El post-mortem tiene errores:
-${wrong.map((w) => `- ${w}`).join("\n")}`);
-  return { header, body: body2, missing, warnings: [...recommended.filter((k) => empty(header[k])), ...sections.filter((t) => !needed.includes(t) && !body2[t]).map((t) => `secci\xF3n "${t}"`)] };
-}
-function settle(marks, origin) {
-  const measured = marks.filter((m) => !m.startsWith("error @"));
-  const real = measured.filter((m) => m.toLowerCase().includes(origin.toLowerCase()));
-  if (!measured.length) return { kept: marks, discarded: [] };
-  if (!real.length) return { kept: marks.filter((m) => !measured.includes(m)), discarded: measured, note: `la causa real no estaba entre las ${measured.length} que midi\xF3 el diagn\xF3stico` };
-  const discarded = measured.filter((m) => !real.includes(m));
-  return { kept: marks.filter((m) => !discarded.includes(m)), discarded, note: `de ${measured.length} causas medidas, la real fue: ${real.join("; ")}${discarded.length ? `. No lo eran: ${discarded.join("; ")}` : ""}` };
-}
-function newPostmortem(id) {
-  const path = file2(slug(id, "el caso"));
-  if (existsSync7(path)) throw new UserError(`Ya existe ${path}`);
-  const c = existsSync7(join10(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
-  mkdirSync7(caseDir2(id), { recursive: true });
-  writeFileSync8(path, template(id, c));
-  return `post-mortem: ${path}`;
-}
-function loadPostmortem(args) {
-  const { values, positionals: positionals2 } = parseArgs6({ args, allowPositionals: true, options: { check: { type: "boolean", default: false } } });
-  const [source] = positionals2;
-  if (!source) throw new UserError("Indica el caso o el archivo del post-mortem");
-  const path = /^[a-z0-9][a-z0-9-]*$/.test(source) && existsSync7(file2(source)) ? file2(source) : source;
-  if (!path.endsWith(".md") || !existsSync7(path)) throw new UserError(`No existe el post-mortem '${source}'. Solo se acepta Markdown (.md)`);
-  const raw = readFileSync9(path, "utf8");
-  const text2 = mask(raw);
-  const { header, body: body2, missing, warnings } = readPostmortem(text2);
-  const notes = [...warnings.length ? [`vac\xEDos, no obligatorios: ${warnings.join(", ")}`] : [], ...text2 === raw ? [] : ["se ocultaron datos personales o credenciales del texto"]];
-  if (missing.length) throw new UserError(`Falta completar: ${missing.join(", ")}`);
-  const id = slug(String(header.id), "el id del post-mortem");
-  const before = existsSync7(join10(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
-  if (before && !before.status) throw new UserError(`'${id}' no es un caso de un incidente`);
-  const diagnosed = before?.evidence || before?.proposed || before && !before.closed;
-  if (diagnosed && header.diagnosis_was === "sin-diagnostico") throw new UserError("Ese caso s\xED tiene un diagn\xF3stico: indica en diagnosis_was si fue correcto, parcial o incorrecto");
-  if (!diagnosed && header.diagnosis_was !== "sin-diagnostico") throw new UserError(`No hay un diagn\xF3stico guardado para '${id}': usa diagnosis_was: sin-diagnostico, o el id del caso`);
-  const field2 = (key) => empty(header[key]) ? void 0 : String(header[key]);
-  const guess = diagnosed ? proposal(before) : void 0;
-  const compared = guess ? [["tipo", guess.type, field2("type")], ["origen", guess.origin, field2("origin_service")], ["causa", guess.root_cause, field2("root_cause")]].map(([what, was, real]) => `${what}: propuesto "${was ?? "nada"}" | real "${real}"`) : [];
-  const clash = guess && header.diagnosis_was === "correcto" && !same(guess.origin, field2("origin_service"));
-  const status2 = !guess || header.diagnosis_was === "correcto" && !clash ? "aprobado" : "corregido";
-  const alerts = [
-    ...clash ? ["AVISO: dice que el diagn\xF3stico fue correcto, pero el servicio origen es otro. El caso queda como corregido"] : [],
-    ...before && ["aprobado", "rechazado"].includes(before.status) && status2 === "corregido" ? [`AVISO: el caso estaba ${before.status}. El post-mortem lo corrige`] : []
-  ];
-  const settled2 = settle([...before?.fingerprint ?? [], ...before?.discarded ?? []], field2("origin_service"));
-  const summary = [...compared, ...settled2.note ? [settled2.note] : [], ...alerts, ...notes];
-  if (values.check) return [`post-mortem v\xE1lido: ${id}`, ...summary, `quedar\xEDa: ${status2}. No se guard\xF3 nada`].join("\n");
-  const by = reviewer(field2("team"));
-  mkdirSync7(caseDir2(id), { recursive: true });
-  writeFileSync8(file2(id), text2);
-  writeCase({
-    schema_version: 1,
-    ...before,
-    id,
-    status: status2,
-    closed: true,
-    team: field2("team"),
-    flow: before?.flow ?? header.flows?.[0],
-    title: before?.title ?? field2("root_cause"),
-    type: field2("type"),
-    origin: field2("origin_service"),
-    root_cause: field2("root_cause"),
-    root_cause_type: field2("root_cause_type"),
-    attack_pattern: field2("attack_pattern"),
-    signature: field2("signature"),
-    affected_users: field2("affected_users"),
-    started_at: field2("started_at"),
-    resolved_at: field2("resolved_at"),
-    fixed_in: field2("fixed_in"),
-    worked: body2["Soluci\xF3n aplicada"].slice(0, 600),
-    diagnosis_was: field2("diagnosis_was"),
-    fingerprint: settled2.kept,
-    discarded: settled2.discarded,
-    ...guess ? { proposed: guess } : {},
-    reviews: [...before?.reviews ?? [], { verdict: status2, by, at: (/* @__PURE__ */ new Date()).toISOString(), note: "post-mortem" }]
-  });
-  return [`caso ${id}: ${status2} y cerrado con su post-mortem`, ...summary, publishCase(id)].join("\n");
-}
-
-// src/scan.ts
-var import_yaml6 = __toESM(require_dist(), 1);
-import { parseArgs as parseArgs7 } from "node:util";
-var number2 = (value) => Number(value ?? 0);
-function slices({ from, to }, minutes3) {
-  const [start, end, step2] = [Date.parse(from), Date.parse(to), minutes3 * 6e4];
-  return Array.from({ length: Math.ceil((end - start) / step2) }, (_, i) => ({ from: new Date(start + i * step2).toISOString(), to: new Date(Math.min(end, start + (i + 1) * step2)).toISOString() }));
-}
-function verdict(attacks, missing) {
-  if (attacks.length) return "ATAQUE";
-  if (missing.length) return "NO REVISADO, salvo que una secci\xF3n muestre un ataque";
-  return "SIN SE\xD1ALES, salvo que una secci\xF3n muestre algo distinto de escaneos rechazados o errores del tr\xE1fico leg\xEDtimo";
-}
-async function scan(args) {
-  const option = { type: "string" };
-  const { values } = parseArgs7({ args, options: { from: option, to: option } });
-  const context2 = setting();
-  const { org: org2, team: team2, budgets } = context2;
-  const window2 = readWindow(values.from, values.to, budgets.max_window);
-  const zone = org2.timezone;
-  const { id, dir, source, missing, cost, take, finish, alike } = record(telemetry(org2), context2, window2);
-  const suffix = org2.naming?.workload_suffix ?? "";
-  const plain = (name2) => suffix && name2.endsWith(suffix) ? name2.slice(0, -suffix.length) : name2;
-  const entry = team2.services.filter((s) => org2.entry_layers?.includes(s.layer)).map((s) => s.name).join(",");
-  async function judge() {
-    const reports2 = [];
-    const parts = slices(window2, 30);
-    for (let i = 0; i < parts.length; i += 4) {
-      reports2.push(...(await Promise.all(parts.slice(i, i + 4).map((part) => assess(source, part, budgets.scan_limit_gb, zone).then(({ report, scanned_gb }) => {
-        cost.gb += scanned_gb;
-        return [report];
-      }).catch((error) => {
-        if (!(error instanceof UserError)) throw error;
-        missing.push(`triage desde ${local(part.from, zone)}: ${error.message}`);
-        return [];
-      })))).flat());
-    }
-    return { reports: reports2 };
-  }
-  const whole = ["auth-errors", "images", "node-access", "load-balancers", "network-spikes", "cpu-spikes"];
-  const [{ reports }, routes, clients, probes2, ...rest] = await Promise.all([
-    judge(),
-    entry ? take("routes", { services: entry }) : [],
-    entry ? take("clients", { services: entry }) : [],
-    Promise.all(slices(window2, 60).map((part, i) => take("probing", {}, part, `probing-${i + 1}`))).then((all) => all.flat()),
-    ...whole.map((name2) => take(name2, {}))
-  ]);
-  const strongest = [...reports.flatMap((r) => r.attacks)].sort((a, b) => b.total - a.total);
-  const attacks = strongest.filter((a, i) => strongest.findIndex((o) => o.service === a.service && o.endpoint === a.endpoint) === i);
-  const followed = (await Promise.all(attacks.slice(0, 2).map((attack, i) => follow(attack, i, take, window2, plain(attack.service), zone)))).flat();
-  const slow = reports.flatMap((r) => r.slow_dependencies);
-  const auth = rest[0].filter((r) => number2(r.total) >= 20 && number2(r.total) > number2(r.base) * 2);
-  const sections2 = [
-    ...followed,
-    ["routes", digest.routes(routes)],
-    ["clients", digest.clients(clients)],
-    ["probing", [...probes2].sort((a, b) => number2(b.total) - number2(a.total)).slice(0, 10)],
-    ["auth-errors", auth],
-    ...whole.slice(1).map((name2, i) => [name2, rest[i + 1].slice(0, 10)])
-  ];
-  const marks = fingerprint(attacks.map((a) => ({ type: "ataque", role: "origen posible", where: `${a.service}, ${a.endpoint}` })), []);
-  const past = await alike(marks);
-  const text2 = [
-    `evidencia ${id} | ${local(window2.from, zone)} a ${local(window2.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
-    `resultado: ${verdict(attacks, missing)}`,
-    ...status(followed),
-    `revisado: ${Math.max(0, ...reports.map((r) => r.reviewed.services))} servicios y ${reports.reduce((n2, r) => n2 + r.reviewed.requests, 0)} requests, frente a ${[...new Set(reports.flatMap((r) => r.compared_with))].join(" y ") || "nada"}`,
-    `## ataques
-${attacks.length ? (0, import_yaml6.stringify)(attacks, { lineWidth: 0 }).trimEnd() : "ninguno"}`,
-    ...slow.length ? [`## dependencias lentas
-${(0, import_yaml6.stringify)(slow.slice(0, 3), { lineWidth: 0 }).trimEnd()}`] : [],
-    ...seen(past),
-    ...sections2.filter(([, rows]) => rows.length).map(([title, rows]) => `## ${title}
-${csv(rows, Object.keys(rows[0]))}`),
-    `## revisado y sin nada an\xF3malo
-${sections2.filter(([, rows]) => !rows.length).map(([title]) => title).join(", ") || "nada"}`,
-    `## no medido
-${[...new Set(missing)].join("\n") || "nada"}`,
-    `Tabla completa: evidence --id ${id} --section <secci\xF3n>. Secciones: ${sectionsOf(dir)}`
-  ].join("\n\n");
-  return finish(text2, marks);
-}
-
-// src/setup.ts
-import { execFileSync as execFileSync2 } from "node:child_process";
-var windows = process.platform === "win32";
-var savedPath = "[Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')";
-var system = {
-  windows,
-  works([command2, ...args]) {
-    try {
-      execFileSync2(command2, args, { stdio: "ignore", shell: windows, timeout: 6e4 });
-      return true;
-    } catch {
-      return false;
-    }
-  },
-  read([command2, ...args]) {
-    try {
-      return execFileSync2(command2, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], shell: windows, timeout: 6e4 });
-    } catch {
-      return "";
-    }
-  },
-  run: ([command2, ...args]) => void execFileSync2(command2, args, { stdio: "inherit", shell: windows }),
-  install([command2, ...args]) {
-    execFileSync2(command2, args, { stdio: "inherit" });
-    if (windows) process.env.PATH = `${execFileSync2("powershell", ["-NoProfile", "-Command", savedPath], { encoding: "utf8" }).trim()};${process.env.PATH}`;
-  }
-};
-function connect(name2, access2, config, { check: check2, skipLogin }, print2, on = system) {
-  const installed = (command2) => on.works([on.windows ? "where" : "which", command2]);
-  const attempt3 = (action2) => {
-    try {
-      action2();
-      return true;
-    } catch {
-      return false;
-    }
-  };
-  print2(`== ${name2}`);
-  const missing = access2.tools.filter((t) => !installed(t.command));
-  for (const tool of missing) {
-    const command2 = on.windows ? tool.windows : ["brew", "install", tool.brew];
-    if (!installed(command2[0])) print2(`FALTA ${tool.command}: inst\xE1lalo a mano desde ${tool.url}`);
-    else if (check2) print2(`FALTA ${tool.command}: el setup lo instala con: ${command2.join(" ")}`);
-    else if (!attempt3(() => on.install(command2))) print2(`ERROR: no se pudo instalar ${tool.command}. Inst\xE1lalo a mano desde ${tool.url}`);
-    else if (!installed(tool.command)) print2(`FALTA ${tool.command}: qued\xF3 instalado, pero esta terminal no lo ve. Rein\xEDciala y repite el setup`);
-  }
-  if (missing.some((t) => check2 || !installed(t.command))) return false;
-  const login = access2.login(config);
-  if (!on.works(access2.ready(config))) {
-    if (check2 || skipLogin) {
-      print2(`FALTA iniciar sesi\xF3n: ${login.join(" ")}`);
-      return false;
-    }
-    print2("Abriendo el navegador para iniciar sesi\xF3n...");
-    if (!attempt3(() => on.run(login))) {
-      print2(`ERROR: fall\xF3 el inicio de sesi\xF3n. Ejecuta: ${login.join(" ")}`);
-      return false;
-    }
-  }
-  if (!check2 && access2.prepare) on.run(access2.prepare(config));
-  const ok = on.works(access2.ready(config));
-  print2(ok ? "OK: responde" : "ERROR: no responde despu\xE9s de iniciar sesi\xF3n");
-  return ok;
-}
-var drawer = {
-  id: "diagram-design@diagram-design",
-  install: [["claude", "plugin", "marketplace", "add", "cathrynlavery/diagram-design"], ["claude", "plugin", "install", "diagram-design@diagram-design"]]
-};
-function ensureDrawer(check2, print2, on = system) {
-  const installed = () => on.read(["claude", "plugin", "list", "--json"]).includes(`"${drawer.id}"`);
-  const manual = drawer.install.map((c) => c.join(" ")).join(" y luego ");
-  print2("== diagramas");
-  if (installed()) {
-    print2("OK: el plugin ya est\xE1 instalado");
-    return true;
-  }
-  if (check2) {
-    print2(`FALTA el plugin de diagramas: el setup lo instala con: ${manual}`);
-    return false;
-  }
-  try {
-    for (const command2 of drawer.install) on.run(command2);
-  } catch {
-  }
-  const ok = installed();
-  print2(ok ? "OK: plugin instalado. Reinicia la sesi\xF3n para usarlo" : `AVISO: no se pudo instalar el plugin de diagramas. El diagn\xF3stico y el diagrama normal funcionan igual. Para instalarlo a mano: ${manual}`);
-  return ok;
-}
 
 // src/schemas/org.json
 var org_default = {
@@ -16749,9 +15333,216 @@ var azure_devops_default = {
   }
 };
 
+// src/schemas/diagnosis.json
+var diagnosis_default = {
+  $id: "diagnosis",
+  title: "Diagn\xF3stico",
+  type: "object",
+  additionalProperties: false,
+  required: ["type", "title", "impact", "conclusion", "cause", "confidence", "facts", "missing", "recommendations", "business"],
+  properties: {
+    schema_version: { const: 1, default: 1, description: "Versi\xF3n del formato. La pone el c\xF3digo." },
+    type: { enum: ["ataque", "bug", "mixto", "no concluyente"], description: "Resultado del triage." },
+    title: { type: "string", minLength: 1, description: "El problema en lenguaje simple." },
+    impact: { type: "string", minLength: 1, description: "Requests fallidos, porcentaje, rutas y personas, con n\xFAmeros." },
+    conclusion: { type: "string", minLength: 1, description: "Qu\xE9 pas\xF3, en una o dos frases." },
+    cause: {
+      type: "object",
+      additionalProperties: false,
+      required: ["type", "origin", "summary"],
+      description: "Causa ra\xEDz, o la hip\xF3tesis m\xE1s fuerte si la confianza no es alta.",
+      properties: {
+        type: { enum: ["ataque", "c\xF3digo", "despliegue", "base de datos", "cach\xE9", "cola", "contenedor", "m\xE1quina virtual", "Kubernetes o nodo", "red", "entrada del ambiente", "proveedor externo", "configuraci\xF3n", "sin determinar"], description: "Un solo tipo de falla." },
+        origin: { type: "string", minLength: 1, description: "Servicio o destino donde nace." },
+        summary: { type: "string", minLength: 1, description: "El mecanismo, en una o dos frases." }
+      }
+    },
+    chain: { type: "string", description: "Origen, servicio afectado y entrada, separados por flechas." },
+    confidence: { enum: ["alta", "media", "baja"], description: "Confianza general." },
+    confidence_reason: { type: "string", description: "Por qu\xE9 no es alta, en una frase." },
+    facts: {
+      type: "array",
+      minItems: 1,
+      description: "Hechos medidos, cada uno con su fuente.",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["fact", "source"],
+        properties: {
+          fact: { type: "string", minLength: 1, description: "Lo que se midi\xF3, con su n\xFAmero." },
+          source: { type: "string", minLength: 1, description: "Secci\xF3n de la evidencia u operaci\xF3n que lo muestra." }
+        }
+      }
+    },
+    hypotheses: {
+      type: "array",
+      description: "Lo que queda abierto.",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["text", "confidence", "reason"],
+        properties: {
+          text: { type: "string", minLength: 1, description: "La hip\xF3tesis." },
+          confidence: { enum: ["alta", "media", "baja"], description: "Confianza en ella." },
+          reason: { type: "string", minLength: 1, description: "Por qu\xE9." }
+        }
+      }
+    },
+    discarded: { type: "array", items: { type: "string" }, description: "La otra explicaci\xF3n fuerte y el dato que la descarta." },
+    contradictions: { type: "array", items: { type: "string" }, description: "Datos que no encajan y siguen sin resolver." },
+    missing: {
+      type: "array",
+      description: "Lo que no se pudo saber. Vac\xEDa si nada relevante falt\xF3.",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["what", "why"],
+        properties: {
+          what: { type: "string", minLength: 1, description: "Dato u operaci\xF3n que falt\xF3." },
+          why: { enum: ["plan", "permiso", "plan o permiso", "muestreo", "retenci\xF3n", "error temporal", "presupuesto", "header ausente", "sin m\xF3dulo", "sin dato"], description: "Causa comprobada. Si no se distingue, plan o permiso." },
+          affects: { type: "string", description: "Conclusi\xF3n que afecta. Vac\xEDo si no cambia ninguna." },
+          alternative: { type: "string", description: "Qu\xE9 se us\xF3 en su lugar." },
+          fix: { type: "string", description: "C\xF3mo conseguirlo. Primero lo que no cuesta." }
+        }
+      }
+    },
+    recommendations: {
+      type: "array",
+      minItems: 1,
+      description: "Qu\xE9 hacer, en orden.",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["kind", "action"],
+        properties: {
+          kind: { enum: ["contener", "mitigar", "corregir", "comprobar", "prevenir", "escalar"], description: "Para qu\xE9 sirve." },
+          action: { type: "string", minLength: 1, description: "La acci\xF3n concreta." }
+        }
+      }
+    },
+    attack: {
+      type: "object",
+      additionalProperties: false,
+      required: ["pattern", "status", "exposed", "accounts", "vulnerability"],
+      description: "Obligatorio si type es ataque o mixto.",
+      properties: {
+        pattern: { type: "string", minLength: 1, description: "Patr\xF3n del cat\xE1logo, o sin patr\xF3n conocido." },
+        status: { type: "string", minLength: 1, description: "Activo o detenido, con la hora." },
+        exposed: { type: "string", minLength: 1, description: "Campos y respuestas 200, o no medible." },
+        accounts: { type: "string", minLength: 1, description: "Cuentas confirmadas y probables, o sin se\xF1ales." },
+        vulnerability: { type: "string", minLength: 1, description: "Control que falta, con archivo y l\xEDnea si se confirm\xF3." }
+      }
+    },
+    known_issue: { type: "string", description: "Id del problema conocido." },
+    similar_case: { type: "string", description: "Caso parecido y el dato de hoy que lo confirma o lo descarta." },
+    drift: { type: "string", description: "Servicios fuera del flujo o hops sin tr\xE1fico." },
+    business: {
+      type: "object",
+      additionalProperties: false,
+      required: ["what", "status", "who", "why", "doing", "customers", "owner"],
+      description: "Para personas no t\xE9cnicas, sin siglas ni nombres de servicios.",
+      properties: {
+        what: { type: "string", minLength: 1, description: "Lo que vio el cliente." },
+        status: { enum: ["en curso", "mitigado", "resuelto", "por confirmar"], description: "Estado del incidente." },
+        who: { type: "string", minLength: 1, description: "A cu\xE1ntos afect\xF3 y en qu\xE9 parte." },
+        why: { type: "string", minLength: 1, description: "La causa en lenguaje simple." },
+        doing: { type: "string", minLength: 1, description: "Qu\xE9 se est\xE1 haciendo." },
+        customers: { type: "string", minLength: 1, description: "Qu\xE9 deben hacer los clientes." },
+        owner: { type: "string", minLength: 1, description: "Equipo responsable." }
+      }
+    },
+    diagram: { type: "string", description: "Nodos y flechas del diagrama, uno por l\xEDnea." }
+  }
+};
+
+// src/schemas/case.json
+var case_default = {
+  $id: "case",
+  title: "Caso",
+  type: "object",
+  required: ["id"],
+  properties: {
+    schema_version: { const: 1, description: "Versi\xF3n del formato." },
+    id: { type: "string", pattern: "^[a-z0-9][a-z0-9-]*$", description: "Igual al nombre de la carpeta." },
+    status: { enum: ["propuesto", "aprobado", "corregido", "rechazado"], description: "Revisi\xF3n de una persona." },
+    type: { enum: ["bug", "incidente", "ataque", "mixto", "sano"], description: "Qu\xE9 fue." },
+    closed: { type: "boolean", description: "Tiene post-mortem cargado." },
+    origin: { type: "string" },
+    root_cause: { type: "string" },
+    fingerprint: { type: "array", items: { type: "string" } },
+    discarded: { type: "array", items: { type: "string" } },
+    checks: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["from", "to"],
+        properties: {
+          from: { type: "string" },
+          to: { type: "string" },
+          result: { enum: ["ataque", "mixto", "sin_senales_de_ataque"] },
+          service: { type: "string" },
+          flow: { type: "string" },
+          services: { type: "string" },
+          cause: { type: "string" }
+        }
+      }
+    },
+    reviews: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["verdict", "by", "at"],
+        properties: {
+          verdict: { enum: ["aprobado", "corregido", "rechazado"] },
+          by: { type: "string" },
+          at: { type: "string" },
+          note: { type: "string" }
+        }
+      }
+    }
+  }
+};
+
+// src/schemas/postmortem.json
+var postmortem_default = {
+  $id: "postmortem",
+  title: "Post-mortem",
+  type: "object",
+  additionalProperties: false,
+  required: ["id", "type", "status", "team", "started_at", "resolved_at", "origin_service", "root_cause_type", "root_cause", "diagnosis_was"],
+  properties: {
+    schema_version: { const: 1, description: "Versi\xF3n del formato." },
+    id: { type: "string", description: "Igual al caso." },
+    type: { enum: ["bug", "incidente", "ataque"], description: "Qu\xE9 fue." },
+    status: { enum: ["mitigado", "resuelto"], description: "Estado final." },
+    team: { type: "string", description: "Equipo responsable." },
+    flows: { type: "array", items: { type: "string" }, "x-recommended": true, description: "Flujos afectados." },
+    started_at: { type: "string", description: "Inicio, con zona horaria." },
+    detected_at: { type: "string", "x-recommended": true, description: "Cu\xE1ndo se detect\xF3." },
+    resolved_at: { type: "string", description: "Cu\xE1ndo se resolvi\xF3." },
+    origin_service: { type: "string", description: "Servicio donde naci\xF3." },
+    root_cause_type: { enum: ["codigo", "infra", "configuracion", "dependencia", "ataque"], description: "Tipo de causa." },
+    root_cause: { type: "string", description: "Una l\xEDnea con la causa confirmada." },
+    attack_pattern: { type: "string", description: "Obligatorio si type es ataque." },
+    signature: { type: "string", "x-recommended": true, description: "Texto o c\xF3digo de error que lo identifica." },
+    affected_users: { type: ["string", "number"], "x-recommended": true, description: "Personas afectadas." },
+    fixed_in: { type: ["string", "number"], "x-recommended": true, description: "Versi\xF3n que lo corrige." },
+    diagnosis_id: { type: "string", description: "Diagn\xF3stico relacionado." },
+    diagnosis_was: { enum: ["correcto", "parcial", "incorrecto", "sin-diagnostico"], description: "C\xF3mo result\xF3 el diagn\xF3stico." }
+  },
+  "x-sections": {
+    required: ["Causa ra\xEDz", "Soluci\xF3n aplicada"],
+    all: ["Qu\xE9 pas\xF3", "L\xEDnea de tiempo", "Causa ra\xEDz", "Qu\xE9 intervino", "C\xF3mo se lleg\xF3 a la soluci\xF3n", "Qu\xE9 se prob\xF3 y no sirvi\xF3", "Soluci\xF3n aplicada", "C\xF3mo prevenirlo", "Acciones pendientes"]
+  }
+};
+
 // src/schema.ts
 var orgSchema = org_default;
 var teamSchema = team_default;
+var diagnosisSchema = diagnosis_default;
+var caseSchema = case_default;
+var postmortemSchema = postmortem_default;
 var moduleSchemas = {
   telemetry: { dynatrace: dynatrace_default },
   code: { "azure-devops": azure_devops_default }
@@ -16762,56 +15553,8 @@ function deref(schema) {
   return { ...orgSchema.$defs[$ref.split("/").pop()], ...own };
 }
 
-// src/template.ts
-function note(schema, required2) {
-  const tags = [];
-  if (required2) tags.push("Obligatorio.");
-  else if (schema["x-required-for"]) tags.push(`Obligatorio para ${schema["x-required-for"].map((u) => u === "bugs" ? "bugs" : "ataques").join(" y ")}.`);
-  else if (schema["x-recommended"]) tags.push("Recomendado.");
-  if (schema.enum) tags.push(`Opciones: ${schema.enum.join(", ")}.`);
-  return [schema.description, ...tags].filter(Boolean).join(" ");
-}
-function render(schema, values, indent, picks) {
-  return Object.entries(schema.properties ?? {}).flatMap(([key, raw]) => {
-    const child = deref(raw);
-    const isModule = Boolean(schema.properties?.telemetry) && key in moduleSchemas;
-    if (isModule && !picks[key]) return [];
-    const lines = [`${indent}# ${note(child, schema.required?.includes(key) ?? false)}`];
-    const module = child["x-module"];
-    if (module) {
-      const config = moduleSchemas[module][picks[module]];
-      return [...lines, `${indent}${key}:`, ...render(config, {}, `${indent}  `, picks)];
-    }
-    if (child.properties) {
-      return [...lines, `${indent}${key}:`, ...render(child, isModule ? { name: picks[key] } : {}, `${indent}  `, picks)];
-    }
-    if (child.items?.properties) {
-      const item = render(child.items, {}, `${indent}    `, picks);
-      const first = item.findIndex((line) => !line.trimStart().startsWith("#"));
-      item[first] = `${indent}  - ${item[first].trimStart()}`;
-      return [...lines, `${indent}${key}:`, ...item.map((line, i) => i < first ? line.replace("    #", "  #") : line)];
-    }
-    if (child["x-key"]) {
-      const entry = child.additionalProperties;
-      const body2 = entry.properties ? render(entry, {}, `${indent}    `, picks) : [];
-      return [...lines, `${indent}${key}:`, `${indent}  ${child["x-key"]}:`, ...body2];
-    }
-    if (child.type === "array") return [...lines, `${indent}${key}: []`];
-    const needed2 = schema.required?.includes(key) || child["x-required-for"];
-    const value = values[key] ?? (needed2 ? child.default : void 0);
-    return [...lines, `${indent}${key}:${value === void 0 ? "" : ` ${value}`}`];
-  });
-}
-function template2(schema, values, picks = {}) {
-  return `${render(schema, values, "", picks).join("\n")}
-`;
-}
-
 // src/validate.ts
-var import_ajv = __toESM(require_ajv(), 1);
-import { existsSync as existsSync8, readdirSync as readdirSync6 } from "node:fs";
-import { basename as basename2, resolve as resolve2 } from "node:path";
-var ajv = new import_ajv.Ajv({ allErrors: true, strict: false });
+var ajv = new import_ajv.Ajv({ allErrors: true, strict: false, allowUnionTypes: true });
 ajv.addFormat("timezone", (zone) => {
   try {
     new Intl.DateTimeFormat("es", { timeZone: zone });
@@ -16820,19 +15563,18 @@ ajv.addFormat("timezone", (zone) => {
     return false;
   }
 });
-ajv.addSchema(orgSchema);
-ajv.addSchema(teamSchema);
+for (const schema of [orgSchema, teamSchema, diagnosisSchema, caseSchema, postmortemSchema]) ajv.addSchema(schema);
 for (const schema of Object.values(moduleSchemas).flatMap(Object.values)) ajv.addSchema(schema);
 var at2 = (path) => path.replace(/^\//, "").replaceAll("/", ".") || "ra\xEDz";
-var join11 = (path, key) => `${path}/${key}`;
+var join7 = (path, key) => `${path}/${key}`;
 function explain(error, prefix) {
   const path = at2(prefix + error.instancePath);
   const { params: params2 } = error;
   switch (error.keyword) {
     case "required":
-      return `Falta el campo obligatorio ${at2(join11(prefix + error.instancePath, params2.missingProperty))}`;
+      return `Falta el campo obligatorio ${at2(join7(prefix + error.instancePath, params2.missingProperty))}`;
     case "additionalProperties":
-      return `Campo desconocido ${at2(join11(prefix + error.instancePath, params2.additionalProperty))}`;
+      return `Campo desconocido ${at2(join7(prefix + error.instancePath, params2.additionalProperty))}`;
     case "enum":
       return `${path}: usa una de estas opciones: ${params2.allowedValues.join(", ")}`;
     case "const":
@@ -16853,12 +15595,12 @@ function check(id, data, prefix = "") {
 }
 function completeness(raw, data, uses, path, report) {
   const schema = deref(raw);
-  if (Array.isArray(data)) return data.forEach((item, i) => schema.items && completeness(schema.items, item, uses, join11(path, item?.name ?? item?.id ?? String(i)), report));
+  if (Array.isArray(data)) return data.forEach((item, i) => schema.items && completeness(schema.items, item, uses, join7(path, item?.name ?? item?.id ?? String(i)), report));
   if (!data || typeof data !== "object") return;
   const values = data;
   for (const [key, rawChild] of Object.entries(schema.properties ?? {})) {
     const child = deref(rawChild);
-    const where = join11(path, key);
+    const where = join7(path, key);
     if (values[key] !== void 0) {
       completeness(child, values[key], uses, where, report);
       continue;
@@ -16869,7 +15611,7 @@ function completeness(raw, data, uses, path, report) {
     else if (child["x-recommended"]) report.warnings.push(`Falta ${at2(where)}: ${child.description}`);
   }
   if (schema["x-key"] && typeof schema.additionalProperties === "object") {
-    for (const [key, value] of Object.entries(values)) completeness(schema.additionalProperties, value, uses, join11(path, key), report);
+    for (const [key, value] of Object.entries(values)) completeness(schema.additionalProperties, value, uses, join7(path, key), report);
   }
 }
 function validateOrg(org2, uses) {
@@ -16889,7 +15631,7 @@ function validateOrg(org2, uses) {
   }
   return report;
 }
-var minutes2 = (window2) => parseInt(window2) * (window2.endsWith("h") ? 60 : 1);
+var minutes = (window2) => parseInt(window2) * (window2.endsWith("h") ? 60 : 1);
 function validateTeam(team2, org2, uses) {
   const report = { errors: check("team", team2), warnings: [] };
   completeness(teamSchema, team2, uses, "", report);
@@ -16917,15 +15659,15 @@ function validateTeam(team2, org2, uses) {
   }
   const { default_window, max_window, scan_limit_gb } = team2.budgets ?? {};
   const max = org2.budgets.max_window;
-  if (max_window && minutes2(max_window) > minutes2(max)) report.errors.push(`budgets.max_window: supera el tope de la organizaci\xF3n (${max})`);
-  if (default_window && minutes2(default_window) > minutes2(max_window ?? max)) report.errors.push(`budgets.default_window: supera la ventana m\xE1xima (${max_window ?? max})`);
+  if (max_window && minutes(max_window) > minutes(max)) report.errors.push(`budgets.max_window: supera el tope de la organizaci\xF3n (${max})`);
+  if (default_window && minutes(default_window) > minutes(max_window ?? max)) report.errors.push(`budgets.default_window: supera la ventana m\xE1xima (${max_window ?? max})`);
   if (scan_limit_gb && scan_limit_gb > org2.budgets.scan_limit_gb) report.errors.push(`budgets.scan_limit_gb: supera el tope de la organizaci\xF3n (${org2.budgets.scan_limit_gb})`);
   return report;
 }
 function validateStructure(dir) {
   const report = { errors: [], warnings: [] };
   const teams = resolve2(dir, "teams");
-  for (const file3 of existsSync8(teams) ? readdirSync6(teams, { recursive: true }).filter((f) => /\.ya?ml$/i.test(f)).sort() : []) {
+  for (const file3 of existsSync5(teams) ? readdirSync4(teams, { recursive: true }).filter((f) => /\.ya?ml$/i.test(f)).sort() : []) {
     if (basename2(file3) !== file3 || !file3.endsWith(".yaml")) {
       report.warnings.push(`teams/${file3.replaceAll("\\", "/")}: se ignora. Los equipos van directo en teams/, con extensi\xF3n .yaml`);
       continue;
@@ -16935,10 +15677,35 @@ function validateStructure(dir) {
     if (team2 && team2 !== name2) report.errors.push(`teams/${file3}: el campo team dice '${team2}'. El archivo debe llamarse ${team2}.yaml, o el campo debe decir '${name2}'`);
   }
   const cases2 = resolve2(dir, "cases");
-  for (const entry of existsSync8(cases2) ? readdirSync6(cases2, { withFileTypes: true }) : []) {
+  for (const entry of existsSync5(cases2) ? readdirSync4(cases2, { withFileTypes: true }) : []) {
     if (!entry.isDirectory()) continue;
-    if (!existsSync8(resolve2(cases2, entry.name, "case.yaml"))) report.warnings.push(`cases/${entry.name}: se ignora, porque no tiene case.yaml`);
+    if (!existsSync5(resolve2(cases2, entry.name, "case.yaml"))) report.warnings.push(`cases/${entry.name}: se ignora, porque no tiene case.yaml`);
     else if (!/^[a-z0-9][a-z0-9-]*$/.test(entry.name)) report.warnings.push(`cases/${entry.name}: no se puede abrir. Usa min\xFAsculas, n\xFAmeros y guiones`);
+  }
+  return report;
+}
+function validateCases(dir) {
+  const report = { errors: [], warnings: [] };
+  const root3 = resolve2(dir, "cases");
+  for (const name2 of existsSync5(root3) ? readdirSync4(root3).filter((f) => existsSync5(resolve2(root3, f, "case.yaml"))).sort() : []) {
+    const read2 = (file3) => {
+      const path = resolve2(root3, name2, file3);
+      if (!existsSync5(path)) return;
+      const text2 = readFileSync6(path, "utf8");
+      try {
+        return (0, import_yaml2.parse)(file3.endsWith(".md") ? /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/.exec(text2)?.[1] ?? "" : text2) ?? {};
+      } catch (error) {
+        report.errors.push(`cases/${name2}/${file3}: no es YAML v\xE1lido: ${error.message.split("\n")[0]}`);
+      }
+    };
+    const add = (file3, errors) => report.errors.push(...errors.map((e) => `cases/${name2}/${file3}: ${e}`));
+    const found = read2("case.yaml");
+    if (found) add("case.yaml", [...check("case", found), ...found.id && found.id !== name2 ? [`id: dice '${found.id}' y la carpeta se llama '${name2}'`] : []]);
+    const diagnosis = read2("diagnostico.yaml");
+    if (diagnosis && found?.validated !== false) add("diagnostico.yaml", check("diagnosis", diagnosis));
+    const header = read2("postmortem.md");
+    if (header && found?.closed) add("postmortem.md", check("postmortem", Object.fromEntries(Object.entries(header).filter(([, v]) => v !== null && v !== ""))));
+    else if (header) report.warnings.push(`cases/${name2}/postmortem.md: est\xE1 sin cargar`);
   }
   return report;
 }
@@ -16961,18 +15728,1658 @@ function validateCatalog(teams) {
   return report;
 }
 
+// src/ask.ts
+var day = 864e5;
+function hours(text2) {
+  const [, amount, unit] = /^(\d+)([mhd])$/.exec(text2) ?? [];
+  if (!amount) throw new UserError(`Duraci\xF3n no v\xE1lida: ${text2}`);
+  return Number(amount) * { m: 1 / 60, h: 1, d: 24 }[unit];
+}
+function readWindow(from, to, max) {
+  const zoned = /(Z|[+-]\d{2}:\d{2})$/;
+  const [start, end] = [from, to].map((t) => t && zoned.test(t) ? Date.parse(t) : NaN);
+  if (!(start < end)) throw new UserError("Indica --from y --to en ISO-8601 con zona horaria");
+  if (max && end - start > hours(max) * 36e5) throw new UserError(`La ventana supera el m\xE1ximo de ${max}. Div\xEDdela en tramos`);
+  return { from: new Date(start).toISOString(), to: new Date(end).toISOString() };
+}
+var shift = ({ from, to }, days) => ({
+  from: new Date(Date.parse(from) - days * day).toISOString(),
+  to: new Date(Date.parse(to) - days * day).toISOString()
+});
+function local(time, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "longOffset" }).formatToParts(new Date(time));
+  const p = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}${p.timeZoneName.slice(3) || "Z"}`;
+}
+function csv(rows, columns2) {
+  const cell = (value) => {
+    if (value === null || value === void 0) return "";
+    if (typeof value === "number") return String(Math.round(value * 100) / 100);
+    const text2 = typeof value === "object" ? JSON.stringify(value) : String(value);
+    return /[",\n\r]/.test(text2) ? `"${text2.replaceAll('"', '""')}"` : text2;
+  };
+  return [columns2, ...rows.map((r) => columns2.map((c) => r[c]))].map((line) => line.map(cell).join(",")).join("\n");
+}
+function setting() {
+  const org2 = loadOrg();
+  const team2 = loadTeam();
+  const errors = [...validateOrg(org2, []).errors, ...validateTeam(team2, org2, []).errors];
+  if (errors.length) throw new UserError(`El manifiesto tiene errores y no se deduce lo que falta. Corr\xEDgelo con validate:
+${errors.map((e) => `- ${e}`).join("\n")}`);
+  return { org: org2, team: team2, budgets: { ...org2.budgets, ...team2.budgets } };
+}
+function help(org2) {
+  const source = telemetry(org2);
+  const lines = Object.entries(operations).map(([name2, { about, needs = [], accepts = [], compares }]) => {
+    const flags2 = [...needs.map((p) => `--${p}`), ...accepts.map((p) => `[--${p}]`), ...compares ? ["[--days 1]"] : []];
+    return `${name2} ${flags2.join(" ")}: ${about}${source.supports(name2) ? "" : " NO DISPONIBLE en esta organizaci\xF3n."}`;
+  });
+  const current = Object.entries(operations).filter(([, o]) => o.current).map(([name2]) => name2).join(", ");
+  return `Todas llevan --from y --to en ISO-8601 con zona horaria, salvo las de estado actual: ${current}. --services acepta varios nombres separados por coma. --days elige la l\xEDnea base: 1 o 7 d\xEDas antes.
+${lines.join("\n")}
+raw --query <consulta> [--out archivo.csv]: Consulta libre de solo lectura, en ${source.language}. La ventana y el tope los pone el sistema. \xDAsala solo si ninguna operaci\xF3n sirve. Con --out guarda los datos sin enmascarar en ese archivo local y solo muestra el n\xFAmero de filas.`;
+}
+async function measure(source, { org: org2, team: team2, budgets }, operation, { services, ...params2 }, window2, days = 1) {
+  const { columns: columns2 } = operations[operation];
+  const targets = (services ?? "").split(",").filter(Boolean).map((name2) => target(name2.trim(), team2, org2));
+  const query = {
+    ...window2,
+    ...params2,
+    base: shift(window2, days),
+    gb: budgets.scan_limit_gb,
+    workloads: targets.flatMap((t) => t.workloads),
+    targets: targets.flatMap((t) => t.targets),
+    security: org2.security ?? {}
+  };
+  const result = await source.run(operation, query);
+  const rows = maskRows(cast(result.rows, columns2), columns2).map((row) => present(row, columns2, org2.timezone));
+  return { rows, result, targets, window: result.window ?? window2, scanned_gb: result.scanned_gb, incomplete: result.incomplete };
+}
+async function ask(args) {
+  const option = { type: "string" };
+  const { values, positionals: [operation] } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: { from: option, to: option, services: option, service: option, route: option, client: option, text: option, trace: option, endpoint: option, owner: option, filter: option, success: option, days: { type: "string", default: "1" }, query: option, out: option }
+  });
+  values.services ??= values.service;
+  const { org: org2, team: team2, budgets } = setting();
+  if (!operation || operation === "list") return help(org2);
+  const source = telemetry(org2);
+  const head = (result2, rows2, window3) => `ventana: ${local(window3.from, org2.timezone)} a ${local(window3.to, org2.timezone)} | filas: ${rows2} | GB: ${result2.scanned_gb.toFixed(1)}${result2.incomplete ? " | INCOMPLETA: lleg\xF3 al tope de escaneo, acorta la ventana" : ""}`;
+  if (operation === "raw") {
+    if (!values.query) throw new UserError("Indica --query");
+    const window3 = readWindow(values.from, values.to, budgets.max_window);
+    const result2 = await source.raw(values.query, window3, budgets.scan_limit_gb, values.out ? 1e5 : 200);
+    const columns3 = [...new Set(result2.rows.flatMap(Object.keys))];
+    if (!values.out) return `${head(result2, result2.rows.length, result2.window ?? window3)}
+${csv(maskRows(result2.rows), columns3)}`;
+    writeFileSync5(values.out, `${csv(result2.rows, columns3)}
+`, { mode: 384, flag: "wx" });
+    return `${head(result2, result2.rows.length, result2.window ?? window3)}
+guardado en ${values.out}`;
+  }
+  const spec = operations[operation];
+  if (!spec) throw new UserError(`No existe la operaci\xF3n '${operation}'. Ejecuta telemetry list`);
+  const missing = spec.needs?.filter((p) => !values[p]);
+  if (missing?.length) throw new UserError(`Falta ${missing.map((p) => `--${p}`).join(", ")}`);
+  const extra = ["services", "route", "client", "text", "trace", "endpoint", "owner", "filter", "success"].filter((p) => values[p] && !spec.needs?.includes(p) && !spec.accepts?.includes(p));
+  if (extra.length) throw new UserError(`${operation} no usa ${extra.map((p) => `--${p}`).join(", ")}`);
+  const { route, client, text: text2, trace, endpoint, owner, filter, success } = values;
+  if (success && text2?.includes(success)) throw new UserError("--success y --text no pueden ser el mismo texto: elige uno que solo salga en el error");
+  if (values.out && operation !== "affected") throw new UserError("--out solo sirve con raw y affected");
+  if (!source.supports(operation)) throw new UserError(`La telemetr\xEDa de esta organizaci\xF3n no ofrece '${operation}'. Declara que no se pudo medir`);
+  if (!/^[1-9]\d?$/.test(values.days)) throw new UserError("--days debe ser un n\xFAmero de d\xEDas");
+  const recent = spec.current && !values.from && !values.to;
+  const window2 = recent ? { from: new Date(Date.now() - day / 24).toISOString(), to: (/* @__PURE__ */ new Date()).toISOString() } : readWindow(values.from, values.to, spec.free ? void 0 : budgets.max_window);
+  const params2 = { services: values.services, route, client, text: text2, trace, endpoint, owner, filter, success };
+  const { rows, result, targets, window: measured } = await measure(source, { org: org2, team: team2, budgets }, operation, params2, window2, Number(values.days));
+  if (operation === "affected") return people(segments(cast(result.rows, spec.columns)), org2.timezone, (count) => head(result, count, measured), values.out);
+  const columns2 = Object.keys(spec.columns);
+  const summary = head(result, rows.length, measured);
+  const lines = [spec.current ? summary.replace(/^ventana: [^|]+/, "estado actual, no el de la ventana ") : summary, csv(rows, columns2)];
+  if (operation === "log-samples") {
+    const { name: name2, confidence, frames } = language(targets[0].stack);
+    const own = result.rows.flatMap((r) => frames(String(r.content)));
+    const unique = [...new Map(own.map((f) => [`${f.path}:${f.line}`, f])).values()].slice(0, 10);
+    if (unique.length) lines.push(`c\xF3digo propio en el stacktrace (m\xF3dulo ${name2}, confianza ${confidence}):`, csv(unique, ["symbol", "path", "line"]));
+  }
+  return lines.join("\n");
+}
+function tally(rows) {
+  return Object.entries(Object.groupBy(rows, (r) => r.state)).map(([state, group]) => ({ state, people: state === "sin identificar" ? "" : group.length, attempts: group.reduce((n2, r) => n2 + Number(r.total), 0) }));
+}
+function people(rows, zone, head, out) {
+  const states = Object.entries(Object.groupBy(rows, (r) => r.state));
+  const lines = [head(rows.length), csv(tally(rows), ["state", "people", "attempts"])];
+  if (out) {
+    const columns2 = { ...operations.affected.columns, state: "exact" };
+    mkdirSync4(out, { mode: 448 });
+    for (const [state, group] of states) {
+      const file3 = join8(out, `${state.replaceAll(" ", "_").replace("\xF3", "o")}.csv`);
+      writeFileSync5(file3, `${csv(group.map((r) => present(r, columns2, zone)), ["person", "state", "total", "first", "last", "later", "done"])}
+`, { mode: 384, flag: "wx" });
+      lines.push(`guardado en ${file3}`);
+    }
+  }
+  return lines.join("\n");
+}
+var present = (row, columns2, zone) => Object.fromEntries(Object.entries(row).map(([name2, value]) => [name2, columns2[name2] === "time" && value ? local(String(value), zone) : typeof value === "string" ? value.slice(0, 3e3) : value]));
+
+// src/diagram.ts
+var [width, height, gap, rowGap, left, top] = [184, 104, 160, 48, 40, 40];
+var ink = "#2d3142";
+var muted = "#4f5d75";
+var accent = "#bf4520";
+var paper = "#f5f5f5";
+var looks = {
+  origen: { fill: "rgba(191,69,32,0.08)", stroke: accent, text: accent, label: "Origen" },
+  atacante: { fill: "rgba(45,49,66,0.10)", stroke: ink, text: ink, label: "Atacante" },
+  afectado: { fill: "#ffffff", stroke: ink, text: ink, label: "Afectado" },
+  sano: { fill: "rgba(45,49,66,0.03)", stroke: "rgba(45,49,66,0.30)", text: muted, label: "Sin falla" }
+};
+var escape2 = (text2) => text2.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+function wrap(text2, size, max) {
+  const lines = text2.split(/(?<=[\s\-_/])|(?<=\.)(?=[a-z])|(?<=[a-z])(?=[A-Z])/).flatMap((part) => part.match(new RegExp(`.{1,${size}}`, "g")) ?? []).reduce((all, part) => {
+    if (all.length && (all.at(-1) + part).trimEnd().length <= size) all[all.length - 1] += part;
+    else all.push(part);
+    return all;
+  }, []).map((l) => l.trim()).filter(Boolean);
+  if (lines.length <= max) return lines;
+  return [...lines.slice(0, max - 1), `${lines[max - 1].slice(0, size - 1).trimEnd()}\u2026`];
+}
+function readSpec(text2) {
+  const lines = text2.split("\n").map((l) => l.trim()).filter(Boolean);
+  const field2 = (name2) => lines.find((l) => l.startsWith(`${name2}:`))?.slice(name2.length + 1).trim().replace(/^"(.*)"$/, "$1") || (() => {
+    throw new UserError(`Falta ${name2}`);
+  })();
+  const rows = lines.filter((l) => l.includes("|")).map((l) => l.replace(/^- /, "").split("|").map((c) => c.trim()));
+  const link2 = /^(\S+) (->|\.\.>) (\S+)$/;
+  const nodes = rows.filter(([first]) => !link2.test(first)).map(([id, name2, kind, detail, role]) => ({ id, name: name2, kind, detail, role: role || "afectado" }));
+  const edges = [...rows, ...lines.filter((l) => !l.includes("|")).map((l) => [l.replace(/^- /, "")])].flatMap(([first, label]) => {
+    const found = link2.exec(first);
+    return found ? [{ from: found[1], to: found[3], label, probable: found[2] === "..>" }] : [];
+  });
+  const type = field2("type");
+  if (type !== "falla" && type !== "ataque") throw new UserError("type es falla o ataque");
+  const fields2 = { type, title: field2("title"), window: field2("window"), cause: field2("cause"), confidence: field2("confidence") };
+  if (!nodes.length && !edges.length) return { ...fields2, origin: field2("origin"), nodes, edges };
+  if (nodes.length < 2 || nodes.length > 9) throw new UserError("Van de 2 a 9 nodos: id | nombre | clase | detalle | rol");
+  if (!edges.length || edges.length > 12) throw new UserError("Van de 1 a 12 flechas: a -> b | etiqueta");
+  const ids = new Set(nodes.map((n2) => n2.id));
+  if (ids.size !== nodes.length) throw new UserError("Hay ids de nodo repetidos");
+  for (const n2 of nodes) if (!n2.id || !n2.name || !n2.kind || !looks[n2.role]) throw new UserError(`Nodo incompleto o con un rol desconocido: ${Object.values(n2).join(" | ")}. Roles: ${Object.keys(looks).join(", ")}`);
+  for (const e of edges) if (!ids.has(e.from) || !ids.has(e.to) || e.from === e.to) throw new UserError(`La flecha ${e.from} a ${e.to} no une dos nodos`);
+  if (nodes.some((n2) => n2.role === "origen" && /^atacante$/i.test(n2.kind))) throw new UserError("El atacante lleva el rol atacante. El rol origen es para el servicio o la ruta atacada");
+  if (nodes.filter((n2) => n2.role === "origen").length !== 1) throw new UserError("Marca un solo nodo con el rol origen");
+  return { ...fields2, origin: nodes.find((n2) => n2.role === "origen").name, nodes, edges };
+}
+function columns({ nodes, edges }) {
+  const column = new Map(nodes.map((n2) => [n2.id, 0]));
+  const visiting = /* @__PURE__ */ new Set();
+  const walk = (id, depth) => {
+    if (visiting.has(id) || depth && depth <= column.get(id)) return;
+    column.set(id, Math.max(depth, column.get(id)));
+    visiting.add(id);
+    for (const e of edges) if (e.from === id) walk(e.to, depth + 1);
+    visiting.delete(id);
+  };
+  const roots = nodes.filter((n2) => !edges.some((e) => e.to === n2.id));
+  for (const n2 of roots.length ? roots : [nodes[0]]) walk(n2.id, 0);
+  return column;
+}
+function draw(spec) {
+  const column = columns(spec);
+  const count = Math.max(...column.values()) + 1;
+  const stacks = Array.from({ length: count }, (_, c) => spec.nodes.filter((n2) => column.get(n2.id) === c));
+  const tallest = Math.max(...stacks.map((s) => s.length));
+  const area = tallest * height + (tallest - 1) * rowGap;
+  const place = new Map(stacks.flatMap((stack, c) => stack.map((n2, i) => [n2.id, { x: left + c * (width + gap), y: top + (area - stack.length * height - (stack.length - 1) * rowGap) / 2 + i * (height + rowGap) }])));
+  const near = (e) => column.get(e.to) - column.get(e.from) === 1;
+  const port = (list3, e, side) => {
+    const other = side === "from" ? "to" : "from";
+    const sorted = [...list3].sort((a, b) => place.get(a[other]).y - place.get(b[other]).y);
+    return place.get(e[side]).y + height * (sorted.indexOf(e) + 1) / (sorted.length + 1);
+  };
+  const out = (id) => spec.edges.filter((e) => e.from === id && near(e));
+  const into = (id) => spec.edges.filter((e) => e.to === id && near(e));
+  const far = spec.edges.filter((e) => !near(e));
+  const [paths, labels] = [[], []];
+  for (const e of spec.edges) {
+    const [a, b] = [place.get(e.from), place.get(e.to)];
+    const focal = [e.from, e.to].some((id) => spec.nodes.find((n2) => n2.id === id).role === "origen");
+    const color = focal ? accent : muted;
+    let path;
+    let at3;
+    if (near(e)) {
+      const [x1, x2] = [a.x + width, b.x];
+      let [y1, y2] = [port(out(e.from), e, "from"), port(into(e.to), e, "to")];
+      if (Math.abs(y1 - y2) < 20 && (out(e.from).length === 1 || into(e.to).length === 1)) out(e.from).length === 1 ? y1 = y2 : y2 = y1;
+      const fans = out(e.from).length > 1;
+      const siblings = fans ? out(e.from) : into(e.to);
+      const mid = fans ? x1 + 16 + siblings.indexOf(e) * 6 : x2 - 24 - siblings.indexOf(e) * 6;
+      const turn = y2 > y1 ? 8 : -8;
+      path = y1 === y2 ? `M ${x1},${y1} H ${x2}` : `M ${x1},${y1} H ${mid - 8} Q ${mid},${y1} ${mid},${y1 + turn} V ${y2 - turn} Q ${mid},${y2} ${mid + 8},${y2} H ${x2}`;
+      at3 = y1 === y2 ? { x: (x1 + x2) / 2 - 4, y: y1 } : fans ? { x: (mid + x2) / 2, y: y2 } : { x: (x1 + mid) / 2, y: y1 };
+    } else {
+      const lane = top + area + 40 + far.indexOf(e) * 36;
+      const [x1, x2] = [a.x + width / 2 + 12 + far.indexOf(e) * 8, b.x + width / 2 - 12 - far.indexOf(e) * 8];
+      const turn = x2 > x1 ? 8 : -8;
+      path = `M ${x1},${a.y + height} V ${lane - 8} Q ${x1},${lane} ${x1 + turn},${lane} H ${x2 - turn} Q ${x2},${lane} ${x2},${lane - 8} V ${b.y + height}`;
+      at3 = { x: (x1 + x2) / 2, y: lane };
+    }
+    paths.push(`<path d="${path}" fill="none" stroke="${color}" stroke-width="${focal ? 1.4 : 1.2}"${e.probable ? ' stroke-dasharray="4,3"' : ""} marker-end="url(#${focal ? "arrow-accent" : "arrow"})"/>`);
+    if (!e.label) continue;
+    const lines = wrap(e.label, 21, 2);
+    const wide = Math.max(...lines.map((l) => l.length)) * 5.4 + 8;
+    const base2 = at3.y - 6 - (lines.length - 1) * 11;
+    labels.push(`<rect x="${at3.x - wide / 2}" y="${base2 - 9}" width="${wide}" height="${lines.length * 11 + 1}" rx="2" fill="${paper}"/>${lines.map((l, n2) => `<text x="${at3.x}" y="${base2 + n2 * 11}" fill="${color}" font-size="8.5" font-family="var(--font-mono)" text-anchor="middle">${escape2(l)}</text>`).join("")}`);
+  }
+  const boxes = spec.nodes.map((n2) => {
+    const { x, y } = place.get(n2.id);
+    const look = looks[n2.role ?? "afectado"];
+    const [name2, detail] = [wrap(n2.name, 24, 2), n2.detail ? wrap(n2.detail, 30, 2) : []];
+    const [kind2] = wrap(n2.kind.toUpperCase(), 26, 1);
+    return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="6" fill="${paper}"/><rect x="${x}" y="${y}" width="${width}" height="${height}" rx="6" fill="${look.fill}" stroke="${look.stroke}" stroke-width="1"/>
+<text x="${x + 12}" y="${y + 18}" fill="${look.text}" font-size="7.5" font-family="var(--font-mono)" letter-spacing="0.08em">${escape2(kind2)}</text>
+${name2.map((l, i) => `<text x="${x + 12}" y="${y + 38 + i * 15}" fill="${ink}" font-size="12" font-weight="600" font-family="var(--font-sans)">${escape2(l)}</text>`).join("")}
+${detail.map((l, i) => `<text x="${x + 12}" y="${y + height - 12 - (detail.length - 1 - i) * 12}" fill="${muted}" font-size="8.5" font-family="var(--font-mono)">${escape2(l)}</text>`).join("")}`;
+  });
+  const wideEnough = Math.max(720, left * 2 + count * width + (count - 1) * gap);
+  const line = top + area + 32 + (far.length ? far.length * 36 + 12 : 0);
+  const used = Object.keys(looks).filter((r) => spec.nodes.some((n2) => (n2.role ?? "afectado") === r));
+  const legend = used.map((r, i) => `<rect x="${left + i * 120}" y="${line + 16}" width="14" height="10" rx="2" fill="${looks[r].fill}" stroke="${looks[r].stroke}"/><text x="${left + 20 + i * 120}" y="${line + 24}" fill="${muted}" font-size="8.5" font-family="var(--font-sans)">${looks[r].label}</text>`);
+  if (spec.edges.some((e) => e.probable)) legend.push(`<path d="M ${left + used.length * 120},${line + 21} h 28" fill="none" stroke="${muted}" stroke-dasharray="4,3" marker-end="url(#arrow)"/><text x="${left + 36 + used.length * 120}" y="${line + 24}" fill="${muted}" font-size="8.5" font-family="var(--font-sans)">Probable, sin confirmar</text>`);
+  const marker = (id, color) => `<marker id="${id}" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="${color}"/></marker>`;
+  const kind = spec.type === "ataque" ? "Ataque" : "Falla productiva";
+  return maskSecrets(`<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escape2(spec.title)}</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --font-sans: 'Geist', system-ui, sans-serif; --font-serif: 'Instrument Serif', Georgia, serif; --font-mono: 'Geist Mono', ui-monospace, monospace; }
+body { font-family: var(--font-sans); background: ${paper}; color: ${ink}; padding: 3rem 2rem; }
+.frame { max-width: ${wideEnough}px; margin: 0 auto; }
+.eyebrow { font: 500 0.66rem var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: ${muted}; margin-bottom: 0.5rem; }
+h1 { font: 400 2rem/1.15 var(--font-serif); margin-bottom: 1.5rem; }
+.diagram { overflow-x: auto; }
+svg { width: 100%; min-width: ${wideEnough}px; display: block; }
+.cause { margin-top: 1rem; line-height: 1.5; color: ${muted}; max-width: 72ch; }
+.cause strong { color: ${ink}; font-weight: 600; }
+@media print { .diagram { overflow: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="frame">
+<p class="eyebrow">${kind} \xB7 ${escape2(spec.window)}</p>
+<h1>${escape2(spec.title)}</h1>
+<div class="diagram">
+<svg viewBox="0 0 ${wideEnough} ${line + 48}" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="incidente-title incidente-desc">
+<title id="incidente-title">${escape2(spec.title)}</title>
+<desc id="incidente-desc">${escape2(spec.cause)}</desc>
+<defs>${marker("arrow", muted)}${marker("arrow-accent", accent)}</defs>
+<rect width="100%" height="100%" fill="${paper}"/>
+${[...paths, ...boxes, ...labels].join("\n")}
+<line x1="${left}" y1="${line}" x2="${wideEnough - left}" y2="${line}" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+${legend.join("\n")}
+</svg>
+</div>
+<p class="cause"><strong>Causa:</strong> ${escape2(spec.cause)} <strong>Confianza:</strong> ${escape2(spec.confidence)}.</p>
+</div>
+</body>
+</html>
+`);
+}
+
+// src/evidence.ts
+var import_yaml3 = __toESM(require_dist(), 1);
+import { randomBytes } from "node:crypto";
+import { existsSync as existsSync6, mkdirSync as mkdirSync5, readdirSync as readdirSync5, readFileSync as readFileSync7, rmSync as rmSync2, statSync as statSync2, writeFileSync as writeFileSync6 } from "node:fs";
+import { join as join9 } from "node:path";
+import { parseArgs as parseArgs2 } from "node:util";
+
+// src/triage.ts
+var minSamples = 20;
+function baselineComplete(endpoints) {
+  const usual = endpoints.filter((e) => e.samples >= minSamples);
+  return usual.length > 0 && usual.filter((e) => e.base > 0).length >= usual.length * 0.7;
+}
+function attackSignals(endpoints) {
+  return endpoints.filter((e) => e.samples >= minSamples && e.base <= e.total * 0.1 && e.ips >= 10 && e.agents <= Math.max(2, e.ips * 0.05)).filter((e) => e.s4xx >= e.total * 0.1 && e.ok > 0).map((e) => ({
+    ...e,
+    confidence: e.s4xx >= e.total * 0.2 && e.ok >= e.total * 0.1 ? "alta" : "media",
+    reasons: [
+      `el tr\xE1fico pas\xF3 de ${e.base} a ${e.total}`,
+      `${e.ips} IPs comparten ${e.agents} User-Agent`,
+      `mezcla de ${e.ok} respuestas correctas y ${e.s4xx} rechazos`
+    ]
+  })).sort((a, b) => b.total - a.total);
+}
+var weighted = (rows, count, ms) => {
+  const calls = rows.reduce((sum2, r) => sum2 + r[count], 0);
+  return calls ? rows.reduce((sum2, r) => sum2 + r[count] * r[ms], 0) / calls : 0;
+};
+function slowDependencies(usage2) {
+  return Object.values(Object.groupBy(usage2, (u) => `${u.kind} ${u.instance}`)).map((group) => {
+    const rows = group.filter((r) => r.samples >= minSamples);
+    const loaded = rows.filter((r) => r.total > r.base * 1.5 && r.total - r.base >= 1e3).sort((a, b) => b.total - b.base - (a.total - a.base));
+    return {
+      kind: group[0].kind,
+      instance: group[0].instance,
+      ms: Math.round(weighted(rows, "total", "ms") * 10) / 10,
+      base_ms: Math.round(weighted(rows, "base", "base_ms") * 10) / 10,
+      loaded_by: loaded.map(({ service, total, base: base2 }) => ({ service, total, base: base2 })),
+      victims: rows.filter((r) => !loaded.includes(r) && r.ms > r.base_ms * 3).map((r) => r.service)
+    };
+  }).filter((d) => d.ms >= 5 && d.base_ms > 0 && d.ms > d.base_ms * 3);
+}
+function triage(comparisons, usage2) {
+  const found = comparisons.flatMap(attackSignals);
+  const attacks = found.filter((a, i) => found.findIndex((b) => b.service === a.service && b.endpoint === a.endpoint) === i);
+  const slow_dependencies = slowDependencies(usage2);
+  const attacked2 = new Set(attacks.map((a) => a.service));
+  const spreads = slow_dependencies.some((d) => d.loaded_by.some((l) => attacked2.has(l.service)));
+  return { result: !attacks.length ? "sin_senales_de_ataque" : spreads ? "mixto" : "ataque", attacks, slow_dependencies };
+}
+
+// src/assess.ts
+async function assess(source, window2, gb, zone) {
+  let scanned_gb = 0;
+  const rows = async (operation, days) => {
+    const query = { ...window2, base: shift(window2, days), workloads: [], targets: [], gb, security: {} };
+    const result = await source.run(operation, query);
+    scanned_gb += result.scanned_gb;
+    return cast(result.rows, operations[operation].columns);
+  };
+  const compared = await Promise.all([1, 7].map(async (days) => ({ days, endpoints: await rows("endpoints", days) })));
+  const complete = compared.filter((c) => baselineComplete(c.endpoints));
+  if (!complete.length) throw new UserError("No hay una l\xEDnea base completa para esa ventana. No se puede descartar un ataque");
+  const report = {
+    window: { from: local(window2.from, zone), to: local(window2.to, zone) },
+    compared_with: complete.map((c) => `${c.days} d\xEDas antes`),
+    not_compared: compared.filter((c) => !complete.includes(c)).map((c) => `${c.days} d\xEDas antes: l\xEDnea base incompleta`),
+    reviewed: { services: new Set(complete[0].endpoints.map((e) => e.service)).size, requests: complete[0].endpoints.reduce((n2, e) => n2 + e.total, 0) },
+    counts: "requests estimados con el factor de muestreo; ips y agents son un m\xEDnimo",
+    ...triage(complete.map((c) => c.endpoints), await rows("dependencies", complete[0].days))
+  };
+  return { report, scanned_gb };
+}
+
+// src/causes.ts
+var n = (value) => Number(value ?? 0);
+var round = (value) => Math.round(n(value) * 10) / 10;
+var cache = /redis|memcache|valkey|hazelcast/i;
+var external = (host) => host.includes(".") && !/\.(local|internal|svc)(:\d+)?$|^\d+(\.\d+){3}/.test(host);
+var ranks = ["origen posible", "evento previo", "consecuencia probable"];
+var minutes2 = (from, to) => (Date.parse(String(to)) - Date.parse(String(from))) / 6e4;
+function slowProviders(rows) {
+  return rows.filter((r) => n(r.total) >= 20 && (n(r.p95_ms) >= 1e3 && n(r.p95_ms) > n(r.base_p95_ms) * 2.5 || n(r.failed) >= 10 && n(r.failed) > n(r.base_failed) * 3));
+}
+function providerOnset(rows) {
+  const middle = (list3, key) => list3.map((r) => n(r[key])).sort((a, b) => a - b)[Math.floor(list3.length / 2)] ?? 0;
+  const calm = rows.slice(0, Math.max(3, Math.floor(rows.length / 4)));
+  const [p50, p95, total] = [middle(calm, "p50_ms"), middle(calm, "p95_ms"), middle(calm, "total")];
+  const start = rows.findIndex((r) => n(r.total) >= 10 && (n(r.p95_ms) >= 1e3 && n(r.p95_ms) > p95 * 2 || n(r.failed) >= n(r.total) * 0.2));
+  if (start < 0) return;
+  const during = rows.slice(start, start + 3);
+  return { since: String(rows[start].time), before: { p50, p95, total }, during: { p50: middle(during, "p50_ms"), p95: middle(during, "p95_ms"), total: middle(during, "total") } };
+}
+function trafficDrop(rows) {
+  const middle = (key) => rows.map((r) => n(r[key])).sort((a, b) => a - b)[Math.floor(rows.length / 2)];
+  const [usual, received] = [middle("total"), middle("received_mb")];
+  const runs = rows.reduce((all, r, i) => {
+    if (n(r.total) < usual * 0.5) i > 0 && n(rows[i - 1].total) < usual * 0.5 ? all.at(-1).push(r) : all.push([r]);
+    return all;
+  }, []);
+  const longest = runs.sort((a, b) => b.length - a.length)[0];
+  if (!longest || longest.length < 2 || !usual) return;
+  const mean = (list3, key) => list3.reduce((sum2, r) => sum2 + n(r[key]), 0) / list3.length;
+  const after = rows.slice(rows.indexOf(longest.at(-1)) + 1, rows.indexOf(longest.at(-1)) + 4);
+  const pct = (value, of) => Math.round(100 * value / (of || 1));
+  return { from: String(longest[0].time), to: String(longest.at(-1).time), minutes: longest.length, left_pct: pct(mean(longest, "total"), usual), received_left_pct: pct(mean(longest, "received_mb"), received), back_pct: after.length ? pct(Math.max(...after.map((r) => n(r.total))), usual) : 0 };
+}
+function causes(m, failures) {
+  const found = [];
+  const add = (type, role, where, evidence2, discard_if, since) => found.push({ type, role, where: String(where), ...since ? { since: String(since) } : {}, evidence: evidence2, discard_if });
+  const origin = "origen posible";
+  const effect = "consecuencia probable";
+  for (const a of m.attacks) add("ataque", origin, `${a.service}, ${a.endpoint}`, a.reasons.join("; "), "el tr\xE1fico es leg\xEDtimo: est\xE1 en known_normal o viene de clientes habituales");
+  const drop = trafficDrop(m.traffic);
+  const past = drop && m.onset && drop.to < m.onset ? minutes2(drop.to, m.onset) : 0;
+  if (drop && drop.received_left_pct < 60) add("entrada o red del ambiente", past ? "evento previo" : origin, "todo el ambiente", `el tr\xE1fico baj\xF3 a ${drop.left_pct}% de lo habitual y los bytes de red a ${drop.received_left_pct}% durante ${drop.minutes} min; al volver lleg\xF3 a ${drop.back_pct}%${past ? `. Termin\xF3 ${Math.round(past)} min antes de la primera degradaci\xF3n` : ""}`, past ? "es un incidente aparte. Solo ser\xEDa el origen si el rebote satur\xF3 al servicio: su CPU pas\xF3 el 85% antes de los errores" : "los pods estaban ca\xEDdos o hubo errores masivos al empezar el corte: entonces la falla es interna. Si no, revisa balanceador, WAF, DNS y proveedor de red, que no salen en la telemetr\xEDa", drop.from);
+  else if (drop) add("hueco de telemetr\xEDa", origin, "todo el ambiente", `los requests medidos bajaron a ${drop.left_pct}% pero los bytes de red siguieron en ${drop.received_left_pct}%`, "los clientes reportaron un corte a esa hora", drop.from);
+  const slow = slowProviders(m.outbound);
+  for (const r of slow.filter((r2) => external(String(r2.destination)))) {
+    const began = providerOnset(m.providers[`${r.service} ${r.destination}`] ?? []);
+    const cpu = m.resources.find((c) => c.service === r.service);
+    const detail = began ? `. Al empezar, la mediana pas\xF3 de ${round(began.before.p50)} a ${round(began.during.p50)} ms con ${n(began.before.total)} a ${n(began.during.total)} llamadas cada 2 min` : "";
+    const own = cpu ? `. CPU m\xE1xima de quien llama: ${round(cpu.cpu_pct)}%` : "";
+    add("proveedor externo", origin, `${r.destination}, llamado por ${r.service}`, `p95 de ${round(r.base_p95_ms)} a ${round(r.p95_ms)} ms, fallos de ${n(r.base_failed)} a ${n(r.failed)} en ${n(r.total)} llamadas${detail}${own}`, "otros destinos externos del mismo servicio tambi\xE9n empeoraron (ser\xEDa red o el propio servicio), o las llamadas al proveedor se dispararon", began?.since);
+  }
+  const externals = m.outbound.filter((r) => external(String(r.destination)) && n(r.total) >= 20);
+  if (slow.filter((r) => external(String(r.destination))).length >= 3 && slow.length >= externals.length * 0.6) add("red de salida", origin, "varios destinos externos", `${slow.length} de ${externals.length} destinos empeoraron a la vez`, "todos comparten un solo servicio lento");
+  for (const d of m.dependencies) {
+    const loaded = d.loaded_by.map((l) => `${l.service} (${l.base} a ${l.total})`).join(", ");
+    add(cache.test(d.kind) ? "cach\xE9" : "base de datos", d.loaded_by.some((l) => m.attacks.some((a) => a.service === l.service)) ? effect : origin, `${d.kind} ${d.instance}`, `latencia media de ${d.base_ms} a ${d.ms} ms. ${loaded ? `Quien aument\xF3 la carga: ${loaded}` : "Nadie aument\xF3 su carga: apunta a la propia instancia, a bloqueos o a una consulta lenta"}`, loaded ? "la carga subi\xF3 despu\xE9s de la lentitud" : "la lentitud es solo de un servicio: revisa sus consultas y su CPU");
+  }
+  for (const r of m["pool-wait"].filter((r2) => n(r2.total) >= 10 && n(r2.total) > n(r2.base) * 3)) add("pool de conexiones agotado", effect, `${r.service} hacia ${r.instance}`, `${n(r.total)} esperas de m\xE1s de 1 s por una conexi\xF3n libre, base ${n(r.base)}`, "ninguna otra causa empez\xF3 antes: revisa el tama\xF1o del pool y conexiones que no se devuelven");
+  for (const r of m.queues) {
+    if (n(r.base) >= 50 && n(r.total) < n(r.base) * 0.3) add("cola", origin, `${r.queue || r.system} en ${r.service}`, `${r.role === "consumer" ? "consumo" : "env\xEDo"} de ${n(r.base)} a ${n(r.total)} mensajes`, "todo el tr\xE1fico baj\xF3 igual");
+    else if (n(r.failed) >= 10 || n(r.ms) >= 1e3 && n(r.ms) > n(r.base_ms) * 3) add("cola", origin, `${r.queue || r.system} en ${r.service}`, `${n(r.failed)} fallos, ${round(r.base_ms)} a ${round(r.ms)} ms por mensaje`, "el consumidor espera a otro servicio lento");
+  }
+  const probes2 = new Map(m["cluster-changes"].filter((r) => String(r.event).includes("failed liveness probe")).map((r) => [r.service, r]));
+  for (const r of m.resources) {
+    if (n(r.oom_kills) > 0) add("memoria del contenedor", origin, r.service, `${n(r.oom_kills)} muertes por memoria, uso m\xE1ximo ${round(r.memory_pct)}% del l\xEDmite`, "la memoria subi\xF3 porque se acumularon requests en espera de otra falla");
+    else if (n(r.memory_pct) >= 90) add("memoria del contenedor", origin, r.service, `memoria en ${round(r.memory_pct)}% del l\xEDmite, sin muertes`, "ese porcentaje es habitual en el servicio");
+    if (n(r.cpu_pct) >= 90 && n(r.throttled_pct) >= 25) add("CPU del contenedor", n(r.restarts) || m.attacks.some((a) => a.service === r.service) ? effect : origin, r.service, `CPU en ${round(r.cpu_pct)}% del l\xEDmite y frenada ${round(r.throttled_pct)}%`, "empez\xF3 antes que los reinicios y que los errores", r.saturated_since);
+    if (n(r.restarts) > 0 && !n(r.oom_kills)) add("reinicios de pods", effect, r.service, `${n(r.restarts)} reinicios${probes2.has(r.service) ? ", porque fall\xF3 la comprobaci\xF3n de salud" : ", motivo sin confirmar"}`, "empezaron antes que los errores: revisa arranque, configuraci\xF3n y la comprobaci\xF3n de salud", probes2.get(r.service)?.first);
+  }
+  for (const r of m.nodes) add("nodo", origin, r.node, `condici\xF3n ${r.condition}`, "los pods afectados est\xE1n en otros nodos", r.first);
+  for (const r of m["cluster-changes"].filter((r2) => /ImagePull|Error creating|FailedScheduling|Insufficient|Back-off/.test(String(r2.event)))) add("Kubernetes", origin, r.service, `${r.event} (${n(r.total)} veces)`, "el servicio conserva r\xE9plicas sanas suficientes", r.first);
+  const fewer = m["cluster-changes"].flatMap((r) => {
+    const [, before, after] = /'replicas'.*from '(\d+)' to '(\d+)'/.exec(String(r.event)) ?? [];
+    return Number(after) < Number(before) ? [{ text: `${r.service} de ${before} a ${after}`, first: String(r.first) }] : [];
+  });
+  if (fewer.length) {
+    const first = fewer.map((f) => f.first).sort()[0];
+    add("menos r\xE9plicas", drop && first >= drop.from ? effect : origin, fewer.map((f) => f.text).join(", "), "el autoescalado o un cambio manual quit\xF3 capacidad", "los servicios no perdieron capacidad \xFAtil: CPU baja y sin espera", first);
+  }
+  for (const r of m.runtime) {
+    if (n(r.heap_pct) >= 90) add("m\xE1quina virtual", origin, r.service, `memoria interna en ${round(r.heap_pct)}% de su m\xE1ximo, pausas de ${round(r.pause_pct)}%`, "ese porcentaje es habitual y las pausas no subieron");
+    else if (n(r.pause_pct) >= 20 && n(r.pause_pct) > n(r.base_pause_pct) * 3) add("m\xE1quina virtual", origin, r.service, `pausas por limpieza de memoria de ${round(r.base_pause_pct)}% a ${round(r.pause_pct)}% del tiempo`, "coincide con el arranque de los pods o con la CPU frenada");
+    if (n(r.threads) >= 200 && n(r.threads) > n(r.base_threads) * 2) add("hilos acumulados", effect, r.service, `hilos de ${n(r.base_threads)} a ${n(r.threads)}`, "no hay ninguna dependencia lenta: puede ser una fuga o un bloqueo entre hilos");
+  }
+  for (const r of m.network) if (n(r.resent_pct) >= 2 && n(r.resent_pct) > n(r.base_resent_pct) * 3 || n(r.timeouts) >= 20 || n(r.resets) >= 50) add("red", origin, r.service, `${round(r.resent_pct)}% de paquetes reenviados (base ${round(r.base_resent_pct)}%), ${n(r.resets)} conexiones cortadas, ${n(r.timeouts)} vencidas`, "solo afecta a un destino: es ese destino, no la red");
+  for (const r of m.deployments.filter((r2) => m.deployments.some((o) => o.service === r2.service && o.version !== r2.version && String(o.first) < String(r2.first)))) {
+    const gap2 = m.onset ? minutes2(r.first, m.onset) : NaN;
+    if (gap2 >= -5 && gap2 <= 120) add("despliegue", origin, r.service, `versi\xF3n ${r.version}, ${Math.round(gap2)} min antes de la primera degradaci\xF3n`, "los errores exist\xEDan con la versi\xF3n anterior, o ese servicio no est\xE1 en la cadena que falla", r.first);
+  }
+  const errors = [...m["error-signatures"].filter((r) => r.state !== "habitual").map((r) => ({ service: r.service, text: `${r.logger} ${r.signature}`, total: r.total, first: r.first })), ...m.exceptions.map((r) => ({ service: r.service, text: `${r.type} ${r.message ?? ""}`, total: r.total, first: void 0 }))];
+  for (const { type, pattern, discard_if } of failures) {
+    const hits = errors.filter((e) => pattern.test(e.text));
+    for (const e of hits.slice(0, 2)) add(type, origin, e.service, `${n(e.total)} veces: ${e.text.trim().slice(0, 140)}`, discard_if, e.first);
+  }
+  for (const c of found) if (c.role === origin && c.since && m.onset && minutes2(m.onset, c.since) > 5) c.role = effect;
+  return found.sort((a, b) => ranks.indexOf(a.role) - ranks.indexOf(b.role) || Number(b.type === "ataque") - Number(a.type === "ataque") || (a.since ?? "9").localeCompare(b.since ?? "9"));
+}
+
+// src/facts.ts
+var knob = /time-?out|pool|retr(?:y|ies)|circuit|rate-?limit|threads?\b|max-?(?:active|idle|wait|total|connections)|open-in-view/i;
+function excerpt(content, line, around) {
+  const all = content.split("\n");
+  const from = Math.max(1, line - around);
+  return all.slice(from - 1, line + around).map((text2, i) => `${from + i}	${text2}`).join("\n");
+}
+var knobs = (content) => content.split("\n").flatMap((text2, i) => knob.test(text2) && !/^\s*(#|\/\/)/.test(text2) ? [`${i + 1}	${text2}`] : []).slice(0, 40).join("\n");
+function linked(content, files) {
+  const names = new Set([...content.matchAll(/\b([A-Za-z]\w{3,})\b/g)].map(([, name2]) => name2[0].toUpperCase() + name2.slice(1)));
+  const stem = (file3) => file3.split("/").at(-1).replace(/\.\w+$/, "");
+  const rank = (file3) => /(response|dto|result)$/i.test(stem(file3)) ? 0 : /impl$/i.test(stem(file3)) ? 1 : /service$/i.test(stem(file3)) ? 2 : 3;
+  return files.filter((f) => /\.\w+$/.test(f) && !/test/i.test(f) && names.has(stem(f).replace(/Impl$/, ""))).sort((a, b) => rank(a) - rank(b)).slice(0, 5);
+}
+var body = (content) => content.split("\n").map((text2, i) => `${i + 1}	${text2}`).filter((l) => !/^\d+\t\s*(import\b|package\b|from\b|using\b|$)/.test(l)).slice(0, 60).join("\n");
+async function facts(org2, team2, suspects) {
+  const missing = [];
+  const source = code(org2);
+  async function one({ service, version, samples, route }) {
+    const { repo, code_project: project, stack } = target(service, team2, org2);
+    if (!project) throw new UserError("no se conoce su proyecto de c\xF3digo");
+    const spoken = language(stack);
+    const built = version ? await source.version(project, version).catch(() => void 0) : void 0;
+    const files = await source.files(project, repo, built?.commit);
+    const read3 = (path) => source.read(project, repo, path, built?.commit).then(maskSecrets);
+    const frames = samples.flatMap((s) => spoken.frames(s).slice(0, 2)).filter((f, i, all) => all.findIndex((o) => o.path === f.path) === i).slice(0, 4);
+    const flagged = frames.flatMap(({ path, line }) => files.filter((f) => f === path || f.endsWith(`/${path}`)).slice(0, 1).map((file3) => ({ file: file3, line })));
+    const handlers = route ? (await source.search(project, repo, route)).map((r) => r.path).filter((f) => files.includes(f) && !/test/i.test(f)).slice(0, 4) : [];
+    const near = (content) => {
+      const line = content.split("\n").findIndex((l) => l.includes(route) && !l.startsWith("import")) + 1;
+      return excerpt(content, line || 1, 24);
+    };
+    const handled = await Promise.all(handlers.map(async (file3) => ({ file: file3, text: near(await read3(file3)) })));
+    const behind = linked(handled.map((h) => h.text).join("\n"), files.filter((f) => !handlers.includes(f)));
+    const parts = await Promise.all([
+      ...files.filter((f) => spoken.config.test(f)).slice(0, 5).map(async (f) => [`${f}: tiempos, pools, reintentos y l\xEDmites`, knobs(await read3(f))]),
+      ...flagged.map(async ({ file: file3, line }) => [`${file3}, l\xEDnea ${line} se\xF1alada por el error`, excerpt(await read3(file3), line, 14)]),
+      ...handled.map(({ file: file3, text: text2 }) => [`${file3}, atiende la ruta atacada`, text2]),
+      ...behind.map(async (file3) => [`${file3}, usado por la ruta atacada`, body(await read3(file3))])
+    ]);
+    return [`# ${repo} | versi\xF3n ${version ?? "desconocida"} | commit ${built?.commit ?? "no resuelto: es la rama por defecto"}`, ...parts.filter(([, body2]) => body2).map(([title, body2]) => `## ${title}
+${body2}`)].join("\n");
+  }
+  const read2 = await Promise.all(suspects.map((s) => one(s).catch((error) => {
+    if (!(error instanceof UserError)) throw error;
+    missing.push(`c\xF3digo de ${s.service}: ${error.message}`);
+    return "";
+  })));
+  return { text: read2.filter(Boolean).join("\n\n"), missing };
+}
+
+// src/similar.ts
+var steady = (text2) => text2.replace(/\d{3,}/g, "#").replace(/\s+/g, " ").trim();
+var fingerprint = (candidates, errors) => [...new Set([...candidates.filter((c) => c.role === "origen posible").slice(0, 5).map((c) => `${c.type} @ ${c.where}`), ...errors.map((e) => `error @ ${e.service}: ${e.text}`)].map(steady))];
+var reviewed = ["aprobado", "corregido", "rechazado"];
+function mistake(c) {
+  if (c.status === "rechazado") return `${c.root_cause ?? ""}. Motivo: ${c.reviews?.at(-1)?.note ?? "sin registrar"}`.slice(0, 300);
+  return c.proposed?.root_cause && c.proposed.root_cause !== c.root_cause ? c.proposed.root_cause.slice(0, 300) : "";
+}
+var words = (signals) => [...new Set(signals.flatMap((s) => s.split(/[\s@,|;:"'()[\]{}=]+/)).filter((w) => w.length >= 6 && /[a-z]/i.test(w)))].slice(0, 60);
+async function similar(signals, cases2) {
+  const known = cases2.filter((c) => reviewed.includes(c.status));
+  if (!known.length || !signals.length) return [];
+  process.removeAllListeners("warning");
+  const { DatabaseSync } = await import("node:sqlite");
+  const db = new DatabaseSync(":memory:");
+  db.exec("create table mark (id text, value text); create virtual table story using fts5(id unindexed, body, tokenize = 'unicode61 remove_diacritics 2')");
+  const [mark, story] = [db.prepare("insert into mark values (?, ?)"), db.prepare("insert into story values (?, ?)")];
+  for (const c of known) {
+    for (const value of c.fingerprint ?? []) mark.run(c.id, value);
+    story.run(c.id, [c.title, c.origin, c.root_cause, c.signature, ...c.fingerprint ?? [], c.story].filter(Boolean).join("\n"));
+  }
+  const hits = new Map(known.map((c) => [c.id, { cause: [], errors: [], loose: [] }]));
+  const same2 = db.prepare("select distinct id from mark where value = ?");
+  const near = db.prepare("select id from story where story match ?");
+  for (const s of signals) for (const { id } of same2.all(s)) hits.get(String(id))[s.startsWith("error @") ? "errors" : "cause"].push(s);
+  for (const w of words(signals)) for (const { id } of near.all(`"${w}"`)) hits.get(String(id)).loose.push(w);
+  db.close();
+  return known.map((c) => ({ c, ...hits.get(c.id) })).filter(({ cause, errors, loose }) => cause.length || errors.length || loose.length >= 2).sort((a, b) => b.cause.length - a.cause.length || b.errors.length - a.errors.length || b.loose.length - a.loose.length).slice(0, 3).map(({ c, cause, errors, loose }) => ({
+    case: c.id,
+    status: c.closed ? `${c.status}, con post-mortem` : c.status,
+    type: c.type,
+    ...c.status === "rechazado" ? { origin: "", cause: "", worked: "", fixed_in: "" } : { origin: c.origin ?? "", cause: (c.root_cause ?? "").slice(0, 300), worked: (c.worked ?? "sin registrar").slice(0, 300), fixed_in: c.fixed_in ?? "" },
+    wrong_before: mistake(c),
+    match: cause.length ? `misma causa medida: ${cause.slice(0, 3).join("; ")}` : errors.length ? `solo los mismos errores, el origen puede ser otro: ${errors.slice(0, 3).join("; ")}` : `solo por texto: ${loose.slice(0, 5).join(", ")}`
+  }));
+}
+
+// src/evidence.ts
+var root = join9(home, "evidence");
+var number = (value) => Number(value ?? 0);
+var quarter = 15 * 6e4;
+var hour = 36e5;
+var lifetime2 = 7 * 864e5;
+function onsets(timeline) {
+  return Object.values(Object.groupBy(timeline, (r) => String(r.service))).flatMap((rows) => {
+    const usual = rows.map((r) => number(r.p95_ms)).sort((a, b) => a - b)[Math.floor(rows.length / 4)];
+    const first = rows.find((r) => number(r.failed) >= 5 && number(r.failed) >= number(r.total) * 0.05 || number(r.p95_ms) >= 1e3 && number(r.p95_ms) > usual * 2.5);
+    const peak = Math.max(...rows.map((r) => number(r.p95_ms)));
+    return first ? [{ since: first.time, service: first.service, failed: first.failed, total: first.total, p95_ms: first.p95_ms, usual_p95_ms: usual, peak_p95_ms: peak }] : [];
+  }).sort((a, b) => String(a.since).localeCompare(String(b.since)));
+}
+var stop = "SIGUIENTE PASO: entrega el veredicto corto de \xABincidente medido: no\xBB y termina. Los errores de esta evidencia son menores y no degradaron ning\xFAn servicio: menci\xF3nalos en una nota. No lances agentes, no dibujes y no propongas una soluci\xF3n.";
+var fragment = (signature2) => String(signature2).split(/[#"\\]/).map((t) => t.trim()).sort((a, b) => b.length - a.length)[0].slice(0, 60);
+var digest = {
+  health: (rows) => rows.filter((r) => number(r.failed) > 0 || number(r.p95_ms) >= 1e3).slice(0, 12),
+  outbound: slowProviders,
+  "error-signatures": (rows) => rows.filter((r) => r.state !== "habitual").slice(0, 10),
+  "failed-endpoints": (rows) => rows.slice(0, 8),
+  exceptions: (rows) => rows.slice(0, 6),
+  resources: (rows) => rows.filter((r) => number(r.memory_pct) >= 85 || number(r.cpu_pct) >= 90 || number(r.restarts) > 0),
+  "cluster-changes": (rows) => rows.slice(0, 8),
+  events: (rows) => rows.slice(0, 10),
+  deployments: (rows) => rows.filter((r) => rows.filter((o) => o.service === r.service).length > 1),
+  routes: (rows) => rows.filter((r) => number(r.total) > number(r.base) * 3).slice(0, 6),
+  clients: (rows) => rows.slice(0, 5),
+  probing: (rows) => rows.slice(0, 8),
+  trail: (rows) => rows.slice(0, 15),
+  "legit-impact": (rows) => rows.slice(0, 12)
+};
+var sectionsOf = (dir) => readdirSync5(dir).filter((f) => f.endsWith(".txt")).map((f) => f.replace(/\.txt$/, "")).filter((f) => f !== "resumen").join(", ");
+function evidenceDir(id) {
+  const dir = join9(root, slug(id, "el id de la evidencia"));
+  if (!existsSync6(dir)) throw new UserError(`No existe la evidencia '${id}'. Se guarda 7 d\xEDas`);
+  return dir;
+}
+function show(id, section) {
+  const dir = evidenceDir(id);
+  const file3 = join9(dir, `${section ? slug(section, "la secci\xF3n") : "resumen"}.txt`);
+  if (!existsSync6(file3)) throw new UserError(`Esa evidencia no tiene la secci\xF3n '${section}'. Tiene: ${sectionsOf(dir)}`);
+  return readFileSync7(file3, "utf8").trimEnd();
+}
+var seen = (past) => past.length ? [`## casos parecidos ya revisados. Son hip\xF3tesis: compru\xE9balas con los datos de esta ventana. wrong_before es una causa que se propuso y no era
+${csv(past, Object.keys(past[0]))}`] : [];
+function record(inner, context2, window2, flow) {
+  const id = `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace(/\D/g, "")}-${randomBytes(2).toString("hex")}`;
+  const dir = join9(root, id);
+  mkdirSync5(dir, { recursive: true, mode: 448 });
+  const source = recorder(inner, join9(dir, "operations"));
+  for (const old of readdirSync5(root).map((f) => join9(root, f))) if (Date.now() - statSync2(old).mtimeMs > lifetime2) rmSync2(old, { recursive: true, force: true });
+  const save = (name2, text2) => writeFileSync6(join9(dir, `${name2}.txt`), `${text2}
+`, { mode: 384 });
+  const missing = [];
+  const cost = { gb: 0 };
+  const take = async (operation, params2, period = window2, name2 = operation, days = 1) => {
+    if (!source.supports(operation)) {
+      missing.push(`${name2}: no disponible en esta organizaci\xF3n`);
+      return [];
+    }
+    try {
+      const { rows, scanned_gb, incomplete } = await measure(source, context2, operation, params2, period, days);
+      cost.gb += scanned_gb;
+      if (incomplete) missing.push(`${name2}: incompleta, lleg\xF3 al tope de escaneo`);
+      save(name2, csv(rows, Object.keys(operations[operation].columns)));
+      return rows;
+    } catch (error) {
+      if (!(error instanceof UserError)) throw error;
+      missing.push(`${name2}: ${error.message.slice(0, 160)}`);
+      return [];
+    }
+  };
+  const finish = (text2, marks, started) => {
+    const meta = { ...window2, team: context2.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)] };
+    writeFileSync6(join9(dir, "meta.json"), JSON.stringify(meta), { mode: 384 });
+    save("resumen", text2);
+    return text2;
+  };
+  const alike = (marks) => similar(marks, allCases()).catch((error) => {
+    missing.push(`casos parecidos: ${error.message.slice(0, 160)}`);
+    return [];
+  });
+  return { id, dir, source, save, missing, cost, take, finish, alike };
+}
+function activity(rows, from, to, zone) {
+  const active = rows.filter((r) => number(r.total) > 0).map((r) => Date.parse(String(r.time))).sort((a, b) => a - b);
+  if (!active.length) return [];
+  const at3 = (time) => local(new Date(time).toISOString(), zone);
+  const margin = 10 * 6e4;
+  const pauses = active.slice(1).flatMap((time, i) => time - active[i] > margin ? [`${at3(active[i])} a ${at3(time)}`] : []);
+  return [{
+    first: at3(active[0]),
+    last: at3(active.at(-1)),
+    total: rows.reduce((n2, r) => n2 + number(r.total), 0),
+    start: active[0] - Date.parse(from) < margin ? "no se vio el inicio: puede haber empezado antes" : "confirmado: no hay actividad previa en el periodo revisado",
+    end: Date.parse(to) - active.at(-1) < margin ? Date.now() - Date.parse(to) < margin ? "sigue activo" : "no se vio el final: puede haber seguido" : "se detuvo; la causa no est\xE1 confirmada",
+    pauses: pauses.join("; ") || "ninguna",
+    reviewed: `${local(from, zone)} a ${local(to, zone)}`
+  }];
+}
+var status = (followed) => followed.filter(([title]) => title.startsWith("actividad real")).flatMap(([title, [seen2]]) => seen2 ? [`estado del ataque${title.slice(title.lastIndexOf(" "))}: ${String(seen2.end).toUpperCase()}. Primer request ${seen2.first}, \xFAltimo ${seen2.last}, pausas: ${seen2.pauses}`] : []);
+async function follow(attack, i, take, window2, attacked2, zone) {
+  const [client] = await take("clients", { services: attacked2 }, window2, `clients-${i + 1}`);
+  if (!client) return [[`cliente nuevo en ${attacked2}`, []]];
+  const marker = String(client.client);
+  const from = new Date(Date.parse(window2.from) - 3 * hour).toISOString();
+  const to = new Date(Math.min(Date.now(), Date.parse(window2.to) + 3 * hour)).toISOString();
+  const [impact, ...spans] = await Promise.all([
+    take("legit-impact", { services: attacked2, client: marker }, window2, `legit-impact-${i + 1}`),
+    take("timeline", { services: attacked2, client: marker }, { from, to: window2.from }, `actividad-antes-${i + 1}`),
+    take("timeline", { services: attacked2, client: marker }, { from: window2.from, to }, `actividad-${i + 1}`)
+  ]);
+  const active = activity(spans.flat(), from, to, zone);
+  const range = active.length ? { from: String(active[0].first), to: new Date(Math.min(Date.now(), Date.parse(String(active[0].last)) + 5 * 6e4)).toISOString() } : window2;
+  const [trail, usual] = await Promise.all([
+    take("trail", { client: marker }, range, `trail-${i + 1}`),
+    take("trail", { client: marker }, shift(range, 1), `trail-dia-anterior-${i + 1}`)
+  ]);
+  const before = (r) => number(usual.find((u) => u.service === r.service && u.method === r.method && u.route === r.route)?.total);
+  return [
+    [`cliente nuevo en ${attacked2}`, [client]],
+    [`actividad real de ese cliente en ${attacked2}`, active],
+    ["todo lo que toc\xF3 ese cliente en su actividad real. day_before es lo que hizo ese mismo User-Agent un d\xEDa antes: si ya usaba la ruta, son clientes reales", digest.trail(trail.map((r) => ({ ...r, day_before: before(r) })))],
+    ["efecto en el resto de clientes", digest["legit-impact"](impact)]
+  ];
+}
+async function evidence(args) {
+  const option = { type: "string" };
+  const { values } = parseArgs2({ args, options: { flow: option, services: option, from: option, to: option, id: option, section: option } });
+  if (values.id) return show(values.id, values.section);
+  const context2 = setting();
+  const { org: org2, team: team2, budgets } = context2;
+  const flow = values.flow ? team2.flows[values.flow] : void 0;
+  if (values.flow && !flow) throw new UserError(`No existe el flujo '${values.flow}'. Flujos: ${Object.keys(team2.flows).join(", ")}`);
+  const named = [...flow?.hops ?? [], ...flow?.side_deps ?? [], ...values.services?.split(",").map((s) => s.trim()) ?? []].filter(Boolean);
+  if (!named.length) throw new UserError("Indica --flow o --services");
+  const window2 = readWindow(values.from, values.to, budgets.max_window);
+  const zone = org2.timezone;
+  const { id, dir, source, save, missing, cost, take, finish, alike } = record(telemetry(org2), context2, window2, values.flow);
+  const middle = (Date.parse(window2.from) + Date.parse(window2.to)) / 2;
+  const short = Date.parse(window2.to) - Date.parse(window2.from) <= quarter ? window2 : { from: new Date(middle - quarter / 2).toISOString(), to: new Date(middle + quarter / 2).toISOString() };
+  const [judged, found] = await Promise.all([
+    assess(source, window2, budgets.scan_limit_gb, zone).catch((error) => {
+      if (!(error instanceof UserError)) throw error;
+      missing.push(`triage: ${error.message}`);
+      return void 0;
+    }),
+    take("flow-services", { services: named[0] }, short)
+  ]);
+  if (judged) cost.gb += judged.scanned_gb;
+  const suffix = org2.naming?.workload_suffix ?? "";
+  const plain2 = (name2) => suffix && String(name2).endsWith(suffix) ? String(name2).slice(0, -suffix.length) : String(name2);
+  const discovered = found.map((r) => plain2(r.service));
+  const services = [.../* @__PURE__ */ new Set([...named, ...discovered])].slice(0, 30).join(",");
+  const names = ["timeline", "health", "outbound", "error-signatures", "failed-endpoints", "exceptions", "events", "resources", "cluster-changes", "deployments"];
+  const quiet2 = ["pool-wait", "queues", "runtime", "network", "nodes"];
+  const inward = ["routes", "clients"];
+  const entry = team2.services.filter((s) => services.split(",").includes(s.name) && org2.entry_layers?.includes(s.layer)).map((s) => s.name).join(",");
+  const before = { from: new Date(Date.parse(window2.from) - 2 * quarter).toISOString(), to: window2.to };
+  const [traffic, ...taken] = await Promise.all([
+    take("traffic", {}, before),
+    ...[...names, ...quiet2].map(async (name2) => [name2, await take(name2, name2 === "nodes" ? {} : { services })]),
+    ...inward.map(async (name2) => [name2, entry ? await take(name2, { services: entry }) : []]),
+    take("probing", {}).then((rows) => ["probing", rows])
+  ]);
+  const measured = new Map(taken);
+  if (measured.get("queues").some((r) => number(r.base) >= 50 && number(r.total) < number(r.base) * 0.3)) {
+    const week = await take("queues", { services }, window2, "queues-7", 7);
+    const usual = (r) => number(week.find((w) => w.queue === r.queue && w.role === r.role && w.service === r.service)?.base);
+    measured.set("queues", measured.get("queues").map((r) => ({ ...r, base: Math.min(number(r.base), usual(r)) })));
+  }
+  const providers = Object.fromEntries(await Promise.all(slowProviders(measured.get("outbound")).filter((r) => String(r.destination).includes(".")).slice(0, 3).map(async (r, i) => [`${r.service} ${r.destination}`, await take("outbound-timeline", { services: plain2(r.service), text: String(r.destination) }, before, `outbound-timeline-${i + 1}`)])));
+  const started = onsets(measured.get("timeline"));
+  const spoken = language(target(named[0], team2, org2).stack);
+  const candidates = causes({ ...Object.fromEntries(measured), traffic, dependencies: judged?.report.slow_dependencies ?? [], attacks: judged?.report.attacks ?? [], providers, onset: started[0] && String(started[0].since) }, spoken.failures);
+  const sections2 = [
+    ["qu\xE9 se degrad\xF3 primero", started],
+    ...[...names.slice(1), ...inward, "probing"].map((name2) => [name2, digest[name2](measured.get(name2))])
+  ];
+  const top2 = digest["error-signatures"](measured.get("error-signatures")).slice(0, 3);
+  const samples = await Promise.all(top2.map((r, i) => take("log-samples", { services: plain2(r.service), text: fragment(r.signature) }, window2, `log-samples-${i + 1}`)));
+  sections2.push(["muestra de cada error", samples.flatMap((rows) => rows.slice(0, 1)).map((r) => ({ service: r.service, trace: r.trace, content: String(r.content).slice(0, 700) }))]);
+  const fresh = measured.get("error-signatures").filter((r) => r.state === "nueva" && number(r.total) >= 10).slice(0, 5);
+  if (fresh.length && source.supports("affected")) {
+    const failing = measured.get("health").filter((r) => number(r.failed) >= 10).map((r) => plain2(r.service)).filter((s) => named.includes(s));
+    const where = [.../* @__PURE__ */ new Set([...fresh.map((r) => plain2(r.service)), ...failing])].join(",");
+    try {
+      const { result, scanned_gb } = await measure(source, { org: org2, team: team2, budgets }, "affected", { services: where, text: fresh.map((r) => fragment(r.signature)).join(" || ") }, window2);
+      cost.gb += scanned_gb;
+      sections2.push(["personas afectadas, m\xEDnimo, por los errores nuevos", tally(segments(cast(result.rows, operations.affected.columns)))]);
+    } catch (error) {
+      if (!(error instanceof UserError)) throw error;
+      missing.push(`affected: ${error.message.slice(0, 160)}`);
+    }
+  }
+  const attacks = (judged?.report.attacks ?? []).slice(0, 2);
+  const followed = (await Promise.all(attacks.map((attack, i) => follow(attack, i, take, window2, plain2(attack.service), zone)))).flat();
+  sections2.push(...followed);
+  const incident = Boolean(started.length || attacks.length || candidates.some((c) => c.role === "origen posible"));
+  const callers = attacks.length ? [] : slowProviders(measured.get("outbound")).filter((r) => String(r.destination).includes(".")).slice(0, 1).map((r) => plain2(r.service));
+  const suspects = [.../* @__PURE__ */ new Set([...attacks.map((a) => plain2(a.service)), ...callers, ...started.map((r) => plain2(r.service))])].slice(0, 3).map((service) => ({
+    service,
+    version: measured.get("deployments").filter((r) => plain2(r.service) === service).map((r) => String(r.version)).at(-1),
+    samples: samples.flat().filter((r) => plain2(r.service) === service).map((r) => String(r.content)),
+    route: attacks.find((a) => plain2(a.service) === service)?.endpoint
+  }));
+  if (process.env.OPS_COPILOT_CASE) missing.push("c\xF3digo: no se lee al repetir un caso");
+  else if (incident && org2.modules.code && suspects.length) {
+    const { text: text3, missing: unread } = await facts(org2, team2, suspects);
+    missing.push(...unread);
+    if (text3) save("codigo", text3);
+  }
+  const marks = fingerprint(candidates, fresh.map((r) => ({ service: plain2(r.service), text: fragment(r.signature) })));
+  const past = incident ? await alike(marks) : [];
+  const known = new Set(team2.services.map((s) => s.name));
+  const strangers = discovered.filter((name2) => !known.has(name2));
+  if (strangers.length) sections2.push(["due\xF1o de servicios fuera del equipo", await take("owner", { services: strangers.join(",") })]);
+  const drift = { discovered_outside_flow: discovered.filter((name2) => !named.includes(name2)), hops_without_traffic: found.length ? (flow?.hops ?? []).filter((h) => !discovered.includes(h)) : void 0 };
+  const text2 = [
+    `evidencia ${id} | ${local(window2.from, zone)} a ${local(window2.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
+    `incidente medido: ${incident ? "s\xED" : "no. Ning\xFAn servicio se degrad\xF3 y ninguna regla encontr\xF3 una causa en esta ventana"}`,
+    ...status(followed),
+    ...incident ? [] : [stop],
+    `## triage
+${judged ? (0, import_yaml3.stringify)(judged.report, { lineWidth: 0 }).trimEnd() : "no se pudo medir"}`,
+    `## causas candidatas
+${candidates.length ? (0, import_yaml3.stringify)(candidates, { lineWidth: 0 }).trimEnd() : "ninguna regla encontr\xF3 una causa: busca en los errores y en las trazas"}`,
+    ...seen(past),
+    ...sections2.filter(([, rows]) => rows.length).map(([title, rows]) => `## ${title}
+${csv(rows, Object.keys(rows[0]))}`),
+    `## revisado y sin nada an\xF3malo
+${sections2.filter(([, rows]) => !rows.length).map(([title]) => title).join(", ") || "nada"}`,
+    `## deriva
+${(0, import_yaml3.stringify)(drift, { lineWidth: 0 }).trimEnd()}`,
+    `## no medido
+${missing.join("\n") || "nada"}`,
+    `Solo aparece lo an\xF3malo. Tabla completa: evidence --id ${id} --section <secci\xF3n>. Secciones: ${sectionsOf(dir)}`,
+    ...incident ? [] : [stop]
+  ].join("\n\n");
+  return finish(text2, marks, started[0] && local(String(started[0].since), zone));
+}
+
+// src/repo.ts
+import { execFileSync } from "node:child_process";
+import { existsSync as existsSync7, readFileSync as readFileSync8, writeFileSync as writeFileSync7 } from "node:fs";
+import { join as join10 } from "node:path";
+var ignored = [".DS_Store"];
+var limits = { push: 3e5, pull: 8e3 };
+var quiet = { ...process.env, GIT_TERMINAL_PROMPT: "0" };
+var git = (dir, ...args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", timeout: limits[args[0]] ?? 15e3, stdio: ["ignore", "pipe", "ignore"], env: quiet }).trim();
+var attempt = (action2) => {
+  try {
+    action2();
+    return true;
+  } catch {
+    return false;
+  }
+};
+var remoteOf = (dir) => {
+  if (!existsSync7(join10(dir, ".git"))) return void 0;
+  try {
+    return git(dir, "remote", "get-url", "origin").replace(/\/\/[^/@]*@/, "//");
+  } catch {
+    return void 0;
+  }
+};
+function protect(dir) {
+  const file3 = join10(dir, ".gitignore");
+  const lines = existsSync7(file3) ? readFileSync8(file3, "utf8").split("\n").filter(Boolean) : [];
+  const missing = ignored.filter((l) => !lines.includes(l));
+  if (missing.length) writeFileSync7(file3, `${[...lines, ...missing].join("\n")}
+`);
+}
+function pull(dir) {
+  if (attempt(() => git(dir, "pull", "--rebase", "--autostash", "--quiet"))) return true;
+  if (existsSync7(join10(dir, ".git", "rebase-merge")) || existsSync7(join10(dir, ".git", "rebase-apply"))) attempt(() => git(dir, "rebase", "--abort"));
+  return false;
+}
+function publish(dir, paths, message) {
+  const remote = remoteOf(dir);
+  if (!remote) return "guardado solo en esta m\xE1quina: la organizaci\xF3n no tiene repositorio remoto";
+  protect(dir);
+  const pending = `guardado en esta m\xE1quina, pero no se pudo subir a ${remote}. Se sube con el pr\xF3ximo caso o con org push`;
+  const committed = attempt(() => {
+    git(dir, "add", "--", ".gitignore", ...paths);
+    if (git(dir, "status", "--porcelain", "--", ".gitignore", ...paths)) git(dir, "commit", "--quiet", "-m", message, "--", ".gitignore", ...paths);
+  });
+  if (!committed) return pending;
+  return push(dir) ? `subido a ${remote}` : pending;
+}
+var push = (dir) => {
+  const send = () => attempt(() => git(dir, "push", "--quiet", "-u", "origin", "HEAD"));
+  return send() || pull(dir) && send();
+};
+var webUrl = (url) => url.replace(/^(?:ssh:\/\/)?git@([^:/]+)[:/]/, "https://$1/").replace(/\/\/[^/@]*@/, "//");
+var isPublic = (url) => /^https?:/.test(webUrl(url)) && attempt(() => execFileSync("git", ["-c", "credential.helper=", "ls-remote", "--heads", "--", webUrl(url)], { timeout: 15e3, stdio: "ignore", env: { ...quiet, GIT_ASKPASS: "true" } }));
+function link(dir, url, org2) {
+  if (!url) throw new UserError("Indica la url del repositorio privado");
+  if (remoteOf(dir)) throw new UserError(`La organizaci\xF3n ya usa ${remoteOf(dir)}`);
+  if (isPublic(url)) throw new UserError("Ese repositorio es p\xFAblico: cualquiera ver\xEDa los casos y las fallas de seguridad de la organizaci\xF3n. Usa uno privado");
+  let heads;
+  try {
+    heads = git(dir, "ls-remote", "--heads", "--", url);
+  } catch {
+    throw new UserError("No se pudo leer ese repositorio. Revisa la url y tu acceso");
+  }
+  if (heads) throw new UserError("Ese repositorio ya tiene contenido. Si es el de tu organizaci\xF3n, \xFAnete con org add <url>");
+  if (!existsSync7(join10(dir, ".git"))) git(dir, "init", "--quiet", "-b", "main");
+  protect(dir);
+  git(dir, "remote", "add", "origin", url);
+  git(dir, "add", "--", ...[".gitignore", "org.yaml", "teams", "cases"].filter((p) => existsSync7(join10(dir, p))));
+  if (git(dir, "status", "--porcelain", "--untracked-files=no")) git(dir, "commit", "--quiet", "-m", `Organizaci\xF3n ${org2}`);
+  if (!push(dir)) throw new UserError(`Qued\xF3 enlazado, pero no se pudo subir. Revisa tu permiso de escritura y ejecuta org push`);
+  return `subido a ${remoteOf(dir)}`;
+}
+
+// src/cases.ts
+var root2 = () => join11(orgDir(), "cases");
+var caseDir2 = (id) => join11(root2(), id);
+function readCase(id) {
+  const file3 = join11(caseDir2(slug(id, "el caso")), "case.yaml");
+  if (!existsSync8(file3)) throw new UserError(`No existe el caso '${id}'. M\xEDralos con case list`);
+  return load(file3);
+}
+var writeCase = (c) => writeFileSync8(join11(caseDir2(c.id), "case.yaml"), (0, import_yaml4.stringify)(c, { lineWidth: 0 }));
+var publishCase = (id) => publish(orgDir(), [join11("cases", id)], `caso ${id}`);
+function allCases() {
+  if (!existsSync8(root2())) return [];
+  return readdirSync6(root2()).filter((f) => existsSync8(join11(caseDir2(f), "case.yaml"))).sort().map((f) => {
+    const text2 = join11(caseDir2(f), "postmortem.md");
+    return { ...load(join11(caseDir2(f), "case.yaml")), id: f, story: existsSync8(text2) ? readFileSync9(text2, "utf8") : "" };
+  });
+}
+function free(name2) {
+  let id = name2;
+  for (let n2 = 2; existsSync8(caseDir2(id)); n2++) id = `${name2}-${n2}`;
+  return id;
+}
+function storeCase(evidence2, header, files) {
+  const saved = allCases().find((c) => c.evidence === evidence2)?.id;
+  const dir = saved ? void 0 : evidenceDir(evidence2);
+  const meta = dir ? JSON.parse(readFileSync9(join11(dir, "meta.json"), "utf8")) : void 0;
+  const zone = loadOrg().timezone;
+  const id = saved ?? free(`${local(meta.from, zone).slice(0, 16).replace("T", "-").replace(":", "")}-${meta.flow ?? "revision"}`);
+  const folder = caseDir2(id);
+  mkdirSync6(folder, { recursive: true });
+  const before = saved ? readCase(saved) : { schema_version: 1, id, status: "propuesto", team: meta.team, flow: meta.flow, window: { from: local(meta.from, zone), to: local(meta.to, zone) }, evidence: evidence2, by: userInfo().username, scanned_gb: meta.gb, started_at: meta.started, fingerprint: meta.fingerprint };
+  if (before.status === "propuesto") writeCase({ ...before, ...header });
+  if (dir) cpSync(join11(dir, "operations"), join11(folder, "operations"), { recursive: true });
+  for (const [name2, text2] of Object.entries(files)) writeFileSync8(join11(folder, name2), text2);
+  return [`caso: ${folder}`, ...Object.keys(files).filter((f) => !f.endsWith(".yaml")).map((f) => `${f.startsWith("diagrama") ? "diagrama" : "diagn\xF3stico"}: ${join11(folder, f)}`), publishCase(id)].join("\n");
+}
+function saveCase(args, input) {
+  const option = { type: "string" };
+  const { values } = parseArgs3({ args, options: { evidence: option, attach: option } });
+  if (!values.evidence) throw new UserError("Indica --evidence <id>");
+  if (values.attach) {
+    const saved = allCases().find((c) => c.evidence === values.evidence);
+    if (!saved) throw new UserError("Ese diagn\xF3stico no tiene un caso guardado");
+    if (extname(values.attach) !== ".html" || !existsSync8(values.attach)) throw new UserError("--attach lleva un archivo .html que exista");
+    const file3 = join11(caseDir2(saved.id), "diagrama-detallado.html");
+    copyFileSync(values.attach, file3);
+    return [`caso: ${caseDir2(saved.id)}`, `diagrama: ${file3}`, publishCase(saved.id)].join("\n");
+  }
+  const spec = readSpec(mask(input()));
+  return storeCase(values.evidence, { type: spec.type === "ataque" ? "ataque" : "bug", title: spec.title, origin: spec.origin, root_cause: spec.cause, confidence: spec.confidence }, spec.nodes.length ? { "diagrama.html": draw(spec) } : {});
+}
+
+// src/diagnosis.ts
+var import_yaml5 = __toESM(require_dist(), 1);
+import { existsSync as existsSync9, readFileSync as readFileSync10, writeFileSync as writeFileSync9 } from "node:fs";
+import { join as join12 } from "node:path";
+import { parseArgs as parseArgs4 } from "node:util";
+var retries = 2;
+var attacked = (d) => d.type === "ataque" || d.type === "mixto";
+var nameOf = (gap2) => gap2.split(":")[0].trim();
+var unavailable = (gap2) => /no disponible en esta organización|no se lee al repetir/.test(gap2);
+var readSpecOf = (d, window2) => readSpec([`type: ${attacked(d) ? "ataque" : "falla"}`, `title: ${d.title}`, `window: ${window2}`, `cause: ${d.cause.summary.replace(/\s+/g, " ")}`, `confidence: ${d.confidence}`, d.diagram].join("\n"));
+function review(data, { sections: sections2, missing }) {
+  const errors = check("diagnosis", data);
+  if (errors.length) return errors;
+  const d = data;
+  const relevant = d.missing.filter((m) => m.affects);
+  if (attacked(d) && !d.attack) errors.push("Falta attack: es obligatorio si type es ataque o mixto");
+  if (attacked(d) && d.cause.type !== "ataque") errors.push("cause.type: si type es ataque o mixto, usa ataque");
+  if (d.confidence !== "alta" && !d.confidence_reason) errors.push("Falta confidence_reason: explica por qu\xE9 la confianza no es alta");
+  if (d.confidence === "alta" && relevant.length) errors.push(`confidence: no puede ser alta si '${relevant[0].what}' afecta una conclusi\xF3n. B\xE1jala, o quita affects si no la cambia`);
+  if (d.confidence === "alta" && d.contradictions?.length) errors.push("confidence: no puede ser alta con contradicciones sin resolver");
+  if (d.confidence === "alta" && d.cause.type === "sin determinar") errors.push("confidence: no puede ser alta sin una causa");
+  const known = [...sections2, "triage", "causas candidatas", "codigo", "casos parecidos", "persona"];
+  for (const [i, { source }] of d.facts.entries()) if (!known.some((s) => source.toLowerCase().includes(s.toLowerCase()))) errors.push(`facts.${i}.source: '${source}' no est\xE1 en la evidencia. Usa una de estas: ${known.join(", ")}`);
+  const told = JSON.stringify(d.missing).toLowerCase();
+  for (const gap2 of missing.filter((g) => !unavailable(g))) if (!told.includes(nameOf(gap2).toLowerCase())) errors.push(`missing: falta reportar '${nameOf(gap2)}'. La evidencia dice: ${gap2}`);
+  if (d.diagram) {
+    try {
+      readSpecOf(d, "-");
+    } catch (error) {
+      errors.push(`diagram: ${error.message}`);
+    }
+  }
+  return errors;
+}
+var list2 = (title, items) => items?.length ? [`## ${title}`, items.map((i) => `- ${i}`).join("\n")] : [];
+var gapText = (m) => [`**${m.what}** (${m.why})`, m.affects && `afecta: ${m.affects}`, m.alternative && `se us\xF3: ${m.alternative}`, m.fix && `para conseguirlo: ${m.fix}`].filter(Boolean).join(". ");
+function doubts(d) {
+  if (d.confidence === "alta") return [];
+  const relevant = d.missing.filter((m) => m.affects);
+  return [`> **Confianza: ${d.confidence}.** ${d.confidence_reason ?? ""}`, ...relevant.map((m) => `> Falt\xF3 ${gapText(m)}`), ...(d.hypotheses ?? []).map((h) => `> Queda abierta: ${h.text} (${h.confidence}: ${h.reason})`)];
+}
+function render(d, meta, window2, skipped) {
+  const b = d.business;
+  return [
+    `# ${d.title}`,
+    ...doubts(d).length ? [doubts(d).join("\n>\n")] : [],
+    d.conclusion,
+    "## Para negocio",
+    [`- **Qu\xE9 pas\xF3:** ${b.what}`, `- **Cu\xE1ndo:** ${window2}. Estado: ${b.status}`, `- **A qui\xE9n afect\xF3:** ${b.who}`, `- **Por qu\xE9:** ${b.why}`, `- **Qu\xE9 estamos haciendo:** ${b.doing}`, `- **Qu\xE9 deben hacer los clientes:** ${b.customers}`, `- **Responsable:** ${b.owner}`].join("\n"),
+    "## T\xE9cnico",
+    [`- **Triage:** ${d.type}`, `- **Alcance:** ${[meta.flow && `flujo ${meta.flow}`, `equipo ${meta.team}`].filter(Boolean).join(", ")}`, `- **Impacto:** ${d.impact}`, `- **Origen:** ${d.cause.origin} (${d.cause.type})`, `- **Causa${d.confidence === "alta" ? "" : ", como hip\xF3tesis"}:** ${d.cause.summary}`, `- **Confianza:** ${d.confidence}`, d.chain && `- **Cadena:** ${d.chain}`, d.known_issue && `- **Problema conocido:** ${d.known_issue}`, d.similar_case && `- **Caso parecido:** ${d.similar_case}`, d.drift && `- **Deriva:** ${d.drift}`].filter(Boolean).join("\n"),
+    ...d.attack ? ["## Ataque", [`- **Patr\xF3n:** ${d.attack.pattern}`, `- **Estado:** ${d.attack.status}`, `- **Datos expuestos:** ${d.attack.exposed}`, `- **Cuentas:** ${d.attack.accounts}`, `- **Control que falta:** ${d.attack.vulnerability}`].join("\n")] : [],
+    ...list2("Hechos", d.facts.map((f) => `${f.fact} _(${f.source})_`)),
+    ...list2("Descartado", d.discarded),
+    ...list2("Contradicciones", d.contradictions),
+    ...list2("Lo que falt\xF3", d.missing.map(gapText)),
+    ...skipped.length ? [`No disponible en esta organizaci\xF3n: ${skipped.map(nameOf).join(", ")}.`] : [],
+    ...list2("Qu\xE9 hacer", d.recommendations.map((r) => `**${r.kind}:** ${r.action}`))
+  ].join("\n\n");
+}
+function saveDiagnosis(args, input) {
+  const { values } = parseArgs4({ args, options: { evidence: { type: "string" } } });
+  if (!values.evidence) throw new UserError("Indica --evidence <id>");
+  const dir = evidenceDir(values.evidence);
+  const meta = JSON.parse(readFileSync10(join12(dir, "meta.json"), "utf8"));
+  const zone = loadOrg().timezone;
+  const window2 = `${local(meta.from, zone)} a ${local(meta.to, zone)}`;
+  const text2 = mask(input()).replace(/^```\w*\n|\n```\s*$/g, "");
+  const gaps = meta.missing ?? [];
+  let data;
+  let errors;
+  try {
+    data = (0, import_yaml5.parse)(text2);
+    errors = review(data, { sections: sectionsOf(dir).split(", "), missing: gaps });
+  } catch (error) {
+    errors = [`No es YAML v\xE1lido: ${error.message.split("\n")[0]}. Pon entre comillas los textos con dos puntos`];
+  }
+  const tries = join12(dir, "intentos");
+  const used = existsSync9(tries) ? Number(readFileSync10(tries, "utf8")) : 0;
+  if (errors.length && used < retries) {
+    writeFileSync9(tries, String(used + 1), { mode: 384 });
+    throw new UserError(`El diagn\xF3stico no es v\xE1lido. Corrige y repite el comando completo (quedan ${retries - used - 1 || "0"} correcciones; despu\xE9s se guarda sin validar):
+${errors.map((e) => `- ${e}`).join("\n")}`);
+  }
+  const usable = !check("diagnosis", data).length;
+  const body2 = usable ? render(data, meta, window2, gaps.filter(unavailable)) : `# Diagn\xF3stico sin validar
+
+${text2}`;
+  const warning = errors.length ? `> **No validado.** El formato no cumple el contrato, rev\xEDsalo antes de usarlo:
+${errors.map((e) => `> - ${e}`).join("\n")}
+
+` : "";
+  const header = usable ? { type: attacked(data) ? data.type : "bug", title: data.title, origin: data.cause.origin, root_cause: data.cause.summary, confidence: data.confidence } : { type: "bug", title: "Diagn\xF3stico sin validar", confidence: "baja" };
+  let picture = "";
+  try {
+    if (usable && data.diagram) picture = draw(readSpecOf(data, window2));
+  } catch {
+  }
+  const saved = storeCase(values.evidence, { ...header, validated: !errors.length, gaps: usable ? data.missing : void 0 }, {
+    "diagnostico.md": `${warning}${body2}
+`,
+    ...usable ? { "diagnostico.yaml": (0, import_yaml5.stringify)({ schema_version: 1, ...data }, { lineWidth: 0 }) } : {},
+    ...picture ? { "diagrama.html": picture } : {}
+  });
+  return [errors.length ? "GUARDADO SIN VALIDAR" : "diagn\xF3stico v\xE1lido", saved, ...usable ? doubts(data) : []].join("\n");
+}
+
+// src/live.ts
+async function attempt2(what, report, run) {
+  try {
+    return new Set(await run());
+  } catch (error) {
+    report.errors.push(`No se pudo comprobar ${what}: ${error.message}`);
+  }
+}
+async function validateLive(org2, team2) {
+  const report = { errors: [], warnings: [] };
+  const services = team2.services.map((s) => resolveService(s, team2, org2));
+  const running = await attempt2("la telemetr\xEDa", report, () => telemetry(org2).workloads());
+  for (const s of running ? services : []) if (!running.has(s.workload)) report.errors.push(`services.${s.name}: no existe el workload '${s.workload}' en la telemetr\xEDa`);
+  if (!org2.modules.code) return report;
+  const source = code(org2);
+  for (const project of new Set(services.map((s) => s.code_project).filter((p) => p !== void 0))) {
+    const found = await attempt2(`el proyecto ${project}`, report, () => source.repos(project));
+    for (const s of found ? services : []) if (s.code_project === project && !found.has(s.repo)) report.errors.push(`services.${s.name}: no existe el repo '${s.repo}' en ${project}`);
+  }
+  return report;
+}
+
+// src/migrate.ts
+function migrateOrg(v1, org2) {
+  return {
+    schema_version: 1,
+    org: org2,
+    timezone: void 0,
+    language: "es",
+    modules: {
+      telemetry: {
+        name: "dynatrace",
+        config: {
+          environment: v1.dt_environment,
+          context: v1.dt_context,
+          service_pattern: v1.dt_service_pattern,
+          owner_tag_prefix: v1.dt_owner_tag_prefix,
+          error_filter: v1.log_error_filter,
+          warn_filter: v1.log_warn_filter,
+          client_ip_field: "request_attribute.Client IP",
+          user_agent_field: "http.request.header.user-agent"
+        }
+      },
+      code: { name: "azure-devops", config: { organization: v1.ado_org, tenant: v1.ado_tenant } }
+    },
+    runtime: { cluster: v1.k8s_cluster, namespace: v1.k8s_namespace, cloud_project: v1.gcp_project },
+    naming: { workload_suffix: v1.k8s_workload_suffix, image_version_example: v1.image_version_example, image_version_mapping: v1.image_version_mapping },
+    logs: { line_example: v1.log_line_example, notes: v1.log_level_note ? [v1.log_level_note] : void 0 },
+    budgets: { default_window: v1.default_window, max_window: v1.max_window, scan_limit_gb: v1.scan_limit_gbytes }
+  };
+}
+function migrateTeam(v1) {
+  const { team: team2, description, dt_owner, ado_project, owners, services, flows, external_deps = {}, known_issues } = v1;
+  const own = Object.keys(external_deps).filter((name2) => external_deps[name2] === team2);
+  const filled = (value) => value === "por-completar" ? void 0 : value;
+  return {
+    schema_version: 1,
+    team: team2,
+    description,
+    owner_tag: dt_owner,
+    code_project: ado_project,
+    contacts: { board: filled(owners?.ado_team), channel: filled(owners?.channel) },
+    services: [
+      ...services.map(({ ado_project: ado_project2, dt_service, k8s_workload, ...rest }) => ({ ...rest, code_project: ado_project2, telemetry_service: dt_service, workload: k8s_workload })),
+      ...own.map((name2) => ({ name: name2 }))
+    ],
+    flows,
+    external_deps: Object.fromEntries(Object.entries(external_deps).filter(([name2]) => !own.includes(name2))),
+    known_issues
+  };
+}
+
+// src/inspect.ts
+import { parseArgs as parseArgs5 } from "node:util";
+var codeUsage = `Todas llevan --service, que ya resuelve proyecto y repo. --at <commit> lee esa versi\xF3n; sin \xE9l, la rama por defecto.
+version --version <versi\xF3n desplegada>: build, commit y rama de esa versi\xF3n.
+changes --version <versi\xF3n desplegada>: cambios que entraron en ese build.
+commits --from --to: cambios del repo en ese periodo.
+read --path <ruta o final de la ruta> [--at] [--lines 80-160]: archivo con n\xFAmeros de l\xEDnea.
+config [--at]: archivos de configuraci\xF3n productiva, seg\xFAn el lenguaje.
+files [--text parte de la ruta] [--at]: rutas del repo.
+search --text <texto>: archivos que lo contienen. Con --project en vez de --service busca en todo el proyecto.
+language: c\xF3mo leer los errores de ese lenguaje.
+repos --project <proyecto>: repos del proyecto.`;
+var numbered = (content, lines) => {
+  const all = maskSecrets(content).split("\n");
+  const [from, to] = lines ? lines.split("-").map(Number) : [1, Math.min(all.length, 400)];
+  if (!(from >= 1 && to >= from)) throw new UserError("--lines va como 80-160");
+  return `l\xEDneas ${from} a ${Math.min(to, all.length)} de ${all.length}
+${all.slice(from - 1, to).map((l, i) => `${from + i}	${l}`).join("\n")}`;
+};
+async function inspect(args) {
+  const option = { type: "string" };
+  const { values, positionals: [action2] } = parseArgs5({
+    args,
+    allowPositionals: true,
+    options: { service: option, project: option, version: option, path: option, at: option, lines: option, text: option, from: option, to: option }
+  });
+  if (!action2 || action2 === "list") return codeUsage;
+  const need = (name2) => values[name2] ?? (() => {
+    throw new UserError(`Falta --${name2}`);
+  })();
+  const { org: org2, team: team2 } = setting();
+  if (values.at && values.at.length < 40) throw new UserError("--at lleva el commit completo, como lo entregan version, commits y evidence");
+  const source = action2 === "language" ? void 0 : code(org2);
+  if (action2 === "repos") return (await source.repos(need("project"))).join("\n");
+  if (action2 === "search" && values.project) return csv(await source.search(values.project, void 0, need("text")), ["repo", "path"]);
+  const { repo, code_project: project, stack } = target(need("service"), team2, org2);
+  const spoken = language(stack);
+  if (action2 === "language") return `m\xF3dulo ${spoken.name}, confianza ${spoken.confidence}
+errores que delatan un ataque:
+${Object.entries(spoken.injection).map(([error, means]) => `${error}: ${means}`).join("\n")}`;
+  if (!project) throw new UserError(`No se conoce el proyecto de c\xF3digo de '${values.service}'. Falta code_project en el manifiesto`);
+  const resolvePath = async (path) => {
+    const files = await source.files(project, repo, values.at);
+    const found = files.filter((f) => f === path || f.endsWith(`/${path}`));
+    if (found.length === 1) return found[0];
+    throw new UserError(found.length ? `Hay varios archivos: ${found.join(", ")}` : `No existe ${path} en ${repo}. B\xFAscalo con search`);
+  };
+  const history = (rows) => csv(rows.map((r) => ({ ...r, date: local(r.date, org2.timezone) })), ["commit", "author", "date", "message"]);
+  switch (action2) {
+    case "version": {
+      const { build, commit, branch, finished } = await source.version(project, need("version"));
+      return `proyecto: ${project}
+repo: ${repo}
+build: ${build}
+commit: ${commit}
+rama o tag: ${branch}
+termin\xF3: ${finished ? local(finished, org2.timezone) : "desconocido"}`;
+    }
+    case "changes":
+      return history(await source.changes(project, need("version")));
+    case "commits":
+      return history(await source.commits(project, repo, readWindow(values.from, values.to)));
+    case "read": {
+      const path = await resolvePath(need("path"));
+      return `${repo}/${path}@${values.at ?? "rama por defecto"}, ${numbered(await source.read(project, repo, path, values.at), values.lines)}`;
+    }
+    case "files":
+      return (await source.files(project, repo, values.at)).filter((f) => !values.text || f.toLowerCase().includes(values.text.toLowerCase())).slice(0, 300).join("\n");
+    case "config": {
+      const paths = (await source.files(project, repo, values.at)).filter((f) => spoken.config.test(f)).slice(0, 5);
+      if (!paths.length) return `No hay archivos de configuraci\xF3n conocidos para ${spoken.name}. B\xFAscalos con files`;
+      return (await Promise.all(paths.map(async (p) => `${repo}/${p}, ${numbered(await source.read(project, repo, p, values.at))}`))).join("\n\n");
+    }
+    case "search":
+      return csv(await source.search(project, repo, need("text")), ["repo", "path"]);
+    default:
+      throw new UserError(`No existe la operaci\xF3n '${action2}'.
+${codeUsage}`);
+  }
+}
+
+// src/patterns.ts
+import { readFileSync as readFileSync11 } from "node:fs";
+var file = new URL(import.meta.url.endsWith("/bin/cli.mjs") ? "../skills/flow-diagnosis/references/attack-patterns.md" : "../../plugins/ops/skills/flow-diagnosis/references/attack-patterns.md", import.meta.url);
+var fold = (text2) => text2.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").toLowerCase();
+function patterns(names) {
+  const sections2 = readFileSync11(file, "utf8").split(/^## /m).slice(1);
+  const index = sections2.find((s) => s.startsWith("\xCDndice por se\xF1al"));
+  const wanted = names.join(" ").split(",").map((n2) => fold(n2.trim())).filter(Boolean);
+  if (!wanted.length) return `## ${index.trimEnd()}
+
+Ficha de cada uno: patterns "<patr\xF3n>, <patr\xF3n>"`;
+  const found = sections2.filter((s) => s !== index).flatMap((section) => {
+    const lines = section.split("\n");
+    const header = lines.findIndex((l) => l.startsWith("|"));
+    const rows = lines.slice(header + 2).filter((l) => l.startsWith("|") && wanted.some((w) => fold(l.split("|")[1]).includes(w)));
+    return header < 0 || !rows.length ? [] : [[`## ${lines[0]}`, ...lines.slice(header, header + 2), ...rows].join("\n")];
+  });
+  const chains = sections2.find((s) => s.startsWith("Cadenas"))?.split("\n").filter((l) => wanted.some((w) => fold(l).includes(w))) ?? [];
+  if (!found.length) return `Ning\xFAn patr\xF3n tiene ese nombre. Elige del \xEDndice.
+
+${patterns([])}`;
+  return [...found, ...chains.length ? [`## Cadenas
+${chains.join("\n")}`] : []].join("\n\n");
+}
+
+// src/postmortem.ts
+var import_yaml7 = __toESM(require_dist(), 1);
+import { existsSync as existsSync10, mkdirSync as mkdirSync7, readFileSync as readFileSync12, writeFileSync as writeFileSync10 } from "node:fs";
+import { join as join13 } from "node:path";
+import { parseArgs as parseArgs7 } from "node:util";
+
+// src/review.ts
+var import_yaml6 = __toESM(require_dist(), 1);
+import { userInfo as userInfo2 } from "node:os";
+import { parseArgs as parseArgs6 } from "node:util";
+var verdicts = ["aprobado", "corregido", "rechazado"];
+function reviewer(team2) {
+  const setting2 = (key) => {
+    try {
+      return git(orgDir(), "config", key);
+    } catch {
+      return "";
+    }
+  };
+  const [name2, email] = [setting2("user.name") || userInfo2().username, setting2("user.email")];
+  const approvers = team2 && teamNames().includes(team2) ? loadTeam(team2).approvers : void 0;
+  if (approvers && !approvers.some((a) => [name2, email].map((v) => v.toLowerCase()).includes(a.toLowerCase()))) throw new UserError(`'${name2}' no est\xE1 en approvers del equipo '${team2}'. Aprueban: ${approvers.join(", ")}`);
+  return name2;
+}
+var proposal = (c) => c.proposed ?? { type: c.type, origin: c.origin, root_cause: c.root_cause };
+function review2(args) {
+  const option = { type: "string" };
+  const { values, positionals: positionals2 } = parseArgs6({ args, allowPositionals: true, options: { verdict: option, type: option, origin: option, cause: option, worked: option, note: option } });
+  const c = readCase(positionals2[0]);
+  const { verdict: verdict2, type, origin, cause, worked, note: note2 } = values;
+  if (!verdict2 || !verdicts.includes(verdict2)) throw new UserError(`--verdict lleva ${verdicts.join(", ")}`);
+  if (!c.status) throw new UserError(`'${c.id}' no es un diagn\xF3stico por revisar`);
+  if (c.closed && verdict2 !== "rechazado") throw new UserError("Ese caso est\xE1 cerrado con su post-mortem. Corrige el post-mortem y c\xE1rgalo de nuevo");
+  if (verdict2 === "corregido" && !cause) throw new UserError("Para corregir indica --cause con la causa real, y --origin o --type si tambi\xE9n cambian");
+  if (verdict2 === "rechazado" && !note2) throw new UserError("Para rechazar indica --note con el motivo");
+  if (verdict2 !== "corregido" && (type || origin || cause)) throw new UserError("--type, --origin y --cause solo van con --verdict corregido");
+  if (type && !["bug", "incidente", "ataque"].includes(type)) throw new UserError("--type lleva bug, incidente o ataque");
+  const real = Object.fromEntries(Object.entries({ type, origin, root_cause: cause, worked }).filter(([, v]) => v).map(([k, v]) => [k, mask(v)]));
+  writeCase({ ...c, ...real, status: verdict2, ...verdict2 === "corregido" ? { proposed: proposal(c) } : {}, reviews: [...c.reviews ?? [], { verdict: verdict2, by: reviewer(c.team), at: (/* @__PURE__ */ new Date()).toISOString(), ...note2 ? { note: mask(note2) } : {} }] });
+  return [`caso ${c.id}: ${verdict2}`, verdict2 === "rechazado" ? "su causa no se usar\xE1. En un incidente parecido se avisar\xE1 que no era esa" : "se usar\xE1 como hip\xF3tesis en incidentes parecidos", publishCase(c.id)].join("\n");
+}
+function listCases(args) {
+  const { values } = parseArgs6({ args, options: { pending: { type: "boolean", default: false } } });
+  const cases2 = allCases().filter((c) => c.status);
+  const shown = cases2.filter((c) => !values.pending || c.status === "propuesto" || !c.closed);
+  const judged = cases2.map((c) => c.diagnosis_was).filter((d) => d && d !== "sin-diagnostico");
+  const count = (value) => judged.filter((d) => d === value).length;
+  return [
+    ...shown.map((c) => [c.id, c.status, c.closed ? "con post-mortem" : "sin post-mortem", c.type, c.title ?? c.root_cause?.slice(0, 80)].join(" | ")),
+    ...shown.length ? [] : ["No hay casos"],
+    ...judged.length ? [`precisi\xF3n seg\xFAn los post-mortem: ${count("correcto")} correctos, ${count("parcial")} parciales y ${count("incorrecto")} incorrectos`] : []
+  ].join("\n");
+}
+var showCase = (id) => (0, import_yaml6.stringify)(readCase(id), { lineWidth: 0 }).trimEnd();
+
+// src/postmortem.ts
+var fields = Object.entries(postmortemSchema.properties);
+var options = Object.fromEntries(fields.flatMap(([key, { enum: values }]) => values ? [[key, values]] : []));
+var required = postmortemSchema.required;
+var recommended = fields.filter(([, f]) => f["x-recommended"]).map(([key]) => key);
+var times = ["started_at", "detected_at", "resolved_at"];
+var { all: sections, required: needed } = postmortemSchema["x-sections"];
+var empty = (value) => value === void 0 || value === null || value === "" || Array.isArray(value) && !value.length;
+var file2 = (id) => join13(caseDir2(id), "postmortem.md");
+var same = (a = "", b = "") => a.trim().toLowerCase() === b.trim().toLowerCase();
+function template(id, c) {
+  const row = (key, value, note2) => `${key}:${empty(value) ? "" : ` ${typeof value === "string" ? JSON.stringify(value) : value}`}${note2 ? `  # ${note2}` : ""}`;
+  const pick2 = (key, proposed) => `${options[key].join(" | ")}${proposed ? `. Propuesto: ${proposed}` : ""}`;
+  const guess = c && proposal(c);
+  const hints = {
+    "Qu\xE9 pas\xF3": c?.title && `Seg\xFAn el diagn\xF3stico: ${c.title}`,
+    "Causa ra\xEDz": guess?.root_cause && `Causa propuesta, sin confirmar: ${guess.root_cause}`,
+    "Soluci\xF3n aplicada": c?.worked && `Anotado en la revisi\xF3n: ${c.worked}`
+  };
+  return [
+    "---",
+    row("schema_version", 1),
+    row("id", id),
+    row("type", void 0, pick2("type", guess?.type)),
+    row("status", void 0, pick2("status")),
+    row("team", c?.team),
+    row("flows", c?.flow ? `[${c.flow}]` : "[]").replace(/"/g, ""),
+    row("started_at", void 0, c?.started_at ? `Con zona horaria. Primera degradaci\xF3n medida: ${c.started_at}` : "Con zona horaria, por ejemplo 2026-01-15T10:30:00-05:00"),
+    row("detected_at", void 0),
+    row("resolved_at", void 0),
+    row("origin_service", void 0, guess?.origin ? `Propuesto: ${guess.origin}` : void 0),
+    row("root_cause_type", void 0, pick2("root_cause_type")),
+    row("root_cause", void 0, "Una l\xEDnea con la causa confirmada"),
+    row("attack_pattern", void 0, "Obligatorio si type es ataque"),
+    row("signature", void 0, "Texto o c\xF3digo de error que lo identifica"),
+    row("affected_users", void 0),
+    row("fixed_in", void 0, "Versi\xF3n que lo corrige"),
+    row("diagnosis_was", c ? void 0 : "sin-diagnostico", pick2("diagnosis_was")),
+    "---",
+    "",
+    "<!-- No incluyas nombres de clientes, documentos, tel\xE9fonos, correos ni credenciales. Lo que no sepas, d\xE9jalo vac\xEDo. -->",
+    "",
+    ...sections.flatMap((title) => [`## ${title}`, "", ...hints[title] ? [`<!-- ${hints[title].replace(/--+>?/g, "-")} -->`, ""] : []])
+  ].join("\n");
+}
+function readPostmortem(text2) {
+  const [, front, rest] = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(text2) ?? [];
+  if (front === void 0) throw new UserError("El post-mortem empieza con una cabecera YAML entre dos l\xEDneas ---. Genera la plantilla con postmortem new <caso>");
+  let header;
+  try {
+    header = (0, import_yaml7.parse)(front) ?? {};
+  } catch (error) {
+    throw new UserError(`La cabecera no es YAML v\xE1lido: ${error.message.split("\n")[0]}`);
+  }
+  const body2 = Object.fromEntries(rest.replace(/<!--[\s\S]*?-->/g, "").split(/^## /m).slice(1).map((part) => {
+    const [title, ...lines] = part.split("\n");
+    return [title.trim(), lines.join("\n").trim()];
+  }));
+  const missing = [...required, ...header.type === "ataque" ? ["attack_pattern"] : []].filter((k) => empty(header[k]));
+  missing.push(...needed.filter((title) => !body2[title]).map((title) => `secci\xF3n "${title}"`));
+  const wrong = check("postmortem", Object.fromEntries(Object.entries(header).filter(([, v]) => !empty(v)))).filter((e) => !e.startsWith("Falta "));
+  for (const k of times) if (!empty(header[k]) && (!/T\d{2}:\d{2}.*(Z|[+-]\d{2}:\d{2})$/.test(String(header[k])) || Number.isNaN(Date.parse(String(header[k]))))) wrong.push(`${k}: usa fecha, hora y zona, por ejemplo 2026-01-15T10:30:00-05:00`);
+  const order = times.map((k) => header[k]).filter((t) => !empty(t)).map((t) => Date.parse(String(t)));
+  if (order.some((t, i) => i && t < order[i - 1])) wrong.push("las horas no est\xE1n en orden: started_at, detected_at, resolved_at");
+  if (!empty(header.team) && !teamNames().includes(String(header.team))) wrong.push(`team: no existe '${header.team}'. Equipos: ${teamNames().join(", ")}`);
+  if (wrong.length) throw new UserError(`El post-mortem tiene errores:
+${wrong.map((w) => `- ${w}`).join("\n")}`);
+  return { header, body: body2, missing, warnings: [...recommended.filter((k) => empty(header[k])), ...sections.filter((t) => !needed.includes(t) && !body2[t]).map((t) => `secci\xF3n "${t}"`)] };
+}
+function settle(marks, origin) {
+  const measured = marks.filter((m) => !m.startsWith("error @"));
+  const real = measured.filter((m) => m.toLowerCase().includes(origin.toLowerCase()));
+  if (!measured.length) return { kept: marks, discarded: [] };
+  if (!real.length) return { kept: marks.filter((m) => !measured.includes(m)), discarded: measured, note: `la causa real no estaba entre las ${measured.length} que midi\xF3 el diagn\xF3stico` };
+  const discarded = measured.filter((m) => !real.includes(m));
+  return { kept: marks.filter((m) => !discarded.includes(m)), discarded, note: `de ${measured.length} causas medidas, la real fue: ${real.join("; ")}${discarded.length ? `. No lo eran: ${discarded.join("; ")}` : ""}` };
+}
+function newPostmortem(id) {
+  const path = file2(slug(id, "el caso"));
+  if (existsSync10(path)) throw new UserError(`Ya existe ${path}`);
+  const c = existsSync10(join13(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
+  mkdirSync7(caseDir2(id), { recursive: true });
+  writeFileSync10(path, template(id, c));
+  return `post-mortem: ${path}`;
+}
+function loadPostmortem(args) {
+  const { values, positionals: positionals2 } = parseArgs7({ args, allowPositionals: true, options: { check: { type: "boolean", default: false } } });
+  const [source] = positionals2;
+  if (!source) throw new UserError("Indica el caso o el archivo del post-mortem");
+  const path = /^[a-z0-9][a-z0-9-]*$/.test(source) && existsSync10(file2(source)) ? file2(source) : source;
+  if (!path.endsWith(".md") || !existsSync10(path)) throw new UserError(`No existe el post-mortem '${source}'. Solo se acepta Markdown (.md)`);
+  const raw = readFileSync12(path, "utf8");
+  const text2 = mask(raw);
+  const { header, body: body2, missing, warnings } = readPostmortem(text2);
+  const notes = [...warnings.length ? [`vac\xEDos, no obligatorios: ${warnings.join(", ")}`] : [], ...text2 === raw ? [] : ["se ocultaron datos personales o credenciales del texto"]];
+  if (missing.length) throw new UserError(`Falta completar: ${missing.join(", ")}`);
+  const id = slug(String(header.id), "el id del post-mortem");
+  const before = existsSync10(join13(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
+  if (before && !before.status) throw new UserError(`'${id}' no es un caso de un incidente`);
+  const diagnosed = before?.evidence || before?.proposed || before && !before.closed;
+  if (diagnosed && header.diagnosis_was === "sin-diagnostico") throw new UserError("Ese caso s\xED tiene un diagn\xF3stico: indica en diagnosis_was si fue correcto, parcial o incorrecto");
+  if (!diagnosed && header.diagnosis_was !== "sin-diagnostico") throw new UserError(`No hay un diagn\xF3stico guardado para '${id}': usa diagnosis_was: sin-diagnostico, o el id del caso`);
+  const field2 = (key) => empty(header[key]) ? void 0 : String(header[key]);
+  const guess = diagnosed ? proposal(before) : void 0;
+  const compared = guess ? [["tipo", guess.type, field2("type")], ["origen", guess.origin, field2("origin_service")], ["causa", guess.root_cause, field2("root_cause")]].map(([what, was, real]) => `${what}: propuesto "${was ?? "nada"}" | real "${real}"`) : [];
+  const clash = guess && header.diagnosis_was === "correcto" && !same(guess.origin, field2("origin_service"));
+  const status2 = !guess || header.diagnosis_was === "correcto" && !clash ? "aprobado" : "corregido";
+  const alerts = [
+    ...clash ? ["AVISO: dice que el diagn\xF3stico fue correcto, pero el servicio origen es otro. El caso queda como corregido"] : [],
+    ...before && ["aprobado", "rechazado"].includes(before.status) && status2 === "corregido" ? [`AVISO: el caso estaba ${before.status}. El post-mortem lo corrige`] : []
+  ];
+  const settled2 = settle([...before?.fingerprint ?? [], ...before?.discarded ?? []], field2("origin_service"));
+  const summary = [...compared, ...settled2.note ? [settled2.note] : [], ...alerts, ...notes];
+  if (values.check) return [`post-mortem v\xE1lido: ${id}`, ...summary, `quedar\xEDa: ${status2}. No se guard\xF3 nada`].join("\n");
+  const by = reviewer(field2("team"));
+  mkdirSync7(caseDir2(id), { recursive: true });
+  writeFileSync10(file2(id), text2);
+  writeCase({
+    schema_version: 1,
+    ...before,
+    id,
+    status: status2,
+    closed: true,
+    team: field2("team"),
+    flow: before?.flow ?? header.flows?.[0],
+    title: before?.title ?? field2("root_cause"),
+    type: field2("type"),
+    origin: field2("origin_service"),
+    root_cause: field2("root_cause"),
+    root_cause_type: field2("root_cause_type"),
+    attack_pattern: field2("attack_pattern"),
+    signature: field2("signature"),
+    affected_users: field2("affected_users"),
+    started_at: field2("started_at"),
+    resolved_at: field2("resolved_at"),
+    fixed_in: field2("fixed_in"),
+    worked: body2["Soluci\xF3n aplicada"].slice(0, 600),
+    diagnosis_was: field2("diagnosis_was"),
+    fingerprint: settled2.kept,
+    discarded: settled2.discarded,
+    ...guess ? { proposed: guess } : {},
+    reviews: [...before?.reviews ?? [], { verdict: status2, by, at: (/* @__PURE__ */ new Date()).toISOString(), note: "post-mortem" }]
+  });
+  return [`caso ${id}: ${status2} y cerrado con su post-mortem`, ...summary, publishCase(id)].join("\n");
+}
+
+// src/scan.ts
+var import_yaml8 = __toESM(require_dist(), 1);
+import { parseArgs as parseArgs8 } from "node:util";
+var number2 = (value) => Number(value ?? 0);
+function slices({ from, to }, minutes3) {
+  const [start, end, step2] = [Date.parse(from), Date.parse(to), minutes3 * 6e4];
+  return Array.from({ length: Math.ceil((end - start) / step2) }, (_, i) => ({ from: new Date(start + i * step2).toISOString(), to: new Date(Math.min(end, start + (i + 1) * step2)).toISOString() }));
+}
+function verdict(attacks, missing) {
+  if (attacks.length) return "ATAQUE";
+  if (missing.length) return "NO REVISADO, salvo que una secci\xF3n muestre un ataque";
+  return "SIN SE\xD1ALES, salvo que una secci\xF3n muestre algo distinto de escaneos rechazados o errores del tr\xE1fico leg\xEDtimo";
+}
+async function scan(args) {
+  const option = { type: "string" };
+  const { values } = parseArgs8({ args, options: { from: option, to: option } });
+  const context2 = setting();
+  const { org: org2, team: team2, budgets } = context2;
+  const window2 = readWindow(values.from, values.to, budgets.max_window);
+  const zone = org2.timezone;
+  const { id, dir, source, missing, cost, take, finish, alike } = record(telemetry(org2), context2, window2);
+  const suffix = org2.naming?.workload_suffix ?? "";
+  const plain2 = (name2) => suffix && name2.endsWith(suffix) ? name2.slice(0, -suffix.length) : name2;
+  const entry = team2.services.filter((s) => org2.entry_layers?.includes(s.layer)).map((s) => s.name).join(",");
+  async function judge() {
+    const reports2 = [];
+    const parts = slices(window2, 30);
+    for (let i = 0; i < parts.length; i += 4) {
+      reports2.push(...(await Promise.all(parts.slice(i, i + 4).map((part) => assess(source, part, budgets.scan_limit_gb, zone).then(({ report, scanned_gb }) => {
+        cost.gb += scanned_gb;
+        return [report];
+      }).catch((error) => {
+        if (!(error instanceof UserError)) throw error;
+        missing.push(`triage desde ${local(part.from, zone)}: ${error.message}`);
+        return [];
+      })))).flat());
+    }
+    return { reports: reports2 };
+  }
+  const whole = ["auth-errors", "images", "node-access", "load-balancers", "network-spikes", "cpu-spikes"];
+  const [{ reports }, routes, clients, probes2, ...rest] = await Promise.all([
+    judge(),
+    entry ? take("routes", { services: entry }) : [],
+    entry ? take("clients", { services: entry }) : [],
+    Promise.all(slices(window2, 60).map((part, i) => take("probing", {}, part, `probing-${i + 1}`))).then((all) => all.flat()),
+    ...whole.map((name2) => take(name2, {}))
+  ]);
+  const strongest = [...reports.flatMap((r) => r.attacks)].sort((a, b) => b.total - a.total);
+  const attacks = strongest.filter((a, i) => strongest.findIndex((o) => o.service === a.service && o.endpoint === a.endpoint) === i);
+  const followed = (await Promise.all(attacks.slice(0, 2).map((attack, i) => follow(attack, i, take, window2, plain2(attack.service), zone)))).flat();
+  const slow = reports.flatMap((r) => r.slow_dependencies);
+  const auth = rest[0].filter((r) => number2(r.total) >= 20 && number2(r.total) > number2(r.base) * 2);
+  const sections2 = [
+    ...followed,
+    ["routes", digest.routes(routes)],
+    ["clients", digest.clients(clients)],
+    ["probing", [...probes2].sort((a, b) => number2(b.total) - number2(a.total)).slice(0, 10)],
+    ["auth-errors", auth],
+    ...whole.slice(1).map((name2, i) => [name2, rest[i + 1].slice(0, 10)])
+  ];
+  const marks = fingerprint(attacks.map((a) => ({ type: "ataque", role: "origen posible", where: `${a.service}, ${a.endpoint}` })), []);
+  const past = await alike(marks);
+  const text2 = [
+    `evidencia ${id} | ${local(window2.from, zone)} a ${local(window2.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
+    `resultado: ${verdict(attacks, missing)}`,
+    ...status(followed),
+    `revisado: ${Math.max(0, ...reports.map((r) => r.reviewed.services))} servicios y ${reports.reduce((n2, r) => n2 + r.reviewed.requests, 0)} requests, frente a ${[...new Set(reports.flatMap((r) => r.compared_with))].join(" y ") || "nada"}`,
+    `## ataques
+${attacks.length ? (0, import_yaml8.stringify)(attacks, { lineWidth: 0 }).trimEnd() : "ninguno"}`,
+    ...slow.length ? [`## dependencias lentas
+${(0, import_yaml8.stringify)(slow.slice(0, 3), { lineWidth: 0 }).trimEnd()}`] : [],
+    ...seen(past),
+    ...sections2.filter(([, rows]) => rows.length).map(([title, rows]) => `## ${title}
+${csv(rows, Object.keys(rows[0]))}`),
+    `## revisado y sin nada an\xF3malo
+${sections2.filter(([, rows]) => !rows.length).map(([title]) => title).join(", ") || "nada"}`,
+    `## no medido
+${[...new Set(missing)].join("\n") || "nada"}`,
+    `Tabla completa: evidence --id ${id} --section <secci\xF3n>. Secciones: ${sectionsOf(dir)}`
+  ].join("\n\n");
+  return finish(text2, marks);
+}
+
+// src/setup.ts
+import { execFileSync as execFileSync2 } from "node:child_process";
+var windows = process.platform === "win32";
+var savedPath = "[Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')";
+var system = {
+  windows,
+  works([command2, ...args]) {
+    try {
+      execFileSync2(command2, args, { stdio: "ignore", shell: windows, timeout: 6e4 });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  read([command2, ...args]) {
+    try {
+      return execFileSync2(command2, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], shell: windows, timeout: 6e4 });
+    } catch {
+      return "";
+    }
+  },
+  run: ([command2, ...args]) => void execFileSync2(command2, args, { stdio: "inherit", shell: windows }),
+  install([command2, ...args]) {
+    execFileSync2(command2, args, { stdio: "inherit" });
+    if (windows) process.env.PATH = `${execFileSync2("powershell", ["-NoProfile", "-Command", savedPath], { encoding: "utf8" }).trim()};${process.env.PATH}`;
+  }
+};
+function connect(name2, access2, config, { check: check2, skipLogin }, print2, on = system) {
+  const installed = (command2) => on.works([on.windows ? "where" : "which", command2]);
+  const attempt3 = (action2) => {
+    try {
+      action2();
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  print2(`== ${name2}`);
+  const missing = access2.tools.filter((t) => !installed(t.command));
+  for (const tool of missing) {
+    const command2 = on.windows ? tool.windows : ["brew", "install", tool.brew];
+    if (!installed(command2[0])) print2(`FALTA ${tool.command}: inst\xE1lalo a mano desde ${tool.url}`);
+    else if (check2) print2(`FALTA ${tool.command}: el setup lo instala con: ${command2.join(" ")}`);
+    else if (!attempt3(() => on.install(command2))) print2(`ERROR: no se pudo instalar ${tool.command}. Inst\xE1lalo a mano desde ${tool.url}`);
+    else if (!installed(tool.command)) print2(`FALTA ${tool.command}: qued\xF3 instalado, pero esta terminal no lo ve. Rein\xEDciala y repite el setup`);
+  }
+  if (missing.some((t) => check2 || !installed(t.command))) return false;
+  const login = access2.login(config);
+  if (!on.works(access2.ready(config))) {
+    if (check2 || skipLogin) {
+      print2(`FALTA iniciar sesi\xF3n: ${login.join(" ")}`);
+      return false;
+    }
+    print2("Abriendo el navegador para iniciar sesi\xF3n...");
+    if (!attempt3(() => on.run(login))) {
+      print2(`ERROR: fall\xF3 el inicio de sesi\xF3n. Ejecuta: ${login.join(" ")}`);
+      return false;
+    }
+  }
+  if (!check2 && access2.prepare) on.run(access2.prepare(config));
+  const ok = on.works(access2.ready(config));
+  print2(ok ? "OK: responde" : "ERROR: no responde despu\xE9s de iniciar sesi\xF3n");
+  return ok;
+}
+var drawer = {
+  id: "diagram-design@diagram-design",
+  install: [["claude", "plugin", "marketplace", "add", "cathrynlavery/diagram-design"], ["claude", "plugin", "install", "diagram-design@diagram-design"]]
+};
+function ensureDrawer(check2, print2, on = system) {
+  const installed = () => on.read(["claude", "plugin", "list", "--json"]).includes(`"${drawer.id}"`);
+  const manual = drawer.install.map((c) => c.join(" ")).join(" y luego ");
+  print2("== diagramas");
+  if (installed()) {
+    print2("OK: el plugin ya est\xE1 instalado");
+    return true;
+  }
+  if (check2) {
+    print2(`FALTA el plugin de diagramas: el setup lo instala con: ${manual}`);
+    return false;
+  }
+  try {
+    for (const command2 of drawer.install) on.run(command2);
+  } catch {
+  }
+  const ok = installed();
+  print2(ok ? "OK: plugin instalado. Reinicia la sesi\xF3n para usarlo" : `AVISO: no se pudo instalar el plugin de diagramas. El diagn\xF3stico y el diagrama normal funcionan igual. Para instalarlo a mano: ${manual}`);
+  return ok;
+}
+
+// src/template.ts
+function note(schema, required2) {
+  const tags = [];
+  if (required2) tags.push("Obligatorio.");
+  else if (schema["x-required-for"]) tags.push(`Obligatorio para ${schema["x-required-for"].map((u) => u === "bugs" ? "bugs" : "ataques").join(" y ")}.`);
+  else if (schema["x-recommended"]) tags.push("Recomendado.");
+  if (schema.enum) tags.push(`Opciones: ${schema.enum.join(", ")}.`);
+  return [schema.description, ...tags].filter(Boolean).join(" ");
+}
+function render2(schema, values, indent, picks) {
+  return Object.entries(schema.properties ?? {}).flatMap(([key, raw]) => {
+    const child = deref(raw);
+    const isModule = Boolean(schema.properties?.telemetry) && key in moduleSchemas;
+    if (isModule && !picks[key]) return [];
+    const lines = [`${indent}# ${note(child, schema.required?.includes(key) ?? false)}`];
+    const module = child["x-module"];
+    if (module) {
+      const config = moduleSchemas[module][picks[module]];
+      return [...lines, `${indent}${key}:`, ...render2(config, {}, `${indent}  `, picks)];
+    }
+    if (child.properties) {
+      return [...lines, `${indent}${key}:`, ...render2(child, isModule ? { name: picks[key] } : {}, `${indent}  `, picks)];
+    }
+    if (child.items?.properties) {
+      const item = render2(child.items, {}, `${indent}    `, picks);
+      const first = item.findIndex((line) => !line.trimStart().startsWith("#"));
+      item[first] = `${indent}  - ${item[first].trimStart()}`;
+      return [...lines, `${indent}${key}:`, ...item.map((line, i) => i < first ? line.replace("    #", "  #") : line)];
+    }
+    if (child["x-key"]) {
+      const entry = child.additionalProperties;
+      const body2 = entry.properties ? render2(entry, {}, `${indent}    `, picks) : [];
+      return [...lines, `${indent}${key}:`, `${indent}  ${child["x-key"]}:`, ...body2];
+    }
+    if (child.type === "array") return [...lines, `${indent}${key}: []`];
+    const needed2 = schema.required?.includes(key) || child["x-required-for"];
+    const value = values[key] ?? (needed2 ? child.default : void 0);
+    return [...lines, `${indent}${key}:${value === void 0 ? "" : ` ${value}`}`];
+  });
+}
+function template2(schema, values, picks = {}) {
+  return `${render2(schema, values, "", picks).join("\n")}
+`;
+}
+
 // src/cli.ts
 var usage = `uso:
   org list | path | use <org> | add <carpeta o url de git> | sync | remote [url] | push
   org new <org> --telemetry <m\xF3dulo> [--code <m\xF3dulo>] [--dir <carpeta>]
   team list | path [equipo] | use <equipo> | new <equipo>
-  validate [archivo] [--use bugs,attacks] [--live]
+  validate [archivo] [--dir <carpeta de la organizaci\xF3n>] [--use bugs,attacks] [--live]
   context [flujo]
   triage --from <ISO-8601> --to <ISO-8601>
   evidence --flow <flujo> | --services <a,b> --from <ISO-8601> --to <ISO-8601>
   evidence --id <id> [--section <operaci\xF3n>]
   scan --from <ISO-8601> --to <ISO-8601>
   patterns ["<patr\xF3n>, <patr\xF3n>"]
+  diagnosis --evidence <id>   (lee el diagn\xF3stico en YAML por la entrada est\xE1ndar, lo valida y lo guarda)
+  agent-check <agente>   (valida por la entrada est\xE1ndar la respuesta de un agente)
   case --evidence <id>   (lee la descripci\xF3n por la entrada est\xE1ndar)
   case --evidence <id> --attach <archivo>.html
   case list [--pending] | show <caso>
@@ -16986,7 +17393,7 @@ var usage = `uso:
   get <campo de la organizaci\xF3n>
   modules
   migrate <org> --from <carpeta del plugin V1> [--dir <carpeta>]`;
-var forwarded = ["telemetry", "code", "evidence", "scan", "case", "postmortem"].includes(process.argv[2]);
+var forwarded = ["telemetry", "code", "evidence", "scan", "case", "diagnosis", "postmortem"].includes(process.argv[2]);
 var wrongFlag = (error) => error.code?.startsWith("ERR_PARSE_ARGS");
 var fail = (error) => {
   const command2 = process.argv[2];
@@ -16996,7 +17403,7 @@ ${hint}` : ""}
 ` : `${error.message}
 `);
 };
-var read = () => parseArgs8({
+var read = () => parseArgs9({
   args: process.argv.slice(2, forwarded ? 3 : void 0),
   allowPositionals: true,
   options: {
@@ -17024,9 +17431,9 @@ var [command, action, name] = positionals;
 var print = (text2) => void process.stdout.write(`${text2}
 `);
 function create(file3, content) {
-  if (existsSync9(file3)) throw new UserError(`Ya existe ${file3}`);
-  mkdirSync8(join12(file3, ".."), { recursive: true });
-  writeFileSync9(file3, content);
+  if (existsSync11(file3)) throw new UserError(`Ya existe ${file3}`);
+  mkdirSync8(join14(file3, ".."), { recursive: true });
+  writeFileSync11(file3, content);
 }
 function pick(kind, module) {
   const options2 = Object.keys(moduleSchemas[kind]);
@@ -17034,22 +17441,22 @@ function pick(kind, module) {
   return module;
 }
 function newOrgDir(org2) {
-  return resolve3(flags.dir ?? join12(home, "orgs", org2));
+  return resolve3(flags.dir ?? join14(home, "orgs", org2));
 }
 function addOrg(source) {
   if (!source) throw new UserError("Indica la carpeta o la url de git de la organizaci\xF3n");
-  if (existsSync9(source)) {
-    registerOrg(slug(load(join12(source, "org.yaml")).org, "el campo org de org.yaml"), source);
+  if (existsSync11(source)) {
+    registerOrg(slug(load(join14(source, "org.yaml")).org, "el campo org de org.yaml"), source);
     return;
   }
-  const orgs = join12(home, "orgs");
+  const orgs = join14(home, "orgs");
   mkdirSync8(orgs, { recursive: true });
-  const temp = mkdtempSync(join12(orgs, ".nueva-"));
+  const temp = mkdtempSync(join14(orgs, ".nueva-"));
   try {
     execFileSync3("git", ["clone", "--quiet", "--", source, temp], { stdio: "inherit" });
-    const org2 = slug(load(join12(temp, "org.yaml")).org, "el campo org de org.yaml");
-    const dir = join12(orgs, org2);
-    if (existsSync9(dir)) throw new UserError(`Ya existe ${dir}`);
+    const org2 = slug(load(join14(temp, "org.yaml")).org, "el campo org de org.yaml");
+    const dir = join14(orgs, org2);
+    if (existsSync11(dir)) throw new UserError(`Ya existe ${dir}`);
     renameSync(temp, dir);
     registerOrg(org2, dir);
   } finally {
@@ -17092,9 +17499,9 @@ function org() {
       const dir = newOrgDir(slug(name, "la organizaci\xF3n"));
       const picks = { telemetry: pick("telemetry", flags.telemetry) };
       if (flags.code) picks.code = pick("code", flags.code);
-      create(join12(dir, "org.yaml"), template2(orgSchema, { org: name }, picks));
+      create(join14(dir, "org.yaml"), template2(orgSchema, { org: name }, picks));
       registerOrg(name, dir);
-      return print(join12(dir, "org.yaml"));
+      return print(join14(dir, "org.yaml"));
     }
     default:
       throw new UserError(usage);
@@ -17112,7 +17519,7 @@ function team() {
       writeConfig({ ...readConfig(), team: name });
       return print(`equipo activo: ${name}`);
     case "new": {
-      const file3 = join12(orgDir(), "teams", `${slug(name, "el equipo")}.yaml`);
+      const file3 = join14(orgDir(), "teams", `${slug(name, "el equipo")}.yaml`);
       create(file3, template2(teamSchema, { team: name }));
       writeConfig({ ...readConfig(), team: name });
       return print(file3);
@@ -17134,17 +17541,19 @@ function readUses() {
 }
 async function validate(file3) {
   const uses = readUses();
+  const dir = flags.dir ? resolve3(flags.dir) : void 0;
+  if (dir && file3) throw new UserError("Usa un archivo o --dir, no ambos");
   const data = file3 ? load(file3) : void 0;
   const isOrg = data && "modules" in data;
-  const org2 = isOrg ? data : loadOrg();
+  const org2 = isOrg ? data : loadOrg(dir);
   let ok = file3 && !isOrg ? true : show2(`organizaci\xF3n ${org2.org}`, validateOrg(org2, uses));
-  const tidy = file3 ? true : show2("estructura", validateStructure(orgDir()));
+  const tidy = file3 ? true : [show2("estructura", validateStructure(dir ?? orgDir())), show2("casos", validateCases(dir ?? orgDir()))].every(Boolean);
   if (!ok || isOrg) {
     process.exitCode = ok ? 0 : 1;
     return;
   }
   ok = tidy;
-  const active = teamNames().map((t) => loadTeam(t));
+  const active = teamNames(dir).map((t) => loadTeam(t, dir));
   const teams = data ? [data] : active;
   for (const team2 of teams) {
     const report = validateTeam(team2, org2, uses);
@@ -17160,9 +17569,9 @@ function migrate() {
   const from = flags.from;
   if (!from) throw new UserError("Indica --from con la carpeta del plugin V1");
   const dir = newOrgDir(slug(action, "la organizaci\xF3n"));
-  create(join12(dir, "org.yaml"), (0, import_yaml7.stringify)(migrateOrg(load(join12(from, "config", "org.yaml")), action)));
+  create(join14(dir, "org.yaml"), (0, import_yaml9.stringify)(migrateOrg(load(join14(from, "config", "org.yaml")), action)));
   for (const team2 of teamNames(from).filter((t) => t !== "_template")) {
-    create(join12(dir, "teams", `${team2}.yaml`), (0, import_yaml7.stringify)(migrateTeam(load(join12(from, "teams", `${team2}.yaml`)))));
+    create(join14(dir, "teams", `${team2}.yaml`), (0, import_yaml9.stringify)(migrateTeam(load(join14(from, "teams", `${team2}.yaml`)))));
   }
   registerOrg(action, dir);
   print(dir);
@@ -17180,7 +17589,7 @@ function session() {
 async function runTriage() {
   const { org: org2, budgets } = setting();
   const { report } = await assess(telemetry(org2), readWindow(flags.from, flags.to, budgets.max_window), budgets.scan_limit_gb, org2.timezone);
-  print((0, import_yaml7.stringify)(report, { lineWidth: 0 }).trimEnd());
+  print((0, import_yaml9.stringify)(report, { lineWidth: 0 }).trimEnd());
 }
 function setup() {
   if (flags.diagrams && !["yes", "no"].includes(flags.diagrams)) throw new UserError("--diagrams lleva yes o no");
@@ -17202,11 +17611,22 @@ function setup() {
   if (!flags.check) writeConfig({ ...config, ready, ...flags.diagrams ? { diagrams: flags.diagrams === "yes" ? "auto" : "manual" } : {} });
   process.exitCode = ready.length < uses.length || !config.team ? 1 : 0;
 }
+var stdin = () => readFileSync13(0, "utf8");
+function agentCheck(agent) {
+  const errors = checkReport(agent ?? "", stdin());
+  print(errors.length ? errors.map((e) => `ERROR ${e}`).join("\n") : "v\xE1lido");
+  process.exitCode = errors.length ? 1 : 0;
+}
+function hook(event) {
+  if (event !== "agent") throw new UserError("Usa hook agent");
+  const answer = agentHook(JSON.parse(stdin()));
+  if (answer) print(answer);
+}
 function cases([verb, ...rest]) {
   if (verb === "list") return listCases(rest);
   if (verb === "show") return showCase(rest[0]);
-  if (verb === "review") return review(rest);
-  return saveCase(process.argv.slice(3), () => readFileSync10(0, "utf8"));
+  if (verb === "review") return review2(rest);
+  return saveCase(process.argv.slice(3), stdin);
 }
 function postmortem([verb, ...rest]) {
   if (verb === "new") return newPostmortem(rest[0]);
@@ -17220,7 +17640,7 @@ function diagrams(mode) {
 }
 function get(path) {
   const value = path?.split(".").reduce((node, key) => node?.[key], loadOrg());
-  if (value !== void 0) print(typeof value === "object" ? (0, import_yaml7.stringify)(value).trimEnd() : String(value));
+  if (value !== void 0) print(typeof value === "object" ? (0, import_yaml9.stringify)(value).trimEnd() : String(value));
 }
 try {
   switch (command) {
@@ -17234,7 +17654,7 @@ try {
       await validate(action);
       break;
     case "context":
-      print((0, import_yaml7.stringify)({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", ...context(loadOrg(), loadTeam(), action) }, { lineWidth: 0 }).trimEnd());
+      print((0, import_yaml9.stringify)({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", ...context(loadOrg(), loadTeam(), action) }, { lineWidth: 0 }).trimEnd());
       break;
     case "triage":
       await runTriage();
@@ -17250,6 +17670,15 @@ try {
       break;
     case "case":
       print(cases(process.argv.slice(3)));
+      break;
+    case "diagnosis":
+      print(saveDiagnosis(process.argv.slice(3), stdin));
+      break;
+    case "agent-check":
+      agentCheck(action);
+      break;
+    case "hook":
+      hook(action);
       break;
     case "postmortem":
       print(postmortem(process.argv.slice(3)));

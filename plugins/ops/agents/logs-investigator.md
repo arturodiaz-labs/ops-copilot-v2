@@ -28,4 +28,7 @@ Servicio | firma | conteo ventana | conteo base | nueva/en alza | primera vez
 Muestras: <firma> → logger, excepción, línea clave del stacktrace, archivo propio y línea, traza
 Dependencias señaladas: <servicio> — <evidencia>
 Consultas: <n>, GB escaneados
+Revisión: completa | parcial | no disponible
+Confianza: alta | media | baja — <motivo, si no es alta>
+Faltó: <dato y por qué no se pudo medir> o nada
 ```

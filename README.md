@@ -220,14 +220,14 @@ El inicio de sesión en cada herramienta lo haces tú en el navegador. Al termin
 2. **Clasifica:** ataque, bug, mixto o no concluyente.
 3. **Encuentra el tipo de falla** y descarta la explicación que compite.
 4. **Compara** con casos que tu equipo ya revisó.
-5. **Entrega** el veredicto, la solución y el diagrama, y guarda el caso.
+5. **Valida** el diagnóstico con código, lo guarda y entrega el documento, la solución y el diagrama.
 
 ### Qué recibes
 
 | Parte | Para quién |
 |---|---|
-| **Veredicto técnico** | Ingeniería: origen, tipo de falla, evidencia con números, lo que se descartó y la cadena de impacto |
-| **Veredicto para negocio** | Producto, soporte y gerencia: qué pasó, a quién afectó y qué deben hacer los clientes, sin jerga |
+| **Diagnóstico** | Ingeniería: origen, tipo de falla, hechos con su fuente, lo que se descartó, lo que faltó y la cadena de impacto. Queda en `diagnostico.md` |
+| **Bloque para negocio** | Producto, soporte y gerencia: qué pasó, a quién afectó y qué deben hacer los clientes, sin jerga |
 | **Solución propuesta** | Mitigación inmediata, cambio definitivo, cómo revertirlo y cómo verificarlo |
 | **Conteo de afectados** | Un mínimo, si la telemetría identifica a las personas |
 | **Diagrama** | El problema en un vistazo, si está activado |
@@ -241,9 +241,13 @@ Ataque, código, despliegue, base de datos, caché, cola, contenedor, máquina v
 
 | Confianza | Qué significa | Qué hacer |
 |---|---|---|
-| Alta | El origen empezó antes, explica los efectos y lo demás se descartó | Actúa sobre la solución |
-| Media | La evidencia apunta ahí, pero falta un dato | Busca el dato que indica |
-| Baja | No alcanza para afirmar una causa | No apliques cambios. No propone solución |
+| Alta | Evidencia directa y consistente. Lo que falta no cambiaría la conclusión | Actúa sobre la solución |
+| Media | La evidencia apunta ahí, pero hay un vacío o una correlación indirecta | Busca el dato que indica |
+| Baja | Falta algo que podría cambiar la conclusión, o hay contradicciones | No apliques cambios. No propone solución |
+
+Si no es alta, el diagnóstico empieza por ahí: qué faltó, por qué, qué conclusión afecta y cómo conseguirlo.
+
+El código comprueba la forma y la coherencia: que cada hecho tenga fuente, que toda duda tenga motivo y que se reporte lo que falló. No prueba que la causa sea correcta: eso lo aprueba una persona. Si el formato no se logra corregir, el diagnóstico se guarda marcado como `no validado`.
 
 Si no encuentra ningún incidente en la ventana, responde corto y te dice qué dato ayudaría: la hora exacta, un cliente o una traza.
 
@@ -634,6 +638,8 @@ Cada diagnóstico guarda su carpeta:
 ```
 cases/2026-01-15-1030-pago-tarjeta/
   case.yaml                  estado, causa, origen, confianza y revisiones
+  diagnostico.md             el diagnóstico para leer
+  diagnostico.yaml           el mismo, con sus campos
   operations/                lo que se midió, enmascarado
   diagrama.html              si se generó
   diagrama-detallado.html    si se pidió
@@ -813,6 +819,14 @@ cd core && npm install && npm run check && npm test && npm run build
 
 - `npm run check:cases` compara el triage y la causa de cada caso con sus `checks`, sin conexión.
 - Sube siempre `plugins/ops/bin/cli.mjs` compilado.
+
+### Validar el repositorio de una empresa en su CI
+
+```bash
+node plugins/ops/bin/cli.mjs validate --dir <carpeta de la organización>
+```
+
+Revisa la organización, los equipos, los casos, los diagnósticos y los post-mortem. No necesita una organización activa ni conexión, y termina con error si algo no cumple. Los formatos están en `core/src/schemas/`.
 
 ### Agregar un patrón de ataque
 
