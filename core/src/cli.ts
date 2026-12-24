@@ -5,6 +5,7 @@ import { parseArgs } from "node:util";
 import { stringify } from "yaml";
 import { agentHook, checkReport, environments } from "./agents.ts";
 import { saveCase } from "./cases.ts";
+import { ensureAgents, inCodex, named, pendingAgents } from "./codex.ts";
 import { costCommand, costHook } from "./cost/report.ts";
 import { saveDiagnosis } from "./diagnosis.ts";
 import { ask, readWindow, setting } from "./ask.ts";
@@ -57,6 +58,7 @@ const usage = `uso:
   network learned | use <consulta> | candidates <caso> | learn <caso> --query <consulta> --interpretation <texto> [--limits <texto>] | forget <consulta>
   setup [--use bugs,attacks,network] [--check] [--skip-login] [--diagrams yes|no]
   models [<modelo de los agentes> | inherit]
+  agents [--check]   (instala los agentes en Codex)
   get <campo de la organización>
   modules
   migrate <org> --from <carpeta del plugin V1> [--dir <carpeta>]`;
@@ -66,7 +68,7 @@ const wrongFlag = (error: unknown) => (error as NodeJS.ErrnoException).code?.sta
 const fail = (error: unknown): void => {
   const command = process.argv[2];
   const hint = usage.split("\n").filter((l) => l.trimStart().startsWith(`${command} `)).join("\n");
-  process.stderr.write(wrongFlag(error) ? `Opción no válida en '${command}': ${(error as Error).message.split(".")[0]}${hint ? `. Uso:\n${hint}` : ""}\n` : `${(error as Error).message}\n`);
+  process.stderr.write(wrongFlag(error) ? `Opción no válida en '${command}': ${(error as Error).message.split(".")[0]}${hint ? `. Uso:\n${hint}` : ""}\n` : `${named((error as Error).message)}\n`);
 };
 const read = () => parseArgs({
   args: process.argv.slice(2, forwarded ? 3 : undefined),
@@ -96,7 +98,7 @@ try {
 const { values: flags, positionals } = parsed;
 const [command, action, name] = positionals;
 
-const print = (text: string): void => void process.stdout.write(`${text}\n`);
+const print = (text: string): void => void process.stdout.write(`${named(text)}\n`);
 
 function create(file: string, content: string): void {
   if (existsSync(file)) throw new UserError(`Ya existe ${file}`);
@@ -303,14 +305,17 @@ function agentCheck(agent?: string): void {
   process.exitCode = errors.length ? 1 : 0;
 }
 
-const guardToken = ({ tool_input }: { tool_input?: { command?: string } }) =>
-  [service, variable].some((name) => tool_input?.command?.includes(name))
-    ? JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "El token de red no se lee desde el agente. Usa las operaciones de network" } })
-    : "";
+const deny = (reason: string) => reason && JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } });
+type Shell = { model?: string; tool_input?: { command?: string } };
+
+const guardToken = ({ tool_input }: Shell) => deny([service, variable].some((name) => tool_input?.command?.includes(name)) ? "El token de red no se lee desde el agente. Usa las operaciones de network" : "");
+const guardCheck = ({ tool_input }: Shell) => deny(/cli\.mjs["']? hook check\b/.test(tool_input?.command ?? "") ? "Los bloqueos están activos" : "");
+const guardCommand = (event: Shell) => guardCheck(event) || guardToken(event) || guardModel(event);
 
 function hook(event?: string): void {
-  const run = { agent: agentHook, stop: costHook, secrets: guardToken, model: guardModel }[event ?? ""];
-  if (!run) throw new UserError("Usa hook agent, stop, secrets o model");
+  if (event === "check") return print("AVISO: los bloqueos no están activos. Aprueba los hooks de ops en /hooks");
+  const run = { agent: agentHook, stop: costHook, secrets: guardToken, model: guardModel, command: guardCommand }[event ?? ""];
+  if (!run) throw new UserError("Usa hook agent, stop, secrets, model, command o check");
   try {
     const answer = run(JSON.parse(stdin()));
     if (answer) print(answer);
@@ -342,10 +347,9 @@ function models(agent?: string): void {
   print(`modelo de los agentes: ${readConfig().agent_model ?? "el que trae cada agente"}\nmodelos permitidos: ${loadOrg().data_policy?.allowed_models?.join(", ") ?? "sin lista en data_policy.allowed_models: no se comprueba ninguno"}`);
 }
 
-const guardModel = ({ model, tool_input }: { model?: string; tool_input?: { command?: string } }) => {
+const guardModel = ({ model, tool_input }: Shell) => {
   if (!readConfig().org || !/cli\.mjs["']? (evidence|scan|telemetry|code|network|diagnosis|triage)\b/.test(tool_input?.command ?? "")) return "";
-  const reason = blockedModel(model ?? process.env.OPS_COPILOT_MODEL, loadOrg(), readConfig().team ? loadTeam() : undefined);
-  return reason && JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } });
+  return deny(blockedModel(model ?? process.env.OPS_COPILOT_MODEL, loadOrg(), readConfig().team ? loadTeam() : undefined));
 };
 
 function get(path?: string): void {
@@ -358,7 +362,7 @@ try {
     case "org": org(); break;
     case "team": team(); break;
     case "validate": await validate(action); break;
-    case "context": print(stringify({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", agent_model: readConfig().agent_model, ...(context(loadOrg(), loadTeam(), action) as object) }, { lineWidth: 0 }).trimEnd()); break;
+    case "context": print(stringify({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", agent_model: readConfig().agent_model, ...(inCodex() && pendingAgents().length ? { agents: "sin instalar o de otra versión: haz su trabajo en secuencia y sugiere ejecutar cli agents" } : {}), ...(context(loadOrg(), loadTeam(), action) as object) }, { lineWidth: 0 }).trimEnd()); break;
     case "triage": await runTriage(); break;
     case "evidence": print(await evidence(process.argv.slice(3))); break;
     case "scan": print(await scan(process.argv.slice(3))); break;
@@ -371,6 +375,7 @@ try {
     case "postmortem": print(postmortem(process.argv.slice(3))); break;
     case "diagrams": diagrams(action); break;
     case "models": models(action); break;
+    case "agents": ensureAgents(flags.check, print); break;
     case "telemetry": print(await ask(process.argv.slice(3))); break;
     case "code": print(await inspect(process.argv.slice(3))); break;
     case "setup": await setup(); break;

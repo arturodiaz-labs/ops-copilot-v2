@@ -1,0 +1,20 @@
+{
+  "name": "ops-copilot",
+  "interface": {
+    "displayName": "ops-copilot"
+  },
+  "plugins": [
+    {
+      "name": "ops",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ops"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

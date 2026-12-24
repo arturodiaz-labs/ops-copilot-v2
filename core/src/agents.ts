@@ -12,6 +12,8 @@ export const environments: Record<string, { economico?: string; alias?: string[]
 
 const plain = (text: string) => text.replace(/\*\*/g, "").replace(/^\s*[-#>]+\s*/, "").trim();
 
+const unprefixed = (agent: string) => agent.replace(/^ops-/, "");
+
 export function readReport(text: string, labels: string[]): Record<string, string> {
   const found: Record<string, string> = {};
   let current = "";
@@ -27,7 +29,7 @@ export function readReport(text: string, labels: string[]): Record<string, strin
 }
 
 export function checkReport(agent: string, text: string): string[] {
-  const own = agentContracts[agent];
+  const own = agentContracts[unprefixed(agent)];
   if (!own) throw new UserError(`No hay un contrato para '${agent}'. Agentes: ${Object.keys(agentContracts).join(", ")}`);
   const labels = [...own, ...commonLabels];
   const report = readReport(text, labels);
@@ -43,7 +45,7 @@ export function checkReport(agent: string, text: string): string[] {
 type Event = { agent_id?: string; agent_type?: string; hook_event_name?: string; last_assistant_message?: string; agent_transcript_path?: string; tool_input?: { message?: string } };
 
 export function agentHook(event: Event): string {
-  const agent = event.agent_type?.split(":").at(-1) ?? "";
+  const agent = unprefixed(event.agent_type?.split(":").at(-1) ?? "");
   const handed = event.tool_input?.message;
   const text = handed ?? event.last_assistant_message ?? "";
   if (!agentContracts[agent] || !event.agent_id || !text) return "";

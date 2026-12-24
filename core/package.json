@@ -7,7 +7,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "build": "esbuild src/cli.ts --bundle --platform=node --format=esm --target=node22 --outfile=../plugins/ops/bin/cli.mjs --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\"",
+    "build": "esbuild src/cli.ts --bundle --platform=node --format=esm --target=node22 --outfile=../plugins/ops/bin/cli.mjs --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\" && node scripts/build-providers.ts codex",
     "check": "tsc --noEmit",
     "check:cases": "node scripts/check-cases.ts",
     "test": "node --test test/*.test.ts",

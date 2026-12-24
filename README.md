@@ -140,6 +140,25 @@ claude plugin update ops@ops-copilot
 
 Reinicia Claude Code.
 
+### En Codex
+
+**En preparación:** un solo diagnóstico completo, con un caso ficticio. Falta probarlo con los hooks aprobados y con tus herramientas. No lo uses con datos reales sin permiso de seguridad y legal.
+
+```bash
+codex plugin marketplace add https://github.com/arturodiaz-labs/ops-copilot-v2.git
+```
+
+```bash
+codex plugin add ops@ops-copilot
+```
+
+1. Abre Codex y ejecuta `$ops:setup`. Los comandos se llaman igual, con `$ops:` en lugar de `/ops:`.
+2. Cuando Codex pida ejecutar `cli.mjs` fuera del sandbox, acéptalo. El sandbox no deja usar la red ni escribir en `~/.ops-copilot`, y sin eso no hay diagnóstico. El permiso vale solo para ese programa.
+3. Abre `/hooks` y aprueba los tres de `ops`. **Hasta entonces no se bloquea la lectura del token ni un modelo no permitido.** `cli hook check` dice si están activos.
+4. Abre una sesión nueva, para que cargue los agentes.
+
+- **Al actualizar:** ejecuta `codex plugin marketplace upgrade ops-copilot`, `codex plugin add ops@ops-copilot` y otra vez `$ops:setup`. Codex pide aprobar de nuevo los hooks en cada versión. Mientras los agentes sean de otra versión, su trabajo se hace en secuencia.
+
 ### Si ya tienes la versión 1
 
 Las dos usan el mismo nombre, así que no pueden estar instaladas a la vez. Quita la 1 y sigue los pasos de instalación:
@@ -847,6 +866,7 @@ plugins/ops/
   skills/                flow-diagnosis y team-context
   agents/                investigadores, solución, afectados y diagrama detallado
   hooks/                 anuncia la organización, valida a los agentes, comprueba el modelo y mide el costo
+  codex/, .codex-plugin/ empaque de Codex, generado
 ```
 
 ### Entornos y modelos
@@ -856,11 +876,13 @@ El núcleo es el mismo para todos: `cli.mjs`, instrucciones en Markdown y format
 | Entorno | Estado | Costo por diagnóstico |
 |---|---|---|
 | Claude Code | Probado con diagnósticos completos | Medido |
+| Codex | **En preparación:** un diagnóstico completo con un caso ficticio | No disponible |
 | Gemini CLI | Empaque generado y revisado con pruebas, **sin ejecutar todavía** | No disponible |
 
+- **Codex:** su empaque está en `plugins/ops/codex` y `plugins/ops/.codex-plugin`. Lo genera `npm run build` desde `commands/`, `skills/` y `agents/`: no lo edites a mano.
 - **Gemini CLI:** `cd core && npm run build:gemini` crea `dist/gemini`. Se instala con `gemini extensions install <esa carpeta>`.
 - **Sin agentes:** si el entorno no los tiene, el mismo flujo se hace en secuencia.
-- **Modelo de los agentes:** `logs-investigator` e `infra-investigator` usan el modelo económico del entorno, que está en `core/src/environments.json`: `haiku` en Claude Code. Los demás usan el de la conversación. En Gemini CLI todos usan el de la conversación, hasta que alguien pruebe uno económico.
+- **Modelo de los agentes:** `logs-investigator` e `infra-investigator` usan el modelo económico del entorno, que está en `core/src/environments.json`: `haiku` en Claude Code. Los demás usan el de la conversación. En Codex y en Gemini CLI todos usan el de la conversación, hasta que alguien pruebe uno económico.
 - **Cambiarlo:** `cli models <modelo>` pone el mismo a todos, y `cli models inherit` lo quita. Claude Code solo acepta un alias: `haiku`, `sonnet`, `opus` o `fable`.
 - **Modelos permitidos:** si `data_policy.allowed_models` tiene una lista, Claude Code bloquea las consultas desde otro modelo. Solo funciona en las versiones que informan el modelo a los hooks. Sin lista no se comprueba ninguno.
 

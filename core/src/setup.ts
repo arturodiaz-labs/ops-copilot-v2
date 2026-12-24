@@ -1,4 +1,5 @@
 import { execFileSync, type ExecFileOptions } from "node:child_process";
+import { inCodex } from "./codex.ts";
 
 export type Command = [string, ...string[]];
 type Tool = { command: string; brew: string; windows: Command; url: string };
@@ -78,14 +79,13 @@ export function connect(name: string, access: Access, config: Record<string, str
   return ok;
 }
 
-const drawer: { id: string; install: Command[] } = {
-  id: "diagram-design@diagram-design",
-  install: [["claude", "plugin", "marketplace", "add", "cathrynlavery/diagram-design"], ["claude", "plugin", "install", "diagram-design@diagram-design"]],
-};
+const drawer = "diagram-design@diagram-design";
 
-export function ensureDrawer(check: boolean, print: (text: string) => void, on: System = system): boolean {
-  const installed = () => on.read(["claude", "plugin", "list", "--json"]).includes(`"${drawer.id}"`);
-  const manual = drawer.install.map((c) => c.join(" ")).join(" y luego ");
+export function ensureDrawer(check: boolean, print: (text: string) => void, on: System = system, codex = inCodex()): boolean {
+  const host = codex ? "codex" : "claude";
+  const install: Command[] = [[host, "plugin", "marketplace", "add", "cathrynlavery/diagram-design"], [host, "plugin", codex ? "add" : "install", drawer]];
+  const installed = () => on.read([host, "plugin", "list", "--json"]).includes(`"${drawer}"`);
+  const manual = install.map((c) => c.join(" ")).join(" y luego ");
   print("== diagramas");
   if (installed()) {
     print("OK: el plugin ya está instalado");
@@ -96,7 +96,7 @@ export function ensureDrawer(check: boolean, print: (text: string) => void, on: 
     return false;
   }
   try {
-    for (const command of drawer.install) on.run(command);
+    for (const command of install) on.run(command);
   } catch {}
   const ok = installed();
   print(ok ? "OK: plugin instalado. Reinicia la sesión para usarlo" : `AVISO: no se pudo instalar el plugin de diagramas. El diagnóstico y el diagrama normal funcionan igual. Para instalarlo a mano: ${manual}`);

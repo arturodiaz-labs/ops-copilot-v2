@@ -9,6 +9,6 @@ Usa el caso de esta conversación, o elige uno con `case list`. Léelo con `case
 
 1. Extrae del caso: flujos afectados, firma que lo identifica en los logs, causa y acción.
 2. Prueba la firma con `node "${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs" telemetry log-matches --services <servicios> --filter <firma>` en la ventana del incidente y en la del día anterior. Debe encontrar los casos y casi nada el día normal.
-3. Muestra el bloque YAML propuesto y pide confirmación antes de escribir.
+3. Muestra el bloque YAML propuesto, con el id `$ARGUMENTS` si vino, y pide confirmación antes de escribir.
 4. Escribe en el archivo que da `node "${CLAUDE_PLUGIN_ROOT}/bin/cli.mjs" team path` y valida con `validate`.
 5. Recuerda que, para que el resto del equipo lo tenga, se sube con `org push`, con su confirmación. Si `org remote` dice que no hay repositorio, queda solo en esta máquina.

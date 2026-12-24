@@ -64,7 +64,7 @@ test("instala el plugin de diagramas solo si falta y no frena el setup si falla"
       done.push(command.join(" "));
       present = done.length === 2;
     } } as unknown as System;
-    return { done, lines, go: (check = false) => ensureDrawer(check, (text) => lines.push(text), on) };
+    return { done, lines, go: (check = false, codex = false) => ensureDrawer(check, (text) => lines.push(text), on, codex) };
   };
   const ready = place(true);
   assert.equal(ready.go(), true);
@@ -74,6 +74,9 @@ test("instala el plugin de diagramas solo si falta y no frena el setup si falla"
   assert.deepEqual(absent.done, []);
   assert.equal(absent.go(), true);
   assert.deepEqual(absent.done, ["claude plugin marketplace add cathrynlavery/diagram-design", "claude plugin install diagram-design@diagram-design"]);
+  const codex = place(false);
+  assert.equal(codex.go(false, true), true);
+  assert.deepEqual(codex.done, ["codex plugin marketplace add cathrynlavery/diagram-design", "codex plugin add diagram-design@diagram-design"]);
   const offline = place(false, false);
   assert.equal(offline.go(), false);
   assert.match(offline.lines[1], /^AVISO/);

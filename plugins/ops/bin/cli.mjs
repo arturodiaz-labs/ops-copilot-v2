@@ -14273,8 +14273,8 @@ var require_ajv = __commonJS({
 // src/cli.ts
 var import_yaml11 = __toESM(require_dist(), 1);
 import { execFileSync as execFileSync5 } from "node:child_process";
-import { existsSync as existsSync21, mkdirSync as mkdirSync15, mkdtempSync, renameSync, rmSync as rmSync7, writeFileSync as writeFileSync16, readFileSync as readFileSync22 } from "node:fs";
-import { join as join24, resolve as resolve3 } from "node:path";
+import { existsSync as existsSync22, mkdirSync as mkdirSync16, mkdtempSync, renameSync, rmSync as rmSync7, writeFileSync as writeFileSync17, readFileSync as readFileSync23 } from "node:fs";
+import { join as join25, resolve as resolve3 } from "node:path";
 import { parseArgs as parseArgs11 } from "node:util";
 
 // src/agents.ts
@@ -14285,6 +14285,7 @@ import { join as join2 } from "node:path";
 // src/environments.json
 var environments_default = {
   "claude-code": { economico: "haiku", alias: ["haiku", "sonnet", "opus", "fable"] },
+  codex: {},
   gemini: {}
 };
 
@@ -14351,6 +14352,7 @@ var commonLabels = agents_default.common;
 var economicAgents = agents_default.economico;
 var environments = environments_default;
 var plain = (text3) => text3.replace(/\*\*/g, "").replace(/^\s*[-#>]+\s*/, "").trim();
+var unprefixed = (agent) => agent.replace(/^ops-/, "");
 function readReport(text3, labels) {
   const found = {};
   let current = "";
@@ -14365,7 +14367,7 @@ function readReport(text3, labels) {
   return found;
 }
 function checkReport(agent, text3) {
-  const own = agentContracts[agent];
+  const own = agentContracts[unprefixed(agent)];
   if (!own) throw new UserError(`No hay un contrato para '${agent}'. Agentes: ${Object.keys(agentContracts).join(", ")}`);
   const labels = [...own, ...commonLabels];
   const report = readReport(text3, labels);
@@ -14378,7 +14380,7 @@ function checkReport(agent, text3) {
   return errors;
 }
 function agentHook(event) {
-  const agent = event.agent_type?.split(":").at(-1) ?? "";
+  const agent = unprefixed(event.agent_type?.split(":").at(-1) ?? "");
   const handed = event.tool_input?.message;
   const text3 = handed ?? event.last_assistant_message ?? "";
   if (!agentContracts[agent] || !event.agent_id || !text3) return "";
@@ -16938,10 +16940,34 @@ function saveCase(args, input) {
   return storeCase(values.evidence, { type: spec.type === "ataque" ? "ataque" : "bug", title: spec.title, origin: spec.origin, root_cause: spec.cause, confidence: spec.confidence }, spec.nodes.length ? { "diagrama.html": draw(spec) } : {});
 }
 
+// src/codex.ts
+import { existsSync as existsSync14, mkdirSync as mkdirSync10, readdirSync as readdirSync12, readFileSync as readFileSync15, writeFileSync as writeFileSync10 } from "node:fs";
+import { homedir as homedir2 } from "node:os";
+import { join as join17 } from "node:path";
+var plugin = join17(import.meta.dirname, "..");
+var installed = () => join17(process.env.CODEX_HOME ?? join17(homedir2(), ".codex"), "agents");
+var inCodex = () => (process.env.CODEX_THREAD_ID ?? process.env.PLUGIN_ROOT) !== void 0;
+var named = (text3) => inCodex() ? text3.replaceAll("/ops:", () => "$ops:") : text3;
+function pendingAgents(from = plugin, to = installed()) {
+  const own = join17(from, "codex", "agents");
+  return readdirSync12(own).map((file3) => ({ file: join17(to, file3), text: readFileSync15(join17(own, file3), "utf8").replaceAll("<ra\xEDz>", () => from) })).filter(({ file: file3, text: text3 }) => !existsSync14(file3) || readFileSync15(file3, "utf8") !== text3);
+}
+function ensureAgents(check3, print2, from = plugin, to = installed()) {
+  const pending = pendingAgents(from, to);
+  if (!pending.length) print2("OK: los agentes est\xE1n al d\xEDa");
+  else if (check3) print2(`FALTA instalar ${pending.length} agentes en ${to}`);
+  else {
+    mkdirSync10(to, { recursive: true });
+    for (const { file: file3, text: text3 } of pending) writeFileSync10(file3, text3);
+    print2(`OK: ${pending.length} agentes instalados en ${to}. Abre una sesi\xF3n nueva para usarlos`);
+  }
+  return !check3 || !pending.length;
+}
+
 // src/cost/report.ts
 var import_yaml4 = __toESM(require_dist(), 1);
-import { existsSync as existsSync15, mkdirSync as mkdirSync10, readdirSync as readdirSync12, readFileSync as readFileSync15, writeFileSync as writeFileSync10 } from "node:fs";
-import { join as join18 } from "node:path";
+import { existsSync as existsSync16, mkdirSync as mkdirSync11, readdirSync as readdirSync13, readFileSync as readFileSync16, writeFileSync as writeFileSync11 } from "node:fs";
+import { join as join19 } from "node:path";
 import { parseArgs as parseArgs3 } from "node:util";
 
 // src/template.ts
@@ -16995,11 +17021,11 @@ var prompt = (t) => t.input + t.cache_read + t.cache_write_5m + t.cache_write_1h
 var add = (all, t) => Object.fromEntries(Object.keys(none).map((k) => [k, all[k] + t[k]]));
 
 // src/cost/prices.ts
-import { existsSync as existsSync14 } from "node:fs";
-import { join as join17 } from "node:path";
-var pricesFiles = () => [join17(orgDir(), "prices.yaml"), join17(home, "prices.yaml")];
+import { existsSync as existsSync15 } from "node:fs";
+import { join as join18 } from "node:path";
+var pricesFiles = () => [join18(orgDir(), "prices.yaml"), join18(home, "prices.yaml")];
 function loadPrices() {
-  const file3 = pricesFiles().find((f) => existsSync14(f));
+  const file3 = pricesFiles().find((f) => existsSync15(f));
   if (!file3) return;
   const data = load(file3);
   const errors = check("prices", data);
@@ -17018,7 +17044,7 @@ function charge(use, prices) {
 
 // src/cost/report.ts
 var round = (value, digits = 4) => Number(value.toFixed(digits));
-var history = (org2 = readConfig().org) => join18(home, "history", org2);
+var history = (org2 = readConfig().org) => join19(home, "history", org2);
 function shares(uses2, by, prices) {
   return Object.entries(Object.groupBy(uses2, (u) => u[by])).map(([name2, own]) => {
     const amounts = own.map((u) => charge(u, prices));
@@ -17103,8 +17129,8 @@ function settle(event, own) {
       ...compute(reading, calls(event.session_id, reading.from, reading.open ? Date.now() : reading.to), prices),
       context_window_tokens: event.context_window?.context_window_size
     };
-    mkdirSync10(history(), { recursive: true, mode: 448 });
-    writeFileSync10(join18(history(), `${id}.json`), JSON.stringify(cost), { mode: 384 });
+    mkdirSync11(history(), { recursive: true, mode: 448 });
+    writeFileSync11(join19(history(), `${id}.json`), JSON.stringify(cost), { mode: 384 });
     if (cost.case) keep(cost);
     if (reading.open && !event.background_tasks?.some((t) => t.status === "running")) shown = line(cost);
   }
@@ -17115,8 +17141,8 @@ function keep(cost) {
   const saved = readCase(id);
   const { money, tokens, seconds, models: models2, environment } = cost;
   writeCase({ ...saved, cost: { ...money, tokens, seconds, models: models2.map((m) => m.name), environment } });
-  const file3 = join18(caseDir2(id), "diagnostico.md");
-  if (existsSync15(file3)) writeFileSync10(file3, `${readFileSync15(file3, "utf8").replace(/\n## Costo\n[\s\S]*$/, "").trimEnd()}
+  const file3 = join19(caseDir2(id), "diagnostico.md");
+  if (existsSync16(file3)) writeFileSync11(file3, `${readFileSync16(file3, "utf8").replace(/\n## Costo\n[\s\S]*$/, "").trimEnd()}
 
 ## Costo
 
@@ -17125,7 +17151,7 @@ ${line(cost)}
 }
 function records() {
   const dir = history();
-  return existsSync15(dir) ? readdirSync12(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync15(join18(dir, f), "utf8"))).sort((a, b) => a.at.localeCompare(b.at)) : [];
+  return existsSync16(dir) ? readdirSync13(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync16(join19(dir, f), "utf8"))).sort((a, b) => a.at.localeCompare(b.at)) : [];
 }
 var groups = {
   tipo: (c) => c.type,
@@ -17138,11 +17164,11 @@ function costCommand(args) {
   const option = { type: "string" };
   const { values, positionals: [verb = "last", name2] } = parseArgs3({ args, allowPositionals: true, options: { by: { type: "string", default: "tipo" }, from: option, to: option } });
   if (verb === "prices") {
-    const found = pricesFiles().find((f) => existsSync15(f));
+    const found = pricesFiles().find((f) => existsSync16(f));
     if (name2 !== "new") return found ? `${found}, versi\xF3n ${loadPrices().version}` : "no hay tabla de precios: el costo sale como no disponible. Cr\xE9ala con cost prices new";
     if (found) throw new UserError(`Ya existe ${found}`);
     const file3 = pricesFiles()[0];
-    writeFileSync10(file3, template(pricesSchema, {}));
+    writeFileSync11(file3, template(pricesSchema, {}));
     return file3;
   }
   const all = records();
@@ -17179,8 +17205,8 @@ ${(0, import_yaml4.stringify)(found, { lineWidth: 0 }).trimEnd()}`;
 
 // src/diagnosis.ts
 var import_yaml5 = __toESM(require_dist(), 1);
-import { existsSync as existsSync16, readFileSync as readFileSync16, rmSync as rmSync4, writeFileSync as writeFileSync11 } from "node:fs";
-import { join as join19 } from "node:path";
+import { existsSync as existsSync17, readFileSync as readFileSync17, rmSync as rmSync4, writeFileSync as writeFileSync12 } from "node:fs";
+import { join as join20 } from "node:path";
 import { parseArgs as parseArgs4 } from "node:util";
 var retries = 2;
 var attacked = (d) => d.type === "ataque" || d.type === "mixto";
@@ -17242,7 +17268,7 @@ function saveDiagnosis(args, input) {
   const { values } = parseArgs4({ args, options: { evidence: { type: "string" } } });
   if (!values.evidence) throw new UserError("Indica --evidence <id>");
   const dir = evidenceDir(values.evidence);
-  const meta = JSON.parse(readFileSync16(join19(dir, "meta.json"), "utf8"));
+  const meta = JSON.parse(readFileSync17(join20(dir, "meta.json"), "utf8"));
   const zone = loadOrg().timezone;
   const window2 = `${local(meta.from, zone)} a ${local(meta.to, zone)}`;
   const text3 = mask(input()).replace(/^```\w*\n|\n```\s*$/g, "");
@@ -17255,10 +17281,10 @@ function saveDiagnosis(args, input) {
   } catch (error) {
     errors = [`No es YAML v\xE1lido: ${error.message.split("\n")[0]}. Pon entre comillas los textos con dos puntos`];
   }
-  const tries = join19(dir, "intentos");
-  const used = existsSync16(tries) ? Number(readFileSync16(tries, "utf8")) : 0;
+  const tries = join20(dir, "intentos");
+  const used = existsSync17(tries) ? Number(readFileSync17(tries, "utf8")) : 0;
   if (errors.length && used < retries) {
-    writeFileSync11(tries, String(used + 1), { mode: 384 });
+    writeFileSync12(tries, String(used + 1), { mode: 384 });
     throw new UserError(`El diagn\xF3stico no es v\xE1lido. Corrige y repite el comando completo (quedan ${retries - used - 1 || "0"} correcciones; despu\xE9s se guarda sin validar):
 ${errors.map((e) => `- ${e}`).join("\n")}`);
   }
@@ -17356,8 +17382,8 @@ async function assess(source, window2, gb, zone) {
 // src/evidence.ts
 var import_yaml6 = __toESM(require_dist(), 1);
 import { randomBytes } from "node:crypto";
-import { existsSync as existsSync17, mkdirSync as mkdirSync11, readdirSync as readdirSync13, readFileSync as readFileSync17, rmSync as rmSync5, statSync as statSync4, writeFileSync as writeFileSync12 } from "node:fs";
-import { join as join20 } from "node:path";
+import { existsSync as existsSync18, mkdirSync as mkdirSync12, readdirSync as readdirSync14, readFileSync as readFileSync18, rmSync as rmSync5, statSync as statSync4, writeFileSync as writeFileSync13 } from "node:fs";
+import { join as join21 } from "node:path";
 import { parseArgs as parseArgs5 } from "node:util";
 
 // src/causes.ts
@@ -17654,19 +17680,19 @@ var digest = {
 };
 function show(id, section) {
   const dir = evidenceDir(id);
-  const file3 = join20(dir, `${section ? slug(section, "la secci\xF3n") : "resumen"}.txt`);
-  if (!existsSync17(file3)) throw new UserError(`Esa evidencia no tiene la secci\xF3n '${section}'. Tiene: ${sectionsOf(dir)}`);
-  return readFileSync17(file3, "utf8").trimEnd();
+  const file3 = join21(dir, `${section ? slug(section, "la secci\xF3n") : "resumen"}.txt`);
+  if (!existsSync18(file3)) throw new UserError(`Esa evidencia no tiene la secci\xF3n '${section}'. Tiene: ${sectionsOf(dir)}`);
+  return readFileSync18(file3, "utf8").trimEnd();
 }
 var seen = (past) => past.length ? [`## casos parecidos ya revisados. Son hip\xF3tesis: compru\xE9balas con los datos de esta ventana. wrong_before es una causa que se propuso y no era
 ${csv(past, Object.keys(past[0]))}`] : [];
 function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
   const id = `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace(/\D/g, "")}-${randomBytes(2).toString("hex")}`;
-  const dir = join20(root3, id);
-  mkdirSync11(dir, { recursive: true, mode: 448 });
-  const source = recorder(inner, join20(dir, "operations"));
-  for (const old of readdirSync13(root3).map((f) => join20(root3, f))) if (Date.now() - statSync4(old).mtimeMs > lifetime3) rmSync5(old, { recursive: true, force: true });
-  const save2 = (name2, text3) => writeFileSync12(join20(dir, `${name2}.txt`), `${text3}
+  const dir = join21(root3, id);
+  mkdirSync12(dir, { recursive: true, mode: 448 });
+  const source = recorder(inner, join21(dir, "operations"));
+  for (const old of readdirSync14(root3).map((f) => join21(root3, f))) if (Date.now() - statSync4(old).mtimeMs > lifetime3) rmSync5(old, { recursive: true, force: true });
+  const save2 = (name2, text3) => writeFileSync13(join21(dir, `${name2}.txt`), `${text3}
 `, { mode: 384 });
   const missing = [];
   const cost = { gb: 0 };
@@ -17691,7 +17717,7 @@ function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
   };
   const finish = (text3, marks, started) => {
     const meta = { ...window2, team: context2.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)], org: context2.org.org, session: session(), at: at3, kind, attack: marks.some((m) => m.startsWith("ataque @")), gaps };
-    writeFileSync12(join20(dir, "meta.json"), JSON.stringify(meta), { mode: 384 });
+    writeFileSync13(join21(dir, "meta.json"), JSON.stringify(meta), { mode: 384 });
     save2("resumen", text3);
     return text3;
   };
@@ -17702,7 +17728,7 @@ function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
   const border = async (seen2) => {
     const net = network(context2.org, { fresh: true });
     if (!net) return;
-    const found = await edge(process.env.OPS_COPILOT_CASE ? net : recordNetwork(net, join20(dir, "operations")), window2, shift(window2, 1), seen2);
+    const found = await edge(process.env.OPS_COPILOT_CASE ? net : recordNetwork(net, join21(dir, "operations")), window2, shift(window2, 1), seen2);
     gaps.push(...found.gaps);
     missing.push(...gapLines(found.gaps.filter((g) => !g.alternative && g.why !== "muestreo")).map((l) => `red, ${l}`));
     for (const [title, rows] of found.sections) save2(title.replace(/[^\p{L}]+/gu, "-"), csv(rows, Object.keys(rows[0])));
@@ -17771,8 +17797,8 @@ async function evidence(args) {
   const { org: org2, team: team2, budgets } = context2;
   const flow = values.flow ? team2.flows[values.flow] : void 0;
   if (values.flow && !flow) throw new UserError(`No existe el flujo '${values.flow}'. Flujos: ${Object.keys(team2.flows).join(", ")}`);
-  const named = [...flow?.hops ?? [], ...flow?.side_deps ?? [], ...values.services?.split(",").map((s) => s.trim()) ?? []].filter(Boolean);
-  if (!named.length) throw new UserError("Indica --flow o --services");
+  const named2 = [...flow?.hops ?? [], ...flow?.side_deps ?? [], ...values.services?.split(",").map((s) => s.trim()) ?? []].filter(Boolean);
+  if (!named2.length) throw new UserError("Indica --flow o --services");
   const window2 = readWindow(values.from, values.to, budgets.max_window);
   const zone = org2.timezone;
   const { id, dir, source, save: save2, missing, cost, take, finish, alike, border } = record(telemetry(org2), context2, window2, values.flow);
@@ -17786,13 +17812,13 @@ async function evidence(args) {
       missing.push(`triage: ${error.message}`);
       return void 0;
     }),
-    take("flow-services", { services: named[0] }, short)
+    take("flow-services", { services: named2[0] }, short)
   ]);
   if (judged) cost.gb += judged.scanned_gb;
   const suffix = org2.naming?.workload_suffix ?? "";
   const plain2 = (name2) => suffix && String(name2).endsWith(suffix) ? String(name2).slice(0, -suffix.length) : String(name2);
   const discovered = found.map((r) => plain2(r.service));
-  const services = [.../* @__PURE__ */ new Set([...named, ...discovered])].slice(0, 30).join(",");
+  const services = [.../* @__PURE__ */ new Set([...named2, ...discovered])].slice(0, 30).join(",");
   const names = ["timeline", "health", "outbound", "error-signatures", "failed-endpoints", "exceptions", "events", "resources", "cluster-changes", "deployments"];
   const quiet2 = ["pool-wait", "queues", "runtime", "network", "nodes"];
   const inward = ["routes", "clients"];
@@ -17812,7 +17838,7 @@ async function evidence(args) {
   }
   const providers = Object.fromEntries(await Promise.all(slowProviders(measured.get("outbound")).filter((r) => String(r.destination).includes(".")).slice(0, 3).map(async (r, i) => [`${r.service} ${r.destination}`, await take("outbound-timeline", { services: plain2(r.service), text: String(r.destination) }, before, `outbound-timeline-${i + 1}`)])));
   const started = onsets(measured.get("timeline"));
-  const spoken = language(target(named[0], team2, org2).stack);
+  const spoken = language(target(named2[0], team2, org2).stack);
   const candidates2 = causes({ ...Object.fromEntries(measured), traffic, dependencies: judged?.report.slow_dependencies ?? [], attacks: judged?.report.attacks ?? [], providers, onset: started[0] && String(started[0].since) }, spoken.failures);
   const sections2 = [
     ["qu\xE9 se degrad\xF3 primero", started],
@@ -17823,7 +17849,7 @@ async function evidence(args) {
   sections2.push(["muestra de cada error", samples.flatMap((rows2) => rows2.slice(0, 1)).map((r) => ({ service: r.service, trace: r.trace, content: String(r.content).slice(0, 700) }))]);
   const fresh = measured.get("error-signatures").filter((r) => r.state === "nueva" && number(r.total) >= 10).slice(0, 5);
   if (fresh.length && source.supports("affected")) {
-    const failing = measured.get("health").filter((r) => number(r.failed) >= 10).map((r) => plain2(r.service)).filter((s) => named.includes(s));
+    const failing = measured.get("health").filter((r) => number(r.failed) >= 10).map((r) => plain2(r.service)).filter((s) => named2.includes(s));
     const where = [.../* @__PURE__ */ new Set([...fresh.map((r) => plain2(r.service)), ...failing])].join(",");
     try {
       const { result, scanned_gb } = await measure(source, { org: org2, team: team2, budgets }, "affected", { services: where, text: fresh.map((r) => fragment(r.signature)).join(" || ") }, window2);
@@ -17872,7 +17898,7 @@ async function evidence(args) {
   const known2 = new Set(team2.services.map((s) => s.name));
   const strangers = discovered.filter((name2) => !known2.has(name2));
   if (strangers.length) sections2.push(["due\xF1o de servicios fuera del equipo", await take("owner", { services: strangers.join(",") })]);
-  const drift = { discovered_outside_flow: discovered.filter((name2) => !named.includes(name2)), hops_without_traffic: found.length ? (flow?.hops ?? []).filter((h) => !discovered.includes(h)) : void 0 };
+  const drift = { discovered_outside_flow: discovered.filter((name2) => !named2.includes(name2)), hops_without_traffic: found.length ? (flow?.hops ?? []).filter((h) => !discovered.includes(h)) : void 0 };
   const text3 = [
     `evidencia ${id} | ${local(window2.from, zone)} a ${local(window2.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
     `incidente medido: ${incident ? atEdge?.state === "contenido en el borde" ? "s\xED, en el borde. No lleg\xF3 a los servicios" : "s\xED" : edgeOnly(org2) ? "no en el borde. Los servicios no se midieron: este equipo solo tiene red" : judged ? "no. Ning\xFAn servicio se degrad\xF3 y ninguna regla encontr\xF3 una causa en esta ventana" : "no se sabe. El triage fall\xF3: no se puede descartar un ataque"}`,
@@ -17972,16 +17998,16 @@ function migrateTeam(v1) {
 
 // src/network/ask.ts
 import { execFileSync as execFileSync3 } from "node:child_process";
-import { mkdirSync as mkdirSync13, readFileSync as readFileSync19, existsSync as existsSync19, writeFileSync as writeFileSync14 } from "node:fs";
-import { join as join22 } from "node:path";
+import { mkdirSync as mkdirSync14, readFileSync as readFileSync20, existsSync as existsSync20, writeFileSync as writeFileSync15 } from "node:fs";
+import { join as join23 } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
 import { parseArgs as parseArgs7 } from "node:util";
 
 // src/network/learn.ts
 var import_yaml8 = __toESM(require_dist(), 1);
-import { existsSync as existsSync18, mkdirSync as mkdirSync12, readdirSync as readdirSync14, readFileSync as readFileSync18, rmSync as rmSync6, writeFileSync as writeFileSync13 } from "node:fs";
-import { join as join21 } from "node:path";
+import { existsSync as existsSync19, mkdirSync as mkdirSync13, readdirSync as readdirSync15, readFileSync as readFileSync19, rmSync as rmSync6, writeFileSync as writeFileSync14 } from "node:fs";
+import { join as join22 } from "node:path";
 
 // src/review.ts
 var import_yaml7 = __toESM(require_dist(), 1);
@@ -18035,9 +18061,9 @@ var showCase = (id) => (0, import_yaml7.stringify)(readCase(id), { lineWidth: 0 
 // src/network/learn.ts
 var candidatesFile = "consultas.yaml";
 var most = 30;
-var folder = () => join21(orgDir(), "network");
-var fileOf2 = (id) => join21(folder(), `${slug(id, "la consulta")}.yaml`);
-var read = (file3) => existsSync18(file3) ? (0, import_yaml8.parse)(readFileSync18(file3, "utf8")) : [];
+var folder = () => join22(orgDir(), "network");
+var fileOf2 = (id) => join22(folder(), `${slug(id, "la consulta")}.yaml`);
+var read = (file3) => existsSync19(file3) ? (0, import_yaml8.parse)(readFileSync19(file3, "utf8")) : [];
 var shape2 = (q) => JSON.stringify([q.dataset, Object.values(q.select).sort(), [...q.filters ?? []].sort()]);
 var sensitive = [
   [/\b\d{1,3}(\.\d{1,3}){2}\.(\d{1,3}|x)\b|\b(?:[0-9a-f]{1,4}:){3,}[0-9a-f:]*/i, "una IP"],
@@ -18053,12 +18079,12 @@ function clean(text3, what) {
   return text3.trim();
 }
 function propose(evidence2, name2, { purpose, dataset, select, where }, rows, failure) {
-  const file3 = join21(evidenceDir(evidence2), candidatesFile);
+  const file3 = join22(evidenceDir(evidence2), candidatesFile);
   const next = { id: slug(name2, "el nombre de la consulta"), purpose: mask(purpose), dataset, select, filters: Object.keys(where), rows, worked: !failure, ...failure ? { note: mask(failure).slice(0, 200) } : {} };
-  writeFileSync13(file3, (0, import_yaml8.stringify)([...read(file3).filter((c) => c.id !== next.id), next], { lineWidth: 0 }), { mode: 384 });
+  writeFileSync14(file3, (0, import_yaml8.stringify)([...read(file3).filter((c) => c.id !== next.id), next], { lineWidth: 0 }), { mode: 384 });
 }
 function learned() {
-  return existsSync18(folder()) ? readdirSync14(folder()).filter((f) => f.endsWith(".yaml")).sort().map((f) => (0, import_yaml8.parse)(readFileSync18(join21(folder(), f), "utf8"))) : [];
+  return existsSync19(folder()) ? readdirSync15(folder()).filter((f) => f.endsWith(".yaml")).sort().map((f) => (0, import_yaml8.parse)(readFileSync19(join22(folder(), f), "utf8"))) : [];
 }
 function getLearned(id) {
   const found = learned().find((q) => q.id === id);
@@ -18069,23 +18095,23 @@ var save = (q) => {
   const errors = check("network-query", q);
   if (errors.length) throw new UserError(`La consulta no cumple el formato:
 ${errors.map((e) => `- ${e}`).join("\n")}`);
-  mkdirSync12(folder(), { recursive: true });
-  writeFileSync13(fileOf2(q.id), (0, import_yaml8.stringify)(q, { lineWidth: 0 }));
+  mkdirSync13(folder(), { recursive: true });
+  writeFileSync14(fileOf2(q.id), (0, import_yaml8.stringify)(q, { lineWidth: 0 }));
 };
 function candidates(id) {
-  const all = read(join21(caseDir2(readCase(id).id), candidatesFile));
+  const all = read(join22(caseDir2(readCase(id).id), candidatesFile));
   return all.length ? (0, import_yaml8.stringify)(all, { lineWidth: 0 }).trimEnd() : "Ese caso no tiene consultas nuevas";
 }
 function learn(id, query, interpretation, limits2 = "sin l\xEDmites anotados") {
   const c = readCase(id);
   if (!["aprobado", "corregido"].includes(c.status ?? "")) throw new UserError(`El caso est\xE1 '${c.status ?? "sin revisar"}'. Primero una persona aprueba o corrige el diagn\xF3stico con case review`);
-  const found = read(join21(caseDir2(c.id), candidatesFile)).find((q) => q.id === query);
+  const found = read(join22(caseDir2(c.id), candidatesFile)).find((q) => q.id === query);
   if (!found) throw new UserError(`Ese caso no tiene la consulta '${query ?? ""}'. M\xEDralas con network candidates ${c.id}`);
   if (!found.worked) throw new UserError(`Esa consulta no funcion\xF3: ${found.note}. Queda en el caso como referencia`);
   if (!interpretation) throw new UserError("Indica --interpretation con c\xF3mo se lee su resultado");
   const by = reviewer(c.team);
   const same2 = learned().find((q) => shape2(q) === shape2(found));
-  if (!same2 && existsSync18(fileOf2(found.id))) throw new UserError(`Ya existe otra consulta con el nombre '${found.id}'`);
+  if (!same2 && existsSync19(fileOf2(found.id))) throw new UserError(`Ya existe otra consulta con el nombre '${found.id}'`);
   if (!same2 && learned().length >= most) throw new UserError(`Ya hay ${most} consultas aprendidas. Retira o une alguna antes con network forget, para no encarecer cada diagn\xF3stico`);
   const next = {
     schema_version: 1,
@@ -18117,8 +18143,8 @@ ${publish(orgDir(), ["network"], `retira la consulta de red ${found.id}`)}`;
 // src/network/ask.ts
 var tokenUrl = `https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=${encodeURIComponent(JSON.stringify([{ key: "account_analytics", type: "read" }]))}&accountId=${encodeURIComponent("*")}&zoneId=all&name=ops-copilot`;
 var params2 = ["host", "route", "ip", "client", "action", "ray", "by"];
-var stateFile = (org2) => join22(home, "network", `${org2}.json`);
-var readState = (org2) => existsSync19(stateFile(org2)) ? JSON.parse(readFileSync19(stateFile(org2), "utf8")) : {};
+var stateFile = (org2) => join23(home, "network", `${org2}.json`);
+var readState = (org2) => existsSync20(stateFile(org2)) ? JSON.parse(readFileSync20(stateFile(org2), "utf8")) : {};
 function configured() {
   const org2 = loadOrg();
   if (!org2.modules.network) throw new UserError("La organizaci\xF3n no tiene m\xF3dulo de red. Agrega modules.network en org.yaml con sus zonas, o sigue sin \xE9l");
@@ -18135,7 +18161,7 @@ function expiry(org2, now2 = Date.now()) {
   if (days < 0) return `el token de red venci\xF3 el ${date}: renu\xE9valo con network login`;
   if (days <= 14) return `el token de red vence el ${date}: renu\xE9valo con network login`;
 }
-var probe = (org2, token) => cloudflare(org2.modules.network.config, { token: () => token, dir: join22(home, "cache", `${org2.org}-red`) });
+var probe = (org2, token) => cloudflare(org2.modules.network.config, { token: () => token, dir: join23(home, "cache", `${org2.org}-red`) });
 async function hidden(question) {
   if (!process.stdin.isTTY) throw new UserError("El token se escribe en tu terminal, nunca en el chat. Abre una terminal, ejecuta t\xFA este mismo comando y pega el token ah\xED");
   process.stdout.write(question);
@@ -18232,7 +18258,7 @@ async function check2(print2) {
   const state = {};
   const lines2 = [];
   for (const [i, zone] of org2.modules.network.config.zones.entries()) {
-    const source = cloudflare({ zones: [{ ...zone, name: `zona-${i + 1}` }] }, { token: () => found.token, dir: join22(home, "cache", `${org2.org}-red-comprobar`) });
+    const source = cloudflare({ zones: [{ ...zone, name: `zona-${i + 1}` }] }, { token: () => found.token, dir: join23(home, "cache", `${org2.org}-red-comprobar`) });
     for (const operation of Object.keys(networkOperations)) {
       for (const extra of operation === "top" ? ["ip", "asn", "country", "host", "route", "client"].map((by) => ({ by })) : operation === "ray" ? [{ ray: "0000000000000000" }] : [{}]) {
         const { rows, gaps } = await source.run(operation, { ...window2, base: shift(window2, 1), ...extra });
@@ -18244,8 +18270,8 @@ async function check2(print2) {
       }
     }
   }
-  mkdirSync13(join22(home, "network"), { recursive: true, mode: 448 });
-  writeFileSync14(stateFile(org2.org), JSON.stringify(state, null, 1), { mode: 384 });
+  mkdirSync14(join23(home, "network"), { recursive: true, mode: 448 });
+  writeFileSync15(stateFile(org2.org), JSON.stringify(state, null, 1), { mode: 384 });
   print2("Reporte para compartir. No trae el token, IP, dominios ni nombres de zona.");
   for (const line2 of lines2) print2(line2);
 }
@@ -18431,11 +18457,11 @@ ${codeUsage}`);
 }
 
 // src/patterns.ts
-import { readFileSync as readFileSync20 } from "node:fs";
+import { readFileSync as readFileSync21 } from "node:fs";
 var file = new URL(import.meta.url.endsWith("/bin/cli.mjs") ? "../skills/flow-diagnosis/references/attack-patterns.md" : "../../plugins/ops/skills/flow-diagnosis/references/attack-patterns.md", import.meta.url);
 var fold = (text3) => text3.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").toLowerCase();
 function patterns(names) {
-  const sections2 = readFileSync20(file, "utf8").split(/^## /m).slice(1);
+  const sections2 = readFileSync21(file, "utf8").split(/^## /m).slice(1);
   const index = sections2.find((s) => s.startsWith("\xCDndice por se\xF1al"));
   const wanted = names.join(" ").split(",").map((n3) => fold(n3.trim())).filter(Boolean);
   if (!wanted.length) return `## ${index.trimEnd()}
@@ -18457,8 +18483,8 @@ ${chains.join("\n")}`] : []].join("\n\n");
 
 // src/postmortem.ts
 var import_yaml9 = __toESM(require_dist(), 1);
-import { existsSync as existsSync20, mkdirSync as mkdirSync14, readFileSync as readFileSync21, writeFileSync as writeFileSync15 } from "node:fs";
-import { join as join23 } from "node:path";
+import { existsSync as existsSync21, mkdirSync as mkdirSync15, readFileSync as readFileSync22, writeFileSync as writeFileSync16 } from "node:fs";
+import { join as join24 } from "node:path";
 import { parseArgs as parseArgs9 } from "node:util";
 var fields = Object.entries(postmortemSchema.properties);
 var options = Object.fromEntries(fields.flatMap(([key, { enum: values }]) => values ? [[key, values]] : []));
@@ -18467,7 +18493,7 @@ var recommended = fields.filter(([, f]) => f["x-recommended"]).map(([key]) => ke
 var times = ["started_at", "detected_at", "resolved_at"];
 var { all: sections, required: needed } = postmortemSchema["x-sections"];
 var empty = (value) => value === void 0 || value === null || value === "" || Array.isArray(value) && !value.length;
-var file2 = (id) => join23(caseDir2(id), "postmortem.md");
+var file2 = (id) => join24(caseDir2(id), "postmortem.md");
 var same = (a = "", b = "") => a.trim().toLowerCase() === b.trim().toLowerCase();
 function template2(id, c) {
   const row = (key, value, note3) => `${key}:${empty(value) ? "" : ` ${typeof value === "string" ? JSON.stringify(value) : value}`}${note3 ? `  # ${note3}` : ""}`;
@@ -18538,25 +18564,25 @@ function settle2(marks, origin) {
 }
 function newPostmortem(id) {
   const path = file2(slug(id, "el caso"));
-  if (existsSync20(path)) throw new UserError(`Ya existe ${path}`);
-  const c = existsSync20(join23(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
-  mkdirSync14(caseDir2(id), { recursive: true });
-  writeFileSync15(path, template2(id, c));
+  if (existsSync21(path)) throw new UserError(`Ya existe ${path}`);
+  const c = existsSync21(join24(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
+  mkdirSync15(caseDir2(id), { recursive: true });
+  writeFileSync16(path, template2(id, c));
   return `post-mortem: ${path}`;
 }
 function loadPostmortem(args) {
   const { values, positionals: positionals2 } = parseArgs9({ args, allowPositionals: true, options: { check: { type: "boolean", default: false } } });
   const [source] = positionals2;
   if (!source) throw new UserError("Indica el caso o el archivo del post-mortem");
-  const path = /^[a-z0-9][a-z0-9-]*$/.test(source) && existsSync20(file2(source)) ? file2(source) : source;
-  if (!path.endsWith(".md") || !existsSync20(path)) throw new UserError(`No existe el post-mortem '${source}'. Solo se acepta Markdown (.md)`);
-  const raw = readFileSync21(path, "utf8");
+  const path = /^[a-z0-9][a-z0-9-]*$/.test(source) && existsSync21(file2(source)) ? file2(source) : source;
+  if (!path.endsWith(".md") || !existsSync21(path)) throw new UserError(`No existe el post-mortem '${source}'. Solo se acepta Markdown (.md)`);
+  const raw = readFileSync22(path, "utf8");
   const text3 = mask(raw);
   const { header, body: body2, missing, warnings } = readPostmortem(text3);
   const notes = [...warnings.length ? [`vac\xEDos, no obligatorios: ${warnings.join(", ")}`] : [], ...text3 === raw ? [] : ["se ocultaron datos personales o credenciales del texto"]];
   if (missing.length) throw new UserError(`Falta completar: ${missing.join(", ")}`);
   const id = slug(String(header.id), "el id del post-mortem");
-  const before = existsSync20(join23(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
+  const before = existsSync21(join24(caseDir2(id), "case.yaml")) ? readCase(id) : void 0;
   if (before && !before.status) throw new UserError(`'${id}' no es un caso de un incidente`);
   const diagnosed = before?.evidence || before?.proposed || before && !before.closed;
   if (diagnosed && header.diagnosis_was === "sin-diagnostico") throw new UserError("Ese caso s\xED tiene un diagn\xF3stico: indica en diagnosis_was si fue correcto, parcial o incorrecto");
@@ -18574,8 +18600,8 @@ function loadPostmortem(args) {
   const summary = [...compared, ...settled3.note ? [settled3.note] : [], ...alerts, ...notes];
   if (values.check) return [`post-mortem v\xE1lido: ${id}`, ...summary, `quedar\xEDa: ${status3}. No se guard\xF3 nada`].join("\n");
   const by = reviewer(field2("team"));
-  mkdirSync14(caseDir2(id), { recursive: true });
-  writeFileSync15(file2(id), text3);
+  mkdirSync15(caseDir2(id), { recursive: true });
+  writeFileSync16(file2(id), text3);
   writeCase({
     schema_version: 1,
     ...before,
@@ -18721,7 +18747,7 @@ var system = {
   }
 };
 function connect(name2, access2, config, { check: check3, skipLogin }, print2, on = system) {
-  const installed = (command2) => on.works([on.windows ? "where" : "which", command2]);
+  const installed2 = (command2) => on.works([on.windows ? "where" : "which", command2]);
   const attempt4 = (action2) => {
     try {
       action2();
@@ -18731,15 +18757,15 @@ function connect(name2, access2, config, { check: check3, skipLogin }, print2, o
     }
   };
   print2(`== ${name2}`);
-  const missing = access2.tools.filter((t) => !installed(t.command));
+  const missing = access2.tools.filter((t) => !installed2(t.command));
   for (const tool of missing) {
     const command2 = on.windows ? tool.windows : ["brew", "install", tool.brew];
-    if (!installed(command2[0])) print2(`FALTA ${tool.command}: inst\xE1lalo a mano desde ${tool.url}`);
+    if (!installed2(command2[0])) print2(`FALTA ${tool.command}: inst\xE1lalo a mano desde ${tool.url}`);
     else if (check3) print2(`FALTA ${tool.command}: el setup lo instala con: ${command2.join(" ")}`);
     else if (!attempt4(() => on.install(command2))) print2(`ERROR: no se pudo instalar ${tool.command}. Inst\xE1lalo a mano desde ${tool.url}`);
-    else if (!installed(tool.command)) print2(`FALTA ${tool.command}: qued\xF3 instalado, pero esta terminal no lo ve. Rein\xEDciala y repite el setup`);
+    else if (!installed2(tool.command)) print2(`FALTA ${tool.command}: qued\xF3 instalado, pero esta terminal no lo ve. Rein\xEDciala y repite el setup`);
   }
-  if (missing.some((t) => check3 || !installed(t.command))) return false;
+  if (missing.some((t) => check3 || !installed2(t.command))) return false;
   const login2 = access2.login(config);
   if (!on.works(access2.ready(config))) {
     if (check3 || skipLogin) {
@@ -18757,15 +18783,14 @@ function connect(name2, access2, config, { check: check3, skipLogin }, print2, o
   print2(ok ? "OK: responde" : "ERROR: no responde despu\xE9s de iniciar sesi\xF3n");
   return ok;
 }
-var drawer = {
-  id: "diagram-design@diagram-design",
-  install: [["claude", "plugin", "marketplace", "add", "cathrynlavery/diagram-design"], ["claude", "plugin", "install", "diagram-design@diagram-design"]]
-};
-function ensureDrawer(check3, print2, on = system) {
-  const installed = () => on.read(["claude", "plugin", "list", "--json"]).includes(`"${drawer.id}"`);
-  const manual = drawer.install.map((c) => c.join(" ")).join(" y luego ");
+var drawer = "diagram-design@diagram-design";
+function ensureDrawer(check3, print2, on = system, codex = inCodex()) {
+  const host = codex ? "codex" : "claude";
+  const install = [[host, "plugin", "marketplace", "add", "cathrynlavery/diagram-design"], [host, "plugin", codex ? "add" : "install", drawer]];
+  const installed2 = () => on.read([host, "plugin", "list", "--json"]).includes(`"${drawer}"`);
+  const manual = install.map((c) => c.join(" ")).join(" y luego ");
   print2("== diagramas");
-  if (installed()) {
+  if (installed2()) {
     print2("OK: el plugin ya est\xE1 instalado");
     return true;
   }
@@ -18774,10 +18799,10 @@ function ensureDrawer(check3, print2, on = system) {
     return false;
   }
   try {
-    for (const command2 of drawer.install) on.run(command2);
+    for (const command2 of install) on.run(command2);
   } catch {
   }
-  const ok = installed();
+  const ok = installed2();
   print2(ok ? "OK: plugin instalado. Reinicia la sesi\xF3n para usarlo" : `AVISO: no se pudo instalar el plugin de diagramas. El diagn\xF3stico y el diagrama normal funcionan igual. Para instalarlo a mano: ${manual}`);
   return ok;
 }
@@ -18812,6 +18837,7 @@ var usage = `uso:
   network learned | use <consulta> | candidates <caso> | learn <caso> --query <consulta> --interpretation <texto> [--limits <texto>] | forget <consulta>
   setup [--use bugs,attacks,network] [--check] [--skip-login] [--diagrams yes|no]
   models [<modelo de los agentes> | inherit]
+  agents [--check]   (instala los agentes en Codex)
   get <campo de la organizaci\xF3n>
   modules
   migrate <org> --from <carpeta del plugin V1> [--dir <carpeta>]`;
@@ -18822,7 +18848,7 @@ var fail = (error) => {
   const hint = usage.split("\n").filter((l) => l.trimStart().startsWith(`${command2} `)).join("\n");
   process.stderr.write(wrongFlag(error) ? `Opci\xF3n no v\xE1lida en '${command2}': ${error.message.split(".")[0]}${hint ? `. Uso:
 ${hint}` : ""}
-` : `${error.message}
+` : `${named(error.message)}
 `);
 };
 var read2 = () => parseArgs11({
@@ -18852,12 +18878,12 @@ try {
 }
 var { values: flags, positionals } = parsed;
 var [command, action, name] = positionals;
-var print = (text3) => void process.stdout.write(`${text3}
+var print = (text3) => void process.stdout.write(`${named(text3)}
 `);
 function create(file3, content) {
-  if (existsSync21(file3)) throw new UserError(`Ya existe ${file3}`);
-  mkdirSync15(join24(file3, ".."), { recursive: true });
-  writeFileSync16(file3, content);
+  if (existsSync22(file3)) throw new UserError(`Ya existe ${file3}`);
+  mkdirSync16(join25(file3, ".."), { recursive: true });
+  writeFileSync17(file3, content);
 }
 function pick(kind, module) {
   const options2 = Object.keys(moduleSchemas[kind]);
@@ -18865,22 +18891,22 @@ function pick(kind, module) {
   return module;
 }
 function newOrgDir(org2) {
-  return resolve3(flags.dir ?? join24(home, "orgs", org2));
+  return resolve3(flags.dir ?? join25(home, "orgs", org2));
 }
 function addOrg(source) {
   if (!source) throw new UserError("Indica la carpeta o la url de git de la organizaci\xF3n");
-  if (existsSync21(source)) {
-    registerOrg(slug(load(join24(source, "org.yaml")).org, "el campo org de org.yaml"), source);
+  if (existsSync22(source)) {
+    registerOrg(slug(load(join25(source, "org.yaml")).org, "el campo org de org.yaml"), source);
     return;
   }
-  const orgs = join24(home, "orgs");
-  mkdirSync15(orgs, { recursive: true });
-  const temp = mkdtempSync(join24(orgs, ".nueva-"));
+  const orgs = join25(home, "orgs");
+  mkdirSync16(orgs, { recursive: true });
+  const temp = mkdtempSync(join25(orgs, ".nueva-"));
   try {
     execFileSync5("git", ["clone", "--quiet", "--", source, temp], { stdio: "inherit" });
-    const org2 = slug(load(join24(temp, "org.yaml")).org, "el campo org de org.yaml");
-    const dir = join24(orgs, org2);
-    if (existsSync21(dir)) throw new UserError(`Ya existe ${dir}`);
+    const org2 = slug(load(join25(temp, "org.yaml")).org, "el campo org de org.yaml");
+    const dir = join25(orgs, org2);
+    if (existsSync22(dir)) throw new UserError(`Ya existe ${dir}`);
     renameSync(temp, dir);
     registerOrg(org2, dir);
   } finally {
@@ -18924,9 +18950,9 @@ function org() {
       const picks = flags.network ? { network: pick("network", flags.network) } : {};
       if (flags.telemetry || !flags.network) picks.telemetry = pick("telemetry", flags.telemetry);
       if (flags.code) picks.code = pick("code", flags.code);
-      create(join24(dir, "org.yaml"), template(orgSchema, { org: name }, picks));
+      create(join25(dir, "org.yaml"), template(orgSchema, { org: name }, picks));
       registerOrg(name, dir);
-      return print(join24(dir, "org.yaml"));
+      return print(join25(dir, "org.yaml"));
     }
     default:
       throw new UserError(usage);
@@ -18944,7 +18970,7 @@ function team() {
       writeConfig({ ...readConfig(), team: name });
       return print(`equipo activo: ${name}`);
     case "new": {
-      const file3 = join24(orgDir(), "teams", `${slug(name, "el equipo")}.yaml`);
+      const file3 = join25(orgDir(), "teams", `${slug(name, "el equipo")}.yaml`);
       create(file3, template(teamSchema, { team: name }));
       writeConfig({ ...readConfig(), team: name });
       return print(file3);
@@ -18994,9 +19020,9 @@ function migrate() {
   const from = flags.from;
   if (!from) throw new UserError("Indica --from con la carpeta del plugin V1");
   const dir = newOrgDir(slug(action, "la organizaci\xF3n"));
-  create(join24(dir, "org.yaml"), (0, import_yaml11.stringify)(migrateOrg(load(join24(from, "config", "org.yaml")), action)));
+  create(join25(dir, "org.yaml"), (0, import_yaml11.stringify)(migrateOrg(load(join25(from, "config", "org.yaml")), action)));
   for (const team2 of teamNames(from).filter((t) => t !== "_template")) {
-    create(join24(dir, "teams", `${team2}.yaml`), (0, import_yaml11.stringify)(migrateTeam(load(join24(from, "teams", `${team2}.yaml`)))));
+    create(join25(dir, "teams", `${team2}.yaml`), (0, import_yaml11.stringify)(migrateTeam(load(join25(from, "teams", `${team2}.yaml`)))));
   }
   registerOrg(action, dir);
   print(dir);
@@ -19044,16 +19070,20 @@ FALTA: ${error.message}`);
   if (!flags.check) writeConfig({ ...config, ready, ...flags.diagrams ? { diagrams: flags.diagrams === "yes" ? "auto" : "manual" } : {} });
   process.exitCode = ready.length < uses2.length || !config.team ? 1 : 0;
 }
-var stdin = () => readFileSync22(0, "utf8");
+var stdin = () => readFileSync23(0, "utf8");
 function agentCheck(agent) {
   const errors = checkReport(agent ?? "", stdin());
   print(errors.length ? errors.map((e) => `ERROR ${e}`).join("\n") : "v\xE1lido");
   process.exitCode = errors.length ? 1 : 0;
 }
-var guardToken = ({ tool_input }) => [service, variable].some((name2) => tool_input?.command?.includes(name2)) ? JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "El token de red no se lee desde el agente. Usa las operaciones de network" } }) : "";
+var deny = (reason) => reason && JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } });
+var guardToken = ({ tool_input }) => deny([service, variable].some((name2) => tool_input?.command?.includes(name2)) ? "El token de red no se lee desde el agente. Usa las operaciones de network" : "");
+var guardCheck = ({ tool_input }) => deny(/cli\.mjs["']? hook check\b/.test(tool_input?.command ?? "") ? "Los bloqueos est\xE1n activos" : "");
+var guardCommand = (event) => guardCheck(event) || guardToken(event) || guardModel(event);
 function hook(event) {
-  const run = { agent: agentHook, stop: costHook, secrets: guardToken, model: guardModel }[event ?? ""];
-  if (!run) throw new UserError("Usa hook agent, stop, secrets o model");
+  if (event === "check") return print("AVISO: los bloqueos no est\xE1n activos. Aprueba los hooks de ops en /hooks");
+  const run = { agent: agentHook, stop: costHook, secrets: guardToken, model: guardModel, command: guardCommand }[event ?? ""];
+  if (!run) throw new UserError("Usa hook agent, stop, secrets, model, command o check");
   try {
     const answer = run(JSON.parse(stdin()));
     if (answer) print(answer);
@@ -19084,8 +19114,7 @@ modelos permitidos: ${loadOrg().data_policy?.allowed_models?.join(", ") ?? "sin 
 }
 var guardModel = ({ model, tool_input }) => {
   if (!readConfig().org || !/cli\.mjs["']? (evidence|scan|telemetry|code|network|diagnosis|triage)\b/.test(tool_input?.command ?? "")) return "";
-  const reason = blockedModel(model ?? process.env.OPS_COPILOT_MODEL, loadOrg(), readConfig().team ? loadTeam() : void 0);
-  return reason && JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } });
+  return deny(blockedModel(model ?? process.env.OPS_COPILOT_MODEL, loadOrg(), readConfig().team ? loadTeam() : void 0));
 };
 function get(path) {
   const value = path?.split(".").reduce((node, key) => node?.[key], loadOrg());
@@ -19103,7 +19132,7 @@ try {
       await validate(action);
       break;
     case "context":
-      print((0, import_yaml11.stringify)({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", agent_model: readConfig().agent_model, ...context(loadOrg(), loadTeam(), action) }, { lineWidth: 0 }).trimEnd());
+      print((0, import_yaml11.stringify)({ ready_for: readConfig().ready, diagrams: readConfig().diagrams ?? "auto", agent_model: readConfig().agent_model, ...inCodex() && pendingAgents().length ? { agents: "sin instalar o de otra versi\xF3n: haz su trabajo en secuencia y sugiere ejecutar cli agents" } : {}, ...context(loadOrg(), loadTeam(), action) }, { lineWidth: 0 }).trimEnd());
       break;
     case "triage":
       await runTriage();
@@ -19140,6 +19169,9 @@ try {
       break;
     case "models":
       models(action);
+      break;
+    case "agents":
+      ensureAgents(flags.check, print);
       break;
     case "telemetry":
       print(await ask(process.argv.slice(3)));

@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { parse } from "yaml";
+import { parse, stringify } from "yaml";
 import { buildProvider, toolsFor } from "../scripts/build-providers.ts";
 import { providers } from "../scripts/providers.ts";
-import { economicAgents, environments } from "../src/agents.ts";
+import { agentHook, economicAgents, environments } from "../src/agents.ts";
+import { ensureAgents, pendingAgents } from "../src/codex.ts";
 import { blockedModel, type Org } from "../src/manifest.ts";
 import { fictitious, span } from "./fictitious.ts";
 
@@ -61,6 +62,7 @@ test("cada proveedor tiene su empaque, con la versión del plugin", () => {
   for (const [name, provider] of Object.entries(providers)) {
     const [manifest] = provider.files({ version, description: "" });
     assert.equal(JSON.parse(manifest.text).version, version, name);
+    assert.ok(provider.home && provider.owns.length, name);
     assert.throws(() => toolsFor(name, "agente", "Bash, Nueva"), /no tiene equivalente para la herramienta Nueva/);
   }
 });
@@ -78,6 +80,65 @@ test("el empaque de Gemini CLI trae lo mismo, sin restos de otro entorno", () =>
     const front = parse(/^---\n([\s\S]*?)\n---/.exec(readFileSync(join(out, "agents", file), "utf8"))![1]);
     assert.ok(front.name && front.description && front.tools.includes("run_shell_command"), file);
   }
+});
+
+const listed = (dir: string) => (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\.\w+$/.test(f)).sort();
+
+test("el empaque de Codex está al día y trae todos los comandos, skills, agentes y bloqueos", () => {
+  const out = buildProvider("codex", mkdtempSync(join(tmpdir(), "codex-")));
+  for (const dir of ["codex", ".codex-plugin"]) {
+    assert.deepEqual(listed(join(plugin, dir)), listed(join(out, dir)), "ejecuta npm run build");
+    for (const file of listed(join(out, dir))) assert.equal(readFileSync(join(plugin, dir, file), "utf8"), readFileSync(join(out, dir, file), "utf8"), `${file}: ejecuta npm run build`);
+  }
+  const base = (dir: string) => readdirSync(join(plugin, dir)).map((f) => f.replace(/\.\w+$/, ""));
+  assert.deepEqual(readdirSync(join(out, "codex", "skills")).sort(), [...base("commands"), ...base("skills")].sort());
+  assert.deepEqual(readdirSync(join(out, "codex", "agents")).sort(), base("agents").map((name) => `ops-${name}.toml`).sort());
+  for (const name of base("commands")) assert.match(readFileSync(join(plugin, "commands", `${name}.md`), "utf8"), /\$ARGUMENTS/, `${name}: sin $ARGUMENTS, Codex crea una skill duplicada`);
+  for (const name of base("commands")) assert.equal(parse(readFileSync(join(out, "codex", "skills", name, "agents", "openai.yaml"), "utf8")).policy.allow_implicit_invocation, false, name);
+  for (const file of listed(join(out, "codex")).filter((f) => /\.(md|toml)$/.test(f))) {
+    const text = readFileSync(join(out, "codex", file), "utf8");
+    assert.doesNotMatch(text, /CLAUDE_PLUGIN_ROOT|\$ARGUMENTS|\/ops:|claude plugin/, file);
+    if (file.endsWith(".toml")) assert.equal(text.split("'''").length, 3, file);
+  }
+  assert.match(readFileSync(join(out, "codex", "skills", "setup", "SKILL.md"), "utf8"), /\n12\. \*\*Codex:\*\*[^\n]*hook check[^\n]*\n13\. Resume/);
+  const { hooks } = JSON.parse(readFileSync(join(out, "codex", "hooks", "hooks.json"), "utf8"));
+  assert.match(hooks.PreToolUse[0].hooks[0].command, /hook command$/);
+  assert.match(hooks.SubagentStop[0].hooks[0].command, /hook agent$/);
+});
+
+test("en Codex un solo hook bloquea el token y el modelo no permitido", () => {
+  const home = mkdtempSync(join(tmpdir(), "codex-hook-"));
+  fictitious(home);
+  const file = join(home, "orgs", "ficticia", "org.yaml");
+  writeFileSync(file, stringify({ ...parse(readFileSync(file, "utf8")), data_policy: { allowed_models: ["modelo-a"] } }));
+  const asked = (command: string, model = "modelo-a") => cli(home, ["hook", "command"], {}, JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", model, tool_input: { command } })).stdout;
+  assert.match(asked("echo $CLOUDFLARE_API_TOKEN"), /"deny"[\s\S]*token de red/);
+  assert.match(asked('node "/x/bin/cli.mjs" evidence --flow pago', "modelo-b"), /"deny"[\s\S]*no permite/);
+  assert.match(asked('node "/x/bin/cli.mjs" hook check'), /"deny"[\s\S]*activos/);
+  assert.equal(asked('node "/x/bin/cli.mjs" evidence --flow pago'), "");
+  assert.equal(asked("ls", "modelo-b"), "");
+  assert.match(cli(home, ["hook", "check"]).stdout, /no están activos/);
+});
+
+test("los agentes de Codex se instalan con la ruta del plugin, y el contexto avisa si faltan", () => {
+  const to = join(mkdtempSync(join(tmpdir(), "codex-agentes-")), "agents");
+  const lines: string[] = [];
+  const total = readdirSync(join(plugin, "agents")).length;
+  assert.equal(ensureAgents(true, (text) => lines.push(text), plugin, to), false);
+  assert.equal(existsSync(to), false);
+  assert.equal(ensureAgents(false, (text) => lines.push(text), plugin, to), true);
+  assert.equal(readdirSync(to).length, total);
+  assert.ok(readFileSync(join(to, "ops-logs-investigator.toml"), "utf8").includes(`node "${plugin}/bin/cli.mjs"`));
+  assert.deepEqual(pendingAgents(plugin, to), []);
+  writeFileSync(join(to, "ops-logs-investigator.toml"), "otra versión");
+  assert.equal(pendingAgents(plugin, to).length, 1);
+  const home = mkdtempSync(join(tmpdir(), "codex-contexto-"));
+  fictitious(home);
+  const context = (agents: string) => spawnSync(process.execPath, [join(plugin, "bin", "cli.mjs"), "context", "pago"], { encoding: "utf8", env: { ...process.env, OPS_COPILOT_HOME: home, CODEX_THREAD_ID: "prueba", CODEX_HOME: agents } }).stdout;
+  assert.match(context(join(to, "..")), /^agents: "sin instalar o de otra versión/m);
+  ensureAgents(false, () => {}, plugin, to);
+  assert.doesNotMatch(context(join(to, "..")), /^agents:/m);
+  assert.match(agentHook({ agent_id: `prueba-${process.pid}`, agent_type: "ops-logs-investigator", last_assistant_message: "sin formato" }), /"block"/);
 });
 
 test("el modelo de los agentes se configura y llega al contexto", () => {
