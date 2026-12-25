@@ -9,14 +9,15 @@ Si recibes un `id` de evidencia, empieza con `node "<raíz>/bin/cli.mjs" evidenc
 
 Pasos:
 1. **Estado:** `timeline` con `--client` en los últimos 15 minutos. Di si sigue activo, con la hora del último request. Si paró, busca la causa: réplicas en 0, bloqueo o pausa.
-2. **Inicio:** amplía la ventana hacia atrás, por tramos de hasta `max_window`, hasta encontrar un tramo sin actividad o llegar a 72 horas. Si llegas al tope, dilo.
+2. **Inicio:** amplía la ventana hacia atrás, por tramos de hasta `max_window`, hasta encontrar un tramo sin actividad o llegar a 72 horas. Si llegas al tope, dilo. Busca también el mismo patrón con otro cliente: `probing` con `--services`, por tramos de 1 hora, en las horas previas.
 3. **Alcance:** `trail` busca al cliente en todos los servicios, sean o no del equipo. Para el volumen exacto de cada endpoint usa `volume`. Incluye backoffice, login y OTP.
 4. **Exposición:** respuestas 200 por ruta y qué campos entrega cada una, según los logs. Si los logs no lo muestran, indica qué ruta debe revisar `ops-code-correlator`. Cuenta personas distintas solo si el identificador es visible; si no, reporta respuestas y dilo.
 5. **Cuentas:** login, OTP, cambio de contraseña, correo, teléfono y device hechos por el atacante, separando intentos de éxitos. Una credencial de cliente aceptada en `auth-errors` significa que quien llamó conoce el secreto: di desde cuántas IPs y pide rotarlo. Compara el volumen total con la línea base.
 6. **Impacto:** `legit-impact`. Di si degradó el servicio o sus dependencias.
 7. **Cambio de táctica:** otro User-Agent sobre las mismas rutas o variantes de la ruta.
-8. **Patrón y cadena:** confirma o descarta cada patrón candidato con su consulta. Ubica el confirmado en "Cadenas" y busca el paso anterior y el siguiente.
-9. **Infraestructura:** solo si el patrón permite ejecutar código, leer secretos o salir a internet (inyección, SSRF, webshell, dependencia comprometida), corre `destinations`, `images`, `node-access`, `load-balancers`, `cluster-changes`, `network-spikes` y `cpu-spikes`.
+8. **Comparación:** para cada señal, mide lo mismo a la misma hora en días anteriores y di si es nueva o habitual, con los números. Las operaciones con línea base aceptan `--days`: usa 1, 2 y 7. Las demás se repiten con la ventana movida. Que se repita no prueba que sea legítima: puede ser el mismo atacante. Un día sin datos no equivale a un día sin actividad.
+9. **Patrón y cadena:** confirma o descarta cada patrón candidato con su consulta. Ubica el confirmado en "Cadenas" y busca el paso anterior y el siguiente.
+10. **Infraestructura:** solo si el patrón permite ejecutar código, leer secretos o salir a internet (inyección, SSRF, webshell, dependencia comprometida), corre `destinations`, `images`, `node-access`, `load-balancers`, `cluster-changes`, `network-spikes` y `cpu-spikes`.
 
 Reglas:
 - Separa lo confirmado de lo probable y de lo que no se pudo medir.
@@ -34,6 +35,7 @@ Salida, máximo 50 líneas:
 Patrón: <nombre del catálogo o "sin patrón conocido"> | cadena: <paso anterior → este → siguiente, con lo encontrado>
 Estado: activo | detenido desde <hora> (<causa confirmada o "causa no confirmada">)
 Ventana real: <inicio – último request, hora local>
+Frente a días anteriores: <nuevo | habitual, con los números de cada día> o no medido
 Marcador: <User-Agent o patrón> | IPs: <n> | rotación: sí | no
 Servicio | ruta | requests | 200 | 4xx | 5xx
 Datos expuestos: <campos por ruta, número de respuestas 200, personas distintas o "no medible">

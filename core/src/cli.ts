@@ -40,7 +40,7 @@ const usage = `uso:
   triage --from <ISO-8601> --to <ISO-8601>
   evidence --flow <flujo> | --services <a,b> --from <ISO-8601> --to <ISO-8601>
   evidence --id <id> [--section <operación>]
-  scan --from <ISO-8601> --to <ISO-8601>
+  scan [--from <ISO-8601> --to <ISO-8601>]   (sin fechas, revisa lo último que permite max_window)
   patterns ["<patrón>, <patrón>"]
   diagnosis --evidence <id>   (lee el diagnóstico en YAML por la entrada estándar, lo valida y lo guarda)
   agent-check <agente>   (valida por la entrada estándar la respuesta de un agente)

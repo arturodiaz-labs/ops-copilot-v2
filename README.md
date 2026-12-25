@@ -318,9 +318,10 @@ Si no encuentra ningún incidente en la ventana, responde corto y te dice qué d
 /ops:attack-scan 2h
 /ops:attack-scan desde 18:00
 /ops:attack-scan de 11:00 a 13:00, reportan cuentas vulneradas
+/ops:attack-scan qué pasó entre la 1 am y las 12 pm del 20 de diciembre
 ```
 
-Revisa el ambiente sin partir de un síntoma. Si agregas una sospecha, la responde en la línea `Hipótesis`. Si el login aceptó una credencial de cliente y no hay ataque en la ventana, también revisa las 3 horas anteriores. No bloquea nada ni hace preguntas, así que puede correr sin nadie presente.
+Revisa el ambiente sin partir de un síntoma. Si agregas una sospecha, la responde en la línea `Hipótesis`. Sin ventana, revisa las últimas horas que permite `max_window`. Siempre mira también el sondeo y la autenticación de las 3 horas anteriores, y compara lo raro con el día anterior y con 7 días antes para decir si es nuevo o habitual. Un día pasado solo se puede revisar mientras la telemetría conserve sus datos. No bloquea nada ni hace preguntas, así que puede correr sin nadie presente.
 
 | Resultado | Qué significa | Qué hacer |
 |---|---|---|
@@ -648,7 +649,7 @@ security:
   trusted_images: [registro.acme.example/]
 budgets:
   default_window: 1h
-  max_window: 6h
+  max_window: 12h
   scan_limit_gb: 50
 ```
 
@@ -771,7 +772,7 @@ Los límites van en `budgets` de `org.yaml`:
 | Campo | Qué limita | Valor inicial |
 |---|---|---|
 | `default_window` | La ventana si no dices otra | `1h` |
-| `max_window` | La ventana máxima | `6h` |
+| `max_window` | La ventana máxima, y la que revisa `/ops:attack-scan` si no dices otra | `12h` |
 | `scan_limit_gb` | GB por consulta | `50` |
 | `investigation_limit_gb` | GB de lo que se consulta después de la evidencia, entre todos los agentes | `600` |
 

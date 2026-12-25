@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { attackSignals, baselineComplete, bypassSignals, slowDependencies, traversed, triage, type Endpoint, type Probe, type Usage } from "../src/triage.ts";
+import { actors, attackSignals, baselineComplete, bypassSignals, slowDependencies, traversed, triage, type Endpoint, type Probe, type Usage } from "../src/triage.ts";
 
 const endpoint = (change: Partial<Endpoint> = {}): Endpoint => ({ service: "api-pagos", endpoint: "consultar", samples: 300, total: 300, base: 0, ok: 140, s4xx: 150, s5xx: 5, ips: 200, agents: 1, ...change });
 const usage = (service: string, total: number, base: number, ms: number, base_ms: number): Usage => ({ kind: "redis", instance: "cache-1", service, samples: 100, total, base, ms, base_ms });
@@ -24,6 +24,8 @@ const exposed = (service: string) => service === "login";
 test("un bypass con pocas respuestas correctas en el login es un ataque, aunque el volumen no lo muestre", () => {
   const [found] = bypassSignals([probe(), probe({ status: "404", samples: 20, total: 20, client: "Otro/1.0" })], exposed);
   assert.deepEqual([found.ok, found.s4xx, found.total, found.client, found.confidence], [8, 20, 28, "Navegador-Ficticio/131", "media"]);
+  const [pair] = bypassSignals([probe(), probe({ status: "404", samples: 5, total: 5 }), probe({ samples: 9, total: 9, client: "Otro/1.0" }), probe({ status: "401", client: "Rechazado/1.0" })], exposed);
+  assert.deepEqual(actors(pair).map((a) => [a.client, a.total, a.ok]), [["Otro/1.0", 9, 9], ["Navegador-Ficticio/131", 13, 8]]);
   assert.equal(bypassSignals([probe({ samples: 3, routes: 1, examples: "/admin;/" }), probe({ samples: 2, routes: 1, examples: "/realms;/a" })], exposed).length, 1);
 });
 

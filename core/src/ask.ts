@@ -17,6 +17,8 @@ function hours(text: string): number {
   return Number(amount) * { m: 1 / 60, h: 1, d: 24 }[unit as "m" | "h" | "d"];
 }
 
+export const latest = (max: string): Window => ({ from: new Date(Date.now() - hours(max) * 3_600_000).toISOString(), to: new Date().toISOString() });
+
 export function readWindow(from?: string, to?: string, max?: string): Window {
   const zoned = /(Z|[+-]\d{2}:\d{2})$/;
   const [start, end] = [from, to].map((t) => (t && zoned.test(t) ? Date.parse(t) : NaN));

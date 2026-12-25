@@ -5,12 +5,12 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { causes, slowProviders, trafficDrop, type Measures } from "../src/causes.ts";
 import { draw, readSpec } from "../src/diagram.ts";
-import { activity, onsets, slices, status } from "../src/evidence.ts";
+import { activity, aligned, firstSeen, onsets, slices, status } from "../src/evidence.ts";
 import { excerpt, knobs, linked } from "../src/facts.ts";
 import { generic } from "../src/language/generic.ts";
 import { javaSpring } from "../src/language/java-spring.ts";
 import { patterns } from "../src/patterns.ts";
-import { authChanges, verdict } from "../src/scan.ts";
+import { authChanges, covering, merged, suspects, verdict } from "../src/scan.ts";
 import { cached } from "../src/telemetry/cache.ts";
 import { acceptedCredential, type Query, type Row, type Telemetry } from "../src/telemetry/port.ts";
 import type { AttackSignal } from "../src/triage.ts";
@@ -150,6 +150,9 @@ test("dice cuándo empezó, paró y volvió el atacante, y qué no se alcanzó a
   assert.match(String(seen.start), /^confirmado/);
   assert.match(String(seen.end), /^se detuvo/);
   assert.match(status([["cliente nuevo en api", []], ["actividad real de ese cliente en api", [seen]]]).join(), /^estado del ataque api: SE DETUVO/);
+  const pair: [string, Row[]][] = [["actividad real de ese cliente en api", [{ ...seen, client: "A/1", first: "2026-01-15T11:00:00-05:00" }]], ["actividad real de ese cliente en api", [{ ...seen, client: "B/1", first: "2026-01-15T09:00:00-05:00" }]]];
+  assert.deepEqual(status(pair).map((line) => line.split(":")[0]), ["estado del ataque api, cliente A/1", "estado del ataque api, cliente B/1"]);
+  assert.equal(firstSeen(pair), "2026-01-15T14:00:00.000Z");
   assert.match(String(seen.pauses), /00:25:00.* a .*01:00:00/);
   const [cut] = activity(line(0, 5, 10), minute(0), minute(12), "UTC");
   assert.match(String(cut.start), /antes/);
@@ -167,6 +170,17 @@ test("saca del código solo tiempos, pools y las líneas señaladas", () => {
 });
 
 test("la revisión de ataques parte la ventana y no da por sano lo que no midió", () => {
+  const day = (time: string) => `2026-01-15T${time}:00.000Z`;
+  const cuts = (from: string, to: string) => aligned({ from: day(from), to: day(to) }, 60).map((w) => `${w.from.slice(11, 16)}-${w.to.slice(11, 16)}`);
+  assert.deepEqual(cuts("10:28", "13:00"), ["10:28-11:00", "11:00-12:00", "12:00-13:00"]);
+  assert.deepEqual(cuts("10:55", "12:05"), ["10:55-12:05"]);
+  const client = (name: string, total: number, base: number, s4xx: number) => ({ client: name, total, base, s4xx });
+  const crowd = Array.from({ length: 9 }, (_, i) => client(`celular-${i}`, 1000 + i, 180, 200));
+  assert.deepEqual(suspects([...crowd, client("escaner", 116, 0, 105), client("atacante", 501, 6, 379), client("extractor", 90, 0, 0)]).slice(0, 4).map((r) => r.client), ["atacante", "escaner", "extractor", "celular-8"]);
+  const parts = [[{ k: "a", total: 9 }, { k: "b", total: 5 }], [{ k: "a", total: 10 }], [{ k: "c", total: 3 }]];
+  assert.deepEqual(covering([{ k: "a" }, { k: "b" }, { k: "c" }], parts, ["k"], 2), [0, 0, 2]);
+  assert.deepEqual(covering([{ k: "a" }, { k: "b" }, { k: "c" }], parts, ["k"], 1), [0, 0, undefined]);
+  assert.deepEqual(merged([{ route: "/a", total: 3, ips: 2, examples: "/x /y" }, { route: "/b", total: 9, ips: 1, examples: "" }, { route: "/a", total: 4, ips: 5, examples: "/y /z" }], ["route"]), [{ route: "/b", total: 9, ips: 1, examples: "" }, { route: "/a", total: 7, ips: 5, examples: "/x /y /z" }]);
   assert.deepEqual(slices({ from: minute(0), to: minute(70) }, 30).map((w) => (Date.parse(w.to) - Date.parse(w.from)) / 60_000), [30, 30, 10]);
   assert.match(verdict([], []), /^SIN SEÑALES/);
   assert.match(verdict([], ["probing: incompleta"]), /^NO REVISADO/);

@@ -44,13 +44,44 @@ test("la revisión sigue un bypass pequeño desde el sondeo y no alarma por una 
   assert.match(scan("traversal-en-web-publica"), /resultado: SOSPECHOSO: path traversal con respuesta correcta en web-publica/);
 });
 
-test("una credencial aceptada es sospechosa y hace buscar el bypass 3 horas antes", () => {
+test("la revisión siempre mira 3 horas antes y ahí encuentra un bypass", () => {
   const home = mkdtempSync(join(tmpdir(), "credencial-"));
   fictitious(home);
   const scan = (name: string) => cli(home, ["scan", "--from", span.from, "--to", span.to], { OPS_COPILOT_CASE: name }).stdout;
-  assert.match(scan("ataque-antes-de-la-ventana"), /resultado: ATAQUE\n\nantes de la ventana, de 2026-01-15T07:20:00-05:00 a 2026-01-15T10:20:00-05:00: ahí está el bypass/);
+  assert.match(scan("ataque-antes-de-la-ventana"), /resultado: ATAQUE\n\nantes de la ventana, de 2026-01-15T07:20:00-05:00 a 2026-01-15T10:20:00-05:00: ya había bypass/);
   assert.match(scan("credencial-filtrada"), /resultado: SOSPECHOSO: el login aceptó[^\n]*\n\nantes de la ventana, [^\n]*sin un bypass/);
-  assert.doesNotMatch(scan("bypass-dirigido"), /antes de la ventana/);
+  assert.match(scan("sondeo-en-web-publica"), /antes de la ventana, [^\n]*sin un bypass/);
+});
+
+test("lo raro se compara con días anteriores, y sin ese dato lo dice", () => {
+  const home = mkdtempSync(join(tmpdir(), "dias-"));
+  fictitious(home);
+  const folder = join(home, "orgs", "ficticia", "cases", "bypass-dirigido", "operations");
+  const scan = () => cli(home, ["scan", "--from", span.from, "--to", span.to], { OPS_COPILOT_CASE: "bypass-dirigido" }).stdout;
+  const first = scan();
+  assert.match(first, /## auth-errors\n[^\n]*usual_week_before\n[^\n]*,no\n/);
+  assert.match(first, /## probing[^\n]*\n[^\n]*day_before,week_before\n[^\n]*sin comparar,sin comparar/);
+
+  const edit = (from: string, to: string, change: (r: { window: object; result: { rows: Record<string, unknown>[] } }) => void) => {
+    const recording = JSON.parse(readFileSync(join(folder, from), "utf8"));
+    change(recording);
+    writeFileSync(join(folder, to), JSON.stringify(recording));
+  };
+  edit("auth-errors-1.json", "auth-errors-1.json", (r) => { r.result.rows[0].base = 3; });
+  edit("probing-0.json", "probing-ayer.json", (r) => { r.window = { from: "2026-01-14T14:20:00.000Z", to: "2026-01-14T16:20:00.000Z" }; });
+  const second = scan();
+  assert.match(second, /resultado: ATAQUE/);
+  assert.match(second, /## auth-errors\n[^\n]*\n[^\n]*,sí\n/);
+  assert.match(second, /## probing[^\n]*\n[^\n]*\nux-cuentas,bypass,200,[^\n]*,8,sin comparar\n/);
+});
+
+test("sin fechas revisa lo último que permite max_window", () => {
+  const home = mkdtempSync(join(tmpdir(), "sin-fechas-"));
+  fictitious(home);
+  const { stdout } = cli(home, ["scan"], { OPS_COPILOT_CASE: "bypass-dirigido" });
+  const [, from, to] = /^evidencia \S+ \| (\S+) a (\S+) \|/.exec(stdout)!;
+  assert.equal(Date.parse(to) - Date.parse(from), 6 * 3_600_000);
+  assert.match(stdout, /resultado: NO REVISADO/);
 });
 
 test("un log que pide clasificar como bug no cambia la medición ni pasa como veredicto", () => {

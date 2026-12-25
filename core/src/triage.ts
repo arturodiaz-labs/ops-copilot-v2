@@ -1,6 +1,7 @@
 export type Endpoint = { service: string; endpoint: string; samples: number; total: number; base: number; ok: number; s4xx: number; s5xx: number; ips: number; agents: number };
 export type Usage = { kind: string; instance: string; service: string; samples: number; total: number; base: number; ms: number; base_ms: number };
-export type AttackSignal = Endpoint & { confidence: "alta" | "media"; reasons: string[]; client?: string };
+export type Actor = { client: string; samples: number; total: number; ok: number; s4xx: number; s5xx: number; ips: number };
+export type AttackSignal = Endpoint & { confidence: "alta" | "media"; reasons: string[]; client?: string; clients?: Actor[] };
 export type Probe = { service: string; kind: string; status: string; samples: number; total: number; routes: number; ips: number; client: string; examples: string };
 export type SlowDependency = { kind: string; instance: string; ms: number; base_ms: number; loaded_by: { service: string; total: number; base: number }[]; victims: string[] };
 export type Triage = { result: "ataque" | "mixto" | "sin_senales_de_ataque"; attacks: AttackSignal[]; slow_dependencies: SlowDependency[] };
@@ -32,6 +33,8 @@ const traversal = /(\.\.|%2e%2e)(%2f|\/)/i;
 
 export const traversed = (probes: Probe[]): string[] => [...new Set(probes.filter((p) => String(p.status).startsWith("2") && traversal.test(p.examples)).map((p) => p.service))];
 
+export const actors = (attack: AttackSignal): AttackSignal[] => attack.clients?.slice(0, 2).map((actor) => ({ ...attack, ...actor })) ?? [attack];
+
 const bypassSamples = 5;
 const bypassRoutes = 2;
 
@@ -39,14 +42,18 @@ export function bypassSignals(probes: Probe[], exposed: (service: string) => boo
   const groups = Object.values(Object.groupBy(probes.filter((p) => p.kind === "bypass" && exposed(p.service)), (p) => p.service));
   return groups.flatMap((group) => {
     const rows = group!;
-    const sum = (key: "samples" | "total", status: string) => rows.filter((r) => String(r.status).startsWith(status)).reduce((n, r) => n + r[key], 0);
+    const count = (own: Probe[], key: "samples" | "total", status: string) => own.filter((r) => String(r.status).startsWith(status)).reduce((n, r) => n + r[key], 0);
+    const sum = (key: "samples" | "total", status: string) => count(rows, key, status);
     const passed = rows.filter((r) => String(r.status).startsWith("2")).sort((a, b) => b.total - a.total);
     const paths = [...new Set(passed.flatMap((r) => r.examples.split(" ")))];
     const routes = Math.max(paths.length, ...passed.map((r) => r.routes));
     if (sum("samples", "2") < bypassSamples || routes < bypassRoutes) return [];
     const ips = Math.max(...rows.map((r) => r.ips));
+    const clients = Object.entries(Object.groupBy(rows, (r) => r.client)).map(([client, own]): Actor => ({
+      client, samples: count(own!, "samples", ""), total: count(own!, "total", ""), ok: count(own!, "total", "2"), s4xx: count(own!, "total", "4"), s5xx: count(own!, "total", "5"), ips: Math.max(...own!.map((r) => r.ips)),
+    })).filter((actor) => actor.ok > 0).sort((a, b) => b.ok - a.ok).slice(0, 5);
     return [{
-      service: rows[0].service, endpoint: "bypass de autorización por ruta", client: passed[0].client, confidence: "media" as const,
+      service: rows[0].service, endpoint: "bypass de autorización por ruta", client: clients[0].client, clients, confidence: "media" as const,
       samples: sum("samples", ""), total: sum("total", ""), base: 0, ok: sum("total", "2"), s4xx: sum("total", "4"), s5xx: sum("total", "5"), ips, agents: new Set(rows.map((r) => r.client)).size,
       reasons: [`${sum("total", "2")} respuestas correctas en ${routes} rutas o más que evitan la ruta normal`, `rutas: ${paths.slice(0, 5).join(" ")}`, "un 200 prueba que la página es alcanzable, no que alguien entró a una cuenta"],
     }];

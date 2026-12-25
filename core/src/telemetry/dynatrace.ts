@@ -27,6 +27,7 @@ const base = 'v=="base"';
 const counts = `samples=countIf(${now}), total=${sum(now)}, base=${sum(base)}, ok=${sum(`${now} and code<300`)}, s4xx=${sum(`${now} and code>=400 and code<500`)}, s5xx=${sum(`${now} and code>=500`)}`;
 
 const contains = (name: string, values: string[]) => values.map((v) => `contains(${name}, ${text(v)})`).join(" or ");
+const anyCase = (name: string, values: string[]) => values.map((v) => `contains(${name}, ${text(v)}, caseSensitive:false)`).join(" or ");
 const probes = ["/.env", "/.git", "swagger", "api-docs", "wp-admin", "xmlrpc"];
 const bypasses = ["..", "%2e", "%2f"];
 const payloads = ["%27", "%22", "%3c", "%24%7b", "%23%7b", "%0a", "%00", "jndi", "union%20", "select%20", "sleep(", "etc/passwd", "169.254.169.254"];
@@ -193,7 +194,8 @@ ${weigh}
 | filter samples>=20 and total>5*base
 | sort total desc | limit 15`,
     probing: (q) => `fetch spans, ${at(q)}
-| filter request.is_root_span == true
+| filter request.is_root_span == true${q.workloads.length ? ` and ${inServices(q)}` : ""}
+| filter ${anyCase("url.path", [";", ...bypasses, ...probes, "actuator", ...payloads])} or ${anyCase(agent, ["${", "() {", ...scanners])}
 | fieldsAdd ua=coalesce(${agent}, ""), p=lower(coalesce(url.path, ""))
 | fieldsAdd health=(${contains("ua", ["GoogleHC", "kube-probe"])}) and (${healthPaths.map((path) => `endsWith(p, ${text(path)})`).join(" or ")})
 | fieldsAdd bypass=contains(replaceString(p, ";jsessionid", ""), ";") or ${contains("p", bypasses)}

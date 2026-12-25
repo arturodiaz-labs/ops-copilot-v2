@@ -19,7 +19,7 @@ import { fingerprint, similar } from "./similar.ts";
 import { recorder } from "./telemetry/recorded.ts";
 import { session } from "./usage.ts";
 import { operations, segments, cast, type OperationName, type Row, type Telemetry, type Window } from "./telemetry/port.ts";
-import { bypassSignals, type AttackSignal, type Probe } from "./triage.ts";
+import { actors, bypassSignals, type AttackSignal, type Probe } from "./triage.ts";
 
 const number = (value: unknown) => Number(value ?? 0);
 const quarter = 15 * 60_000;
@@ -117,6 +117,13 @@ export function record(inner: Telemetry, context: ReturnType<typeof setting>, wi
   return { id, dir, source, save, missing, cost, take, finish, alike, border };
 }
 
+export function aligned({ from, to }: Window, minutes: number): Window[] {
+  const [start, end, step, edge] = [Date.parse(from), Date.parse(to), minutes * 60_000, 10 * 60_000];
+  const cuts = Array.from({ length: Math.ceil((end - start) / step) + 1 }, (_, i) => (Math.floor(start / step) + i) * step).filter((time) => time - start >= edge && end - time >= edge);
+  const limits = [start, ...cuts, end].map((time) => new Date(time).toISOString());
+  return limits.slice(1).map((limit, i) => ({ from: limits[i], to: limit }));
+}
+
 export function slices({ from, to }: Window, minutes: number): Window[] {
   const [start, end, step] = [Date.parse(from), Date.parse(to), minutes * 60_000];
   return Array.from({ length: Math.ceil((end - start) / step) }, (_, i) => ({ from: new Date(start + i * step).toISOString(), to: new Date(Math.min(end, start + (i + 1) * step)).toISOString() }));
@@ -155,7 +162,12 @@ export function activity(rows: Row[], from: string, to: string, zone: string): R
   }];
 }
 
-export const status = (followed: [string, Row[]][]) => followed.filter(([title]) => title.startsWith("actividad real")).flatMap(([title, [seen]]) => (seen ? [`estado del ataque${title.slice(title.lastIndexOf(" "))}: ${String(seen.end).toUpperCase()}. Primer request ${seen.first}, último ${seen.last}, pausas: ${seen.pauses}`] : []));
+export const status = (followed: [string, Row[]][]) => followed.filter(([title]) => title.startsWith("actividad real")).flatMap(([title, [seen]]) => (seen ? [`estado del ataque${title.slice(title.lastIndexOf(" "))}${seen.client ? `, cliente ${seen.client}` : ""}: ${String(seen.end).toUpperCase()}. Primer request ${seen.first}, último ${seen.last}, pausas: ${seen.pauses}`] : []));
+
+export const firstSeen = (followed: [string, Row[]][]) => {
+  const times = followed.filter(([title]) => title.startsWith("actividad real")).flatMap(([, rows]) => rows.map((r) => Date.parse(String(r.first))));
+  return times.length ? new Date(Math.min(...times)).toISOString() : undefined;
+};
 
 export async function follow(attack: AttackSignal, i: number, take: Take, window: Window, attacked: string, zone: string): Promise<[string, Row[]][]> {
   const [client] = attack.client ? [{ client: attack.client, samples: attack.samples, total: attack.total, base: attack.base, ok: attack.ok, s4xx: attack.s4xx, s5xx: attack.s5xx, ips: attack.ips }] : await take("clients", { services: attacked }, window, `clients-${i + 1}`);
@@ -163,14 +175,16 @@ export async function follow(attack: AttackSignal, i: number, take: Take, window
   const marker = String(client.client);
   const from = new Date(Date.parse(window.from) - 3 * hour).toISOString();
   const to = new Date(Math.min(Date.now(), Date.parse(window.to) + 3 * hour)).toISOString();
-  const [impact, ...spans] = await Promise.all([
-    take("legit-impact", { services: attacked, client: marker }, window, `legit-impact-${i + 1}`),
+  const spans = await Promise.all([
     take("timeline", { services: attacked, client: marker }, { from, to: window.from }, `actividad-antes-${i + 1}`),
     take("timeline", { services: attacked, client: marker }, { from: window.from, to }, `actividad-${i + 1}`),
   ]);
-  const active = activity(spans.flat(), from, to, zone);
+  const active: Row[] = activity(spans.flat(), from, to, zone).map((r) => ({ client: marker, ...r }));
   const range = active.length ? { from: String(active[0].first), to: new Date(Math.min(Date.now(), Date.parse(String(active[0].last)) + 5 * 60_000)).toISOString() } : window;
-  const [trail, usual] = await Promise.all([
+  const wider = Date.parse(range.from) - 2 * quarter;
+  const around = { from: new Date(wider).toISOString(), to: new Date(Math.min(Date.now(), Date.parse(range.to) + 2 * quarter, wider + 6 * hour)).toISOString() };
+  const [impact, trail, usual] = await Promise.all([
+    take("legit-impact", { services: attacked, client: marker }, around, `legit-impact-${i + 1}`),
     take("trail", { client: marker }, range, `trail-${i + 1}`),
     take("trail", { client: marker }, shift(range, 1), `trail-dia-anterior-${i + 1}`),
   ]);
@@ -263,13 +277,13 @@ export async function evidence(args: string[]): Promise<string> {
     }
   }
 
-  const followed = (await Promise.all(attacks.map((attack, i) => follow(attack, i, take, window, plain(attack.service), zone)))).flat();
+  const followed = (await Promise.all(attacks.flatMap(actors).map((attack, i) => follow(attack, i, take, window, plain(attack.service), zone)))).flat();
   sections.push(...followed);
 
   const [attack] = attacks;
   const rows = (title: string) => followed.find(([t]) => t.startsWith(title))?.[1][0];
   tell!({
-    attacks, measured: judged !== undefined, onset: started[0] && String(started[0].since), started: rows("actividad real") && new Date(String(rows("actividad real")!.first)).toISOString(), client: rows("cliente nuevo") && String(rows("cliente nuevo")!.client),
+    attacks, measured: judged !== undefined, onset: started[0] && String(started[0].since), started: firstSeen(followed), client: rows("cliente nuevo") && String(rows("cliente nuevo")!.client),
     route: attack && !attack.client ? (measured.get("routes")!.find((r) => r.service === attack.service)?.route as string | undefined) : undefined, zones: attack ? zonesOf(org, plain(attack.service)) : [],
     find: attack && source.supports("log-samples") ? async (ray) => (await take("log-samples", { services: plain(attack.service), text: ray }, window, "cruce-ray")).length > 0 : undefined,
   });

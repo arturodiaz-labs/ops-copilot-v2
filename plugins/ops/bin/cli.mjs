@@ -96,13 +96,13 @@ var require_identity = __commonJS({
 var require_visit = __commonJS({
   "node_modules/yaml/dist/visit.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var BREAK = /* @__PURE__ */ Symbol("break visit");
     var SKIP = /* @__PURE__ */ Symbol("skip children");
     var REMOVE = /* @__PURE__ */ Symbol("remove node");
     function visit(node, visitor) {
       const visitor_ = initVisitor(visitor);
-      if (identity.isDocument(node)) {
+      if (identity2.isDocument(node)) {
         const cd = visit_(null, node.contents, visitor_, Object.freeze([node]));
         if (cd === REMOVE)
           node.contents = null;
@@ -114,12 +114,12 @@ var require_visit = __commonJS({
     visit.REMOVE = REMOVE;
     function visit_(key, node, visitor, path) {
       const ctrl = callVisitor(key, node, visitor, path);
-      if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
+      if (identity2.isNode(ctrl) || identity2.isPair(ctrl)) {
         replaceNode(key, path, ctrl);
         return visit_(key, ctrl, visitor, path);
       }
       if (typeof ctrl !== "symbol") {
-        if (identity.isCollection(node)) {
+        if (identity2.isCollection(node)) {
           path = Object.freeze(path.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
             const ci = visit_(i, node.items[i], visitor, path);
@@ -132,7 +132,7 @@ var require_visit = __commonJS({
               i -= 1;
             }
           }
-        } else if (identity.isPair(node)) {
+        } else if (identity2.isPair(node)) {
           path = Object.freeze(path.concat(node));
           const ck = visit_("key", node.key, visitor, path);
           if (ck === BREAK)
@@ -150,7 +150,7 @@ var require_visit = __commonJS({
     }
     async function visitAsync(node, visitor) {
       const visitor_ = initVisitor(visitor);
-      if (identity.isDocument(node)) {
+      if (identity2.isDocument(node)) {
         const cd = await visitAsync_(null, node.contents, visitor_, Object.freeze([node]));
         if (cd === REMOVE)
           node.contents = null;
@@ -162,12 +162,12 @@ var require_visit = __commonJS({
     visitAsync.REMOVE = REMOVE;
     async function visitAsync_(key, node, visitor, path) {
       const ctrl = await callVisitor(key, node, visitor, path);
-      if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
+      if (identity2.isNode(ctrl) || identity2.isPair(ctrl)) {
         replaceNode(key, path, ctrl);
         return visitAsync_(key, ctrl, visitor, path);
       }
       if (typeof ctrl !== "symbol") {
-        if (identity.isCollection(node)) {
+        if (identity2.isCollection(node)) {
           path = Object.freeze(path.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
             const ci = await visitAsync_(i, node.items[i], visitor, path);
@@ -180,7 +180,7 @@ var require_visit = __commonJS({
               i -= 1;
             }
           }
-        } else if (identity.isPair(node)) {
+        } else if (identity2.isPair(node)) {
           path = Object.freeze(path.concat(node));
           const ck = await visitAsync_("key", node.key, visitor, path);
           if (ck === BREAK)
@@ -217,31 +217,31 @@ var require_visit = __commonJS({
     function callVisitor(key, node, visitor, path) {
       if (typeof visitor === "function")
         return visitor(key, node, path);
-      if (identity.isMap(node))
+      if (identity2.isMap(node))
         return visitor.Map?.(key, node, path);
-      if (identity.isSeq(node))
+      if (identity2.isSeq(node))
         return visitor.Seq?.(key, node, path);
-      if (identity.isPair(node))
+      if (identity2.isPair(node))
         return visitor.Pair?.(key, node, path);
-      if (identity.isScalar(node))
+      if (identity2.isScalar(node))
         return visitor.Scalar?.(key, node, path);
-      if (identity.isAlias(node))
+      if (identity2.isAlias(node))
         return visitor.Alias?.(key, node, path);
       return void 0;
     }
     function replaceNode(key, path, node) {
       const parent = path[path.length - 1];
-      if (identity.isCollection(parent)) {
+      if (identity2.isCollection(parent)) {
         parent.items[key] = node;
-      } else if (identity.isPair(parent)) {
+      } else if (identity2.isPair(parent)) {
         if (key === "key")
           parent.key = node;
         else
           parent.value = node;
-      } else if (identity.isDocument(parent)) {
+      } else if (identity2.isDocument(parent)) {
         parent.contents = node;
       } else {
-        const pt = identity.isAlias(parent) ? "alias" : "scalar";
+        const pt = identity2.isAlias(parent) ? "alias" : "scalar";
         throw new Error(`Cannot replace node with ${pt} parent`);
       }
     }
@@ -254,7 +254,7 @@ var require_visit = __commonJS({
 var require_directives = __commonJS({
   "node_modules/yaml/dist/doc/directives.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var visit = require_visit();
     var escapeChars = {
       "!": "%21",
@@ -397,10 +397,10 @@ var require_directives = __commonJS({
         const lines2 = this.yaml.explicit ? [`%YAML ${this.yaml.version || "1.2"}`] : [];
         const tagEntries = Object.entries(this.tags);
         let tagNames;
-        if (doc && tagEntries.length > 0 && identity.isNode(doc.contents)) {
+        if (doc && tagEntries.length > 0 && identity2.isNode(doc.contents)) {
           const tags = {};
           visit.visit(doc.contents, (_key, node) => {
-            if (identity.isNode(node) && node.tag)
+            if (identity2.isNode(node) && node.tag)
               tags[node.tag] = true;
           });
           tagNames = Object.keys(tags);
@@ -425,7 +425,7 @@ var require_directives = __commonJS({
 var require_anchors = __commonJS({
   "node_modules/yaml/dist/doc/anchors.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var visit = require_visit();
     function anchorIsValid(anchor) {
       if (/[\x00-\x19\s,[\]{}]/.test(anchor)) {
@@ -472,7 +472,7 @@ var require_anchors = __commonJS({
         setAnchors: () => {
           for (const source2 of aliasObjects) {
             const ref = sourceObjects.get(source2);
-            if (typeof ref === "object" && ref.anchor && (identity.isScalar(ref.node) || identity.isCollection(ref.node))) {
+            if (typeof ref === "object" && ref.anchor && (identity2.isScalar(ref.node) || identity2.isCollection(ref.node))) {
               ref.node.anchor = ref.anchor;
             } else {
               const error = new Error("Failed to resolve repeated object (this should not happen)");
@@ -545,12 +545,12 @@ var require_applyReviver = __commonJS({
 var require_toJS = __commonJS({
   "node_modules/yaml/dist/nodes/toJS.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     function toJS(value, arg, ctx) {
       if (Array.isArray(value))
         return value.map((v, i) => toJS(v, String(i), ctx));
       if (value && typeof value.toJSON === "function") {
-        if (!ctx || !identity.hasAnchor(value))
+        if (!ctx || !identity2.hasAnchor(value))
           return value.toJSON(arg, ctx);
         const data = { aliasCount: 0, count: 1, res: void 0 };
         ctx.anchors.set(value, data);
@@ -576,11 +576,11 @@ var require_Node = __commonJS({
   "node_modules/yaml/dist/nodes/Node.js"(exports) {
     "use strict";
     var applyReviver = require_applyReviver();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var toJS = require_toJS();
     var NodeBase = class {
       constructor(type) {
-        Object.defineProperty(this, identity.NODE_TYPE, { value: type });
+        Object.defineProperty(this, identity2.NODE_TYPE, { value: type });
       }
       /** Create a copy of this node.  */
       clone() {
@@ -591,7 +591,7 @@ var require_Node = __commonJS({
       }
       /** A plain JavaScript representation of this node. */
       toJS(doc, { mapAsMap, maxAliasCount, onAnchor, reviver } = {}) {
-        if (!identity.isDocument(doc))
+        if (!identity2.isDocument(doc))
           throw new TypeError("A document argument is required");
         const ctx = {
           anchors: /* @__PURE__ */ new Map(),
@@ -618,12 +618,12 @@ var require_Alias = __commonJS({
     "use strict";
     var anchors = require_anchors();
     var visit = require_visit();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Node = require_Node();
     var toJS = require_toJS();
     var Alias = class extends Node.NodeBase {
       constructor(source2) {
-        super(identity.ALIAS);
+        super(identity2.ALIAS);
         this.source = source2;
         Object.defineProperty(this, "tag", {
           set() {
@@ -645,7 +645,7 @@ var require_Alias = __commonJS({
           nodes = [];
           visit.visit(doc, {
             Node: (_key, node) => {
-              if (identity.isAlias(node) || identity.hasAnchor(node))
+              if (identity2.isAlias(node) || identity2.hasAnchor(node))
                 nodes.push(node);
             }
           });
@@ -707,11 +707,11 @@ var require_Alias = __commonJS({
       }
     };
     function getAliasCount(doc, node, anchors2) {
-      if (identity.isAlias(node)) {
+      if (identity2.isAlias(node)) {
         const source2 = node.resolve(doc);
         const anchor = anchors2 && source2 && anchors2.get(source2);
         return anchor ? anchor.count * anchor.aliasCount : 0;
-      } else if (identity.isCollection(node)) {
+      } else if (identity2.isCollection(node)) {
         let count = 0;
         for (const item of node.items) {
           const c = getAliasCount(doc, item, anchors2);
@@ -719,7 +719,7 @@ var require_Alias = __commonJS({
             count = c;
         }
         return count;
-      } else if (identity.isPair(node)) {
+      } else if (identity2.isPair(node)) {
         const kc = getAliasCount(doc, node.key, anchors2);
         const vc = getAliasCount(doc, node.value, anchors2);
         return Math.max(kc, vc);
@@ -734,13 +734,13 @@ var require_Alias = __commonJS({
 var require_Scalar = __commonJS({
   "node_modules/yaml/dist/nodes/Scalar.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Node = require_Node();
     var toJS = require_toJS();
     var isScalarValue = (value) => !value || typeof value !== "function" && typeof value !== "object";
     var Scalar = class extends Node.NodeBase {
       constructor(value) {
-        super(identity.SCALAR);
+        super(identity2.SCALAR);
         this.value = value;
       }
       toJSON(arg, ctx) {
@@ -765,7 +765,7 @@ var require_createNode = __commonJS({
   "node_modules/yaml/dist/doc/createNode.js"(exports) {
     "use strict";
     var Alias = require_Alias();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Scalar = require_Scalar();
     var defaultTagPrefix = "tag:yaml.org,2002:";
     function findTagObject(value, tagName, tags) {
@@ -779,12 +779,12 @@ var require_createNode = __commonJS({
       return tags.find((t) => t.identify?.(value) && !t.format);
     }
     function createNode(value, tagName, ctx) {
-      if (identity.isDocument(value))
+      if (identity2.isDocument(value))
         value = value.contents;
-      if (identity.isNode(value))
+      if (identity2.isNode(value))
         return value;
-      if (identity.isPair(value)) {
-        const map = ctx.schema[identity.MAP].createNode?.(ctx.schema, null, ctx);
+      if (identity2.isPair(value)) {
+        const map = ctx.schema[identity2.MAP].createNode?.(ctx.schema, null, ctx);
         map.items.push(value);
         return map;
       }
@@ -816,7 +816,7 @@ var require_createNode = __commonJS({
             ref.node = node2;
           return node2;
         }
-        tagObj = value instanceof Map ? schema[identity.MAP] : Symbol.iterator in Object(value) ? schema[identity.SEQ] : schema[identity.MAP];
+        tagObj = value instanceof Map ? schema[identity2.MAP] : Symbol.iterator in Object(value) ? schema[identity2.SEQ] : schema[identity2.MAP];
       }
       if (onTagObj) {
         onTagObj(tagObj);
@@ -840,7 +840,7 @@ var require_Collection = __commonJS({
   "node_modules/yaml/dist/nodes/Collection.js"(exports) {
     "use strict";
     var createNode = require_createNode();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Node = require_Node();
     function collectionFromPath(schema, path, value) {
       let v = value;
@@ -884,7 +884,7 @@ var require_Collection = __commonJS({
         const copy = Object.create(Object.getPrototypeOf(this), Object.getOwnPropertyDescriptors(this));
         if (schema)
           copy.schema = schema;
-        copy.items = copy.items.map((it) => identity.isNode(it) || identity.isPair(it) ? it.clone(schema) : it);
+        copy.items = copy.items.map((it) => identity2.isNode(it) || identity2.isPair(it) ? it.clone(schema) : it);
         if (this.range)
           copy.range = this.range.slice();
         return copy;
@@ -900,7 +900,7 @@ var require_Collection = __commonJS({
         else {
           const [key, ...rest] = path;
           const node = this.get(key, true);
-          if (identity.isCollection(node))
+          if (identity2.isCollection(node))
             node.addIn(rest, value);
           else if (node === void 0 && this.schema)
             this.set(key, collectionFromPath(this.schema, rest, value));
@@ -917,7 +917,7 @@ var require_Collection = __commonJS({
         if (rest.length === 0)
           return this.delete(key);
         const node = this.get(key, true);
-        if (identity.isCollection(node))
+        if (identity2.isCollection(node))
           return node.deleteIn(rest);
         else
           throw new Error(`Expected YAML collection at ${key}. Remaining path: ${rest}`);
@@ -931,16 +931,16 @@ var require_Collection = __commonJS({
         const [key, ...rest] = path;
         const node = this.get(key, true);
         if (rest.length === 0)
-          return !keepScalar && identity.isScalar(node) ? node.value : node;
+          return !keepScalar && identity2.isScalar(node) ? node.value : node;
         else
-          return identity.isCollection(node) ? node.getIn(rest, keepScalar) : void 0;
+          return identity2.isCollection(node) ? node.getIn(rest, keepScalar) : void 0;
       }
       hasAllNullValues(allowScalar) {
         return this.items.every((node) => {
-          if (!identity.isPair(node))
+          if (!identity2.isPair(node))
             return false;
           const n3 = node.value;
-          return n3 == null || allowScalar && identity.isScalar(n3) && n3.value == null && !n3.commentBefore && !n3.comment && !n3.tag;
+          return n3 == null || allowScalar && identity2.isScalar(n3) && n3.value == null && !n3.commentBefore && !n3.comment && !n3.tag;
         });
       }
       /**
@@ -951,7 +951,7 @@ var require_Collection = __commonJS({
         if (rest.length === 0)
           return this.has(key);
         const node = this.get(key, true);
-        return identity.isCollection(node) ? node.hasIn(rest) : false;
+        return identity2.isCollection(node) ? node.hasIn(rest) : false;
       }
       /**
        * Sets a value in this collection. For `!!set`, `value` needs to be a
@@ -963,7 +963,7 @@ var require_Collection = __commonJS({
           this.set(key, value);
         } else {
           const node = this.get(key, true);
-          if (identity.isCollection(node))
+          if (identity2.isCollection(node))
             node.setIn(rest, value);
           else if (node === void 0 && this.schema)
             this.set(key, collectionFromPath(this.schema, rest, value));
@@ -1419,7 +1419,7 @@ var require_stringify = __commonJS({
   "node_modules/yaml/dist/stringify/stringify.js"(exports) {
     "use strict";
     var anchors = require_anchors();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var stringifyComment = require_stringifyComment();
     var stringifyString = require_stringifyString();
     function createStringifyContext(doc, options2) {
@@ -1472,7 +1472,7 @@ var require_stringify = __commonJS({
       }
       let tagObj = void 0;
       let obj;
-      if (identity.isScalar(item)) {
+      if (identity2.isScalar(item)) {
         obj = item.value;
         let match = tags.filter((t) => t.identify?.(obj));
         if (match.length > 1) {
@@ -1495,7 +1495,7 @@ var require_stringify = __commonJS({
       if (!doc.directives)
         return "";
       const props = [];
-      const anchor = (identity.isScalar(node) || identity.isCollection(node)) && node.anchor;
+      const anchor = (identity2.isScalar(node) || identity2.isCollection(node)) && node.anchor;
       if (anchor && anchors.anchorIsValid(anchor)) {
         anchors$1.add(anchor);
         props.push(`&${anchor}`);
@@ -1506,9 +1506,9 @@ var require_stringify = __commonJS({
       return props.join(" ");
     }
     function stringify9(item, ctx, onComment, onChompKeep) {
-      if (identity.isPair(item))
+      if (identity2.isPair(item))
         return item.toString(ctx, onComment, onChompKeep);
-      if (identity.isAlias(item)) {
+      if (identity2.isAlias(item)) {
         if (ctx.doc.directives)
           return item.toString(ctx);
         if (ctx.resolvedAliases?.has(item)) {
@@ -1522,15 +1522,15 @@ var require_stringify = __commonJS({
         }
       }
       let tagObj = void 0;
-      const node = identity.isNode(item) ? item : ctx.doc.createNode(item, { onTagObj: (o) => tagObj = o });
+      const node = identity2.isNode(item) ? item : ctx.doc.createNode(item, { onTagObj: (o) => tagObj = o });
       tagObj ?? (tagObj = getTagObject(ctx.doc.schema.tags, node));
       const props = stringifyProps(node, tagObj, ctx);
       if (props.length > 0)
         ctx.indentAtStart = (ctx.indentAtStart ?? 0) + props.length + 1;
-      const str = typeof tagObj.stringify === "function" ? tagObj.stringify(node, ctx, onComment, onChompKeep) : identity.isScalar(node) ? stringifyString.stringifyString(node, ctx, onComment, onChompKeep) : node.toString(ctx, onComment, onChompKeep);
+      const str = typeof tagObj.stringify === "function" ? tagObj.stringify(node, ctx, onComment, onChompKeep) : identity2.isScalar(node) ? stringifyString.stringifyString(node, ctx, onComment, onChompKeep) : node.toString(ctx, onComment, onChompKeep);
       if (!props)
         return str;
-      return identity.isScalar(node) || str[0] === "{" || str[0] === "[" ? `${props} ${str}` : `${props}
+      return identity2.isScalar(node) || str[0] === "{" || str[0] === "[" ? `${props} ${str}` : `${props}
 ${ctx.indent}${str}`;
     }
     exports.createStringifyContext = createStringifyContext;
@@ -1542,23 +1542,23 @@ ${ctx.indent}${str}`;
 var require_stringifyPair = __commonJS({
   "node_modules/yaml/dist/stringify/stringifyPair.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Scalar = require_Scalar();
     var stringify9 = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyPair({ key, value }, ctx, onComment, onChompKeep) {
       const { allNullValues, doc, indent, indentStep, options: { commentString, indentSeq, simpleKeys } } = ctx;
-      let keyComment = identity.isNode(key) && key.comment || null;
+      let keyComment = identity2.isNode(key) && key.comment || null;
       if (simpleKeys) {
         if (keyComment) {
           throw new Error("With simple keys, key nodes cannot have comments");
         }
-        if (identity.isCollection(key) || !identity.isNode(key) && typeof key === "object") {
+        if (identity2.isCollection(key) || !identity2.isNode(key) && typeof key === "object") {
           const msg = "With simple keys, collection cannot be used as a key value";
           throw new Error(msg);
         }
       }
-      let explicitKey = !simpleKeys && (!key || keyComment && value == null && !ctx.inFlow || identity.isCollection(key) || (identity.isScalar(key) ? key.type === Scalar.Scalar.BLOCK_FOLDED || key.type === Scalar.Scalar.BLOCK_LITERAL : typeof key === "object"));
+      let explicitKey = !simpleKeys && (!key || keyComment && value == null && !ctx.inFlow || identity2.isCollection(key) || (identity2.isScalar(key) ? key.type === Scalar.Scalar.BLOCK_FOLDED || key.type === Scalar.Scalar.BLOCK_LITERAL : typeof key === "object"));
       ctx = Object.assign({}, ctx, {
         allNullValues: false,
         implicitKey: !explicitKey && (simpleKeys || !allNullValues),
@@ -1599,7 +1599,7 @@ ${indent}:`;
           str += stringifyComment.lineComment(str, ctx.indent, commentString(keyComment));
       }
       let vsb, vcb, valueComment;
-      if (identity.isNode(value)) {
+      if (identity2.isNode(value)) {
         vsb = !!value.spaceBefore;
         vcb = value.commentBefore;
         valueComment = value.comment;
@@ -1611,10 +1611,10 @@ ${indent}:`;
           value = doc.createNode(value);
       }
       ctx.implicitKey = false;
-      if (!explicitKey && !keyComment && identity.isScalar(value))
+      if (!explicitKey && !keyComment && identity2.isScalar(value))
         ctx.indentAtStart = str.length + 1;
       chompKeep = false;
-      if (!indentSeq && indentStep.length >= 2 && !ctx.inFlow && !explicitKey && identity.isSeq(value) && !value.flow && !value.tag && !value.anchor) {
+      if (!indentSeq && indentStep.length >= 2 && !ctx.inFlow && !explicitKey && identity2.isSeq(value) && !value.flow && !value.tag && !value.anchor) {
         ctx.indent = ctx.indent.substring(2);
       }
       let valueCommentDone = false;
@@ -1634,7 +1634,7 @@ ${stringifyComment.indentComment(cs, ctx.indent)}`;
           ws += `
 ${ctx.indent}`;
         }
-      } else if (!explicitKey && identity.isCollection(value)) {
+      } else if (!explicitKey && identity2.isCollection(value)) {
         const vs0 = valueStr[0];
         const nl0 = valueStr.indexOf("\n");
         const hasNewline = nl0 !== -1;
@@ -1697,7 +1697,7 @@ var require_log = __commonJS({
 var require_merge = __commonJS({
   "node_modules/yaml/dist/schema/yaml-1.1/merge.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Scalar = require_Scalar();
     var MERGE_KEY = "<<";
     var merge = {
@@ -1710,10 +1710,10 @@ var require_merge = __commonJS({
       }),
       stringify: () => MERGE_KEY
     };
-    var isMergeKey = (ctx, key) => (merge.identify(key) || identity.isScalar(key) && (!key.type || key.type === Scalar.Scalar.PLAIN) && merge.identify(key.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge.tag && tag.default);
+    var isMergeKey = (ctx, key) => (merge.identify(key) || identity2.isScalar(key) && (!key.type || key.type === Scalar.Scalar.PLAIN) && merge.identify(key.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge.tag && tag.default);
     function addMergeToJSMap(ctx, map, value) {
       const source2 = resolveAliasValue(ctx, value);
-      if (identity.isSeq(source2))
+      if (identity2.isSeq(source2))
         for (const it of source2.items)
           mergeValue(ctx, map, it);
       else if (Array.isArray(source2))
@@ -1724,7 +1724,7 @@ var require_merge = __commonJS({
     }
     function mergeValue(ctx, map, value) {
       const source2 = resolveAliasValue(ctx, value);
-      if (!identity.isMap(source2))
+      if (!identity2.isMap(source2))
         throw new Error("Merge sources must be maps or map aliases");
       const srcMap = source2.toJSON(null, ctx, Map);
       for (const [key, value2] of srcMap) {
@@ -1745,7 +1745,7 @@ var require_merge = __commonJS({
       return map;
     }
     function resolveAliasValue(ctx, value) {
-      return ctx && identity.isAlias(value) ? value.resolve(ctx.doc, ctx) : value;
+      return ctx && identity2.isAlias(value) ? value.resolve(ctx.doc, ctx) : value;
     }
     exports.addMergeToJSMap = addMergeToJSMap;
     exports.isMergeKey = isMergeKey;
@@ -1760,10 +1760,10 @@ var require_addPairToJSMap = __commonJS({
     var log2 = require_log();
     var merge = require_merge();
     var stringify9 = require_stringify();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var toJS = require_toJS();
     function addPairToJSMap(ctx, map, { key, value }) {
-      if (identity.isNode(key) && key.addToJSMap)
+      if (identity2.isNode(key) && key.addToJSMap)
         key.addToJSMap(ctx, map, value);
       else if (merge.isMergeKey(ctx, key))
         merge.addMergeToJSMap(ctx, map, value);
@@ -1794,7 +1794,7 @@ var require_addPairToJSMap = __commonJS({
         return "";
       if (typeof jsKey !== "object")
         return String(jsKey);
-      if (identity.isNode(key) && ctx?.doc) {
+      if (identity2.isNode(key) && ctx?.doc) {
         const strCtx = stringify9.createStringifyContext(ctx.doc, {});
         strCtx.anchors = /* @__PURE__ */ new Set();
         for (const node of ctx.anchors.keys())
@@ -1824,7 +1824,7 @@ var require_Pair = __commonJS({
     var createNode = require_createNode();
     var stringifyPair = require_stringifyPair();
     var addPairToJSMap = require_addPairToJSMap();
-    var identity = require_identity();
+    var identity2 = require_identity();
     function createPair(key, value, ctx) {
       const k = createNode.createNode(key, void 0, ctx);
       const v = createNode.createNode(value, void 0, ctx);
@@ -1832,15 +1832,15 @@ var require_Pair = __commonJS({
     }
     var Pair = class _Pair {
       constructor(key, value = null) {
-        Object.defineProperty(this, identity.NODE_TYPE, { value: identity.PAIR });
+        Object.defineProperty(this, identity2.NODE_TYPE, { value: identity2.PAIR });
         this.key = key;
         this.value = value;
       }
       clone(schema) {
         let { key, value } = this;
-        if (identity.isNode(key))
+        if (identity2.isNode(key))
           key = key.clone(schema);
-        if (identity.isNode(value))
+        if (identity2.isNode(value))
           value = value.clone(schema);
         return new _Pair(key, value);
       }
@@ -1861,7 +1861,7 @@ var require_Pair = __commonJS({
 var require_stringifyCollection = __commonJS({
   "node_modules/yaml/dist/stringify/stringifyCollection.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var stringify9 = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyCollection(collection, ctx, options2) {
@@ -1877,14 +1877,14 @@ var require_stringifyCollection = __commonJS({
       for (let i = 0; i < items.length; ++i) {
         const item = items[i];
         let comment2 = null;
-        if (identity.isNode(item)) {
+        if (identity2.isNode(item)) {
           if (!chompKeep && item.spaceBefore)
             lines2.push("");
           addCommentBefore(ctx, lines2, item.commentBefore, chompKeep);
           if (item.comment)
             comment2 = item.comment;
-        } else if (identity.isPair(item)) {
-          const ik = identity.isNode(item.key) ? item.key : null;
+        } else if (identity2.isPair(item)) {
+          const ik = identity2.isNode(item.key) ? item.key : null;
           if (ik) {
             if (!chompKeep && ik.spaceBefore)
               lines2.push("");
@@ -1932,14 +1932,14 @@ ${indent}${line2}` : "\n";
       for (let i = 0; i < items.length; ++i) {
         const item = items[i];
         let comment = null;
-        if (identity.isNode(item)) {
+        if (identity2.isNode(item)) {
           if (item.spaceBefore)
             lines2.push("");
           addCommentBefore(ctx, lines2, item.commentBefore, false);
           if (item.comment)
             comment = item.comment;
-        } else if (identity.isPair(item)) {
-          const ik = identity.isNode(item.key) ? item.key : null;
+        } else if (identity2.isPair(item)) {
+          const ik = identity2.isNode(item.key) ? item.key : null;
           if (ik) {
             if (ik.spaceBefore)
               lines2.push("");
@@ -1947,7 +1947,7 @@ ${indent}${line2}` : "\n";
             if (ik.comment)
               reqNewline = true;
           }
-          const iv = identity.isNode(item.value) ? item.value : null;
+          const iv = identity2.isNode(item.value) ? item.value : null;
           if (iv) {
             if (iv.comment)
               comment = iv.comment;
@@ -2015,16 +2015,16 @@ var require_YAMLMap = __commonJS({
     var stringifyCollection = require_stringifyCollection();
     var addPairToJSMap = require_addPairToJSMap();
     var Collection = require_Collection();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Pair = require_Pair();
     var Scalar = require_Scalar();
     function findPair(items, key) {
-      const k = identity.isScalar(key) ? key.value : key;
+      const k = identity2.isScalar(key) ? key.value : key;
       for (const it of items) {
-        if (identity.isPair(it)) {
+        if (identity2.isPair(it)) {
           if (it.key === key || it.key === k)
             return it;
-          if (identity.isScalar(it.key) && it.key.value === k)
+          if (identity2.isScalar(it.key) && it.key.value === k)
             return it;
         }
       }
@@ -2035,7 +2035,7 @@ var require_YAMLMap = __commonJS({
         return "tag:yaml.org,2002:map";
       }
       constructor(schema) {
-        super(identity.MAP, schema);
+        super(identity2.MAP, schema);
         this.items = [];
       }
       /**
@@ -2073,7 +2073,7 @@ var require_YAMLMap = __commonJS({
        */
       add(pair, overwrite) {
         let _pair;
-        if (identity.isPair(pair))
+        if (identity2.isPair(pair))
           _pair = pair;
         else if (!pair || typeof pair !== "object" || !("key" in pair)) {
           _pair = new Pair.Pair(pair, pair?.value);
@@ -2084,7 +2084,7 @@ var require_YAMLMap = __commonJS({
         if (prev) {
           if (!overwrite)
             throw new Error(`Key ${_pair.key} already set`);
-          if (identity.isScalar(prev.value) && Scalar.isScalarValue(_pair.value))
+          if (identity2.isScalar(prev.value) && Scalar.isScalarValue(_pair.value))
             prev.value.value = _pair.value;
           else
             prev.value = _pair.value;
@@ -2108,7 +2108,7 @@ var require_YAMLMap = __commonJS({
       get(key, keepScalar) {
         const it = findPair(this.items, key);
         const node = it?.value;
-        return (!keepScalar && identity.isScalar(node) ? node.value : node) ?? void 0;
+        return (!keepScalar && identity2.isScalar(node) ? node.value : node) ?? void 0;
       }
       has(key) {
         return !!findPair(this.items, key);
@@ -2133,7 +2133,7 @@ var require_YAMLMap = __commonJS({
         if (!ctx)
           return JSON.stringify(this);
         for (const item of this.items) {
-          if (!identity.isPair(item))
+          if (!identity2.isPair(item))
             throw new Error(`Map items must all be pairs; found ${JSON.stringify(item)} instead`);
         }
         if (!ctx.allNullValues && this.hasAllNullValues(false))
@@ -2156,7 +2156,7 @@ var require_YAMLMap = __commonJS({
 var require_map = __commonJS({
   "node_modules/yaml/dist/schema/common/map.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var YAMLMap = require_YAMLMap();
     var map = {
       collection: "map",
@@ -2164,7 +2164,7 @@ var require_map = __commonJS({
       nodeClass: YAMLMap.YAMLMap,
       tag: "tag:yaml.org,2002:map",
       resolve(map2, onError) {
-        if (!identity.isMap(map2))
+        if (!identity2.isMap(map2))
           onError("Expected a mapping for this tag");
         return map2;
       },
@@ -2181,7 +2181,7 @@ var require_YAMLSeq = __commonJS({
     var createNode = require_createNode();
     var stringifyCollection = require_stringifyCollection();
     var Collection = require_Collection();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Scalar = require_Scalar();
     var toJS = require_toJS();
     var YAMLSeq = class extends Collection.Collection {
@@ -2189,7 +2189,7 @@ var require_YAMLSeq = __commonJS({
         return "tag:yaml.org,2002:seq";
       }
       constructor(schema) {
-        super(identity.SEQ, schema);
+        super(identity2.SEQ, schema);
         this.items = [];
       }
       add(value) {
@@ -2215,7 +2215,7 @@ var require_YAMLSeq = __commonJS({
         if (typeof idx !== "number")
           return void 0;
         const it = this.items[idx];
-        return !keepScalar && identity.isScalar(it) ? it.value : it;
+        return !keepScalar && identity2.isScalar(it) ? it.value : it;
       }
       /**
        * Checks if the collection includes a value with the key `key`.
@@ -2239,7 +2239,7 @@ var require_YAMLSeq = __commonJS({
         if (typeof idx !== "number")
           throw new Error(`Expected a valid index, not ${key}.`);
         const prev = this.items[idx];
-        if (identity.isScalar(prev) && Scalar.isScalarValue(value))
+        if (identity2.isScalar(prev) && Scalar.isScalarValue(value))
           prev.value = value;
         else
           this.items[idx] = value;
@@ -2281,7 +2281,7 @@ var require_YAMLSeq = __commonJS({
       }
     };
     function asItemIndex(key) {
-      let idx = identity.isScalar(key) ? key.value : key;
+      let idx = identity2.isScalar(key) ? key.value : key;
       if (idx && typeof idx === "string")
         idx = Number(idx);
       return typeof idx === "number" && Number.isInteger(idx) && idx >= 0 ? idx : null;
@@ -2294,7 +2294,7 @@ var require_YAMLSeq = __commonJS({
 var require_seq = __commonJS({
   "node_modules/yaml/dist/schema/common/seq.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var YAMLSeq = require_YAMLSeq();
     var seq = {
       collection: "seq",
@@ -2302,7 +2302,7 @@ var require_seq = __commonJS({
       nodeClass: YAMLSeq.YAMLSeq,
       tag: "tag:yaml.org,2002:seq",
       resolve(seq2, onError) {
-        if (!identity.isSeq(seq2))
+        if (!identity2.isSeq(seq2))
           onError("Expected a sequence for this tag");
         return seq2;
       },
@@ -2656,17 +2656,17 @@ var require_binary = __commonJS({
 var require_pairs = __commonJS({
   "node_modules/yaml/dist/schema/yaml-1.1/pairs.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Pair = require_Pair();
     var Scalar = require_Scalar();
     var YAMLSeq = require_YAMLSeq();
     function resolvePairs(seq, onError) {
-      if (identity.isSeq(seq)) {
+      if (identity2.isSeq(seq)) {
         for (let i = 0; i < seq.items.length; ++i) {
           let item = seq.items[i];
-          if (identity.isPair(item))
+          if (identity2.isPair(item))
             continue;
-          else if (identity.isMap(item)) {
+          else if (identity2.isMap(item)) {
             if (item.items.length > 1)
               onError("Each pair must have its own sequence indicator");
             const pair = item.items[0] || new Pair.Pair(new Scalar.Scalar(null));
@@ -2680,7 +2680,7 @@ ${cn.comment}` : item.comment;
             }
             item = pair;
           }
-          seq.items[i] = identity.isPair(item) ? item : new Pair.Pair(item);
+          seq.items[i] = identity2.isPair(item) ? item : new Pair.Pair(item);
         }
       } else
         onError("Expected a sequence for this tag");
@@ -2734,7 +2734,7 @@ ${cn.comment}` : item.comment;
 var require_omap = __commonJS({
   "node_modules/yaml/dist/schema/yaml-1.1/omap.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var toJS = require_toJS();
     var YAMLMap = require_YAMLMap();
     var YAMLSeq = require_YAMLSeq();
@@ -2761,7 +2761,7 @@ var require_omap = __commonJS({
           ctx.onCreate(map);
         for (const pair of this.items) {
           let key, value;
-          if (identity.isPair(pair)) {
+          if (identity2.isPair(pair)) {
             key = toJS.toJS(pair.key, "", ctx);
             value = toJS.toJS(pair.value, key, ctx);
           } else {
@@ -2791,7 +2791,7 @@ var require_omap = __commonJS({
         const pairs$1 = pairs.resolvePairs(seq, onError);
         const seenKeys = [];
         for (const { key } of pairs$1.items) {
-          if (identity.isScalar(key)) {
+          if (identity2.isScalar(key)) {
             if (seenKeys.includes(key.value)) {
               onError(`Ordered maps must not include duplicate keys: ${key.value}`);
             } else {
@@ -2972,7 +2972,7 @@ var require_int2 = __commonJS({
 var require_set = __commonJS({
   "node_modules/yaml/dist/schema/yaml-1.1/set.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Pair = require_Pair();
     var YAMLMap = require_YAMLMap();
     var YAMLSet = class _YAMLSet extends YAMLMap.YAMLMap {
@@ -2982,7 +2982,7 @@ var require_set = __commonJS({
       }
       add(key) {
         let pair;
-        if (identity.isPair(key))
+        if (identity2.isPair(key))
           pair = key;
         else if (key && typeof key === "object" && "key" in key && "value" in key && key.value === null)
           pair = new Pair.Pair(key.key, null);
@@ -2998,7 +2998,7 @@ var require_set = __commonJS({
        */
       get(key, keepPair) {
         const pair = YAMLMap.findPair(this.items, key);
-        return !keepPair && identity.isPair(pair) ? identity.isScalar(pair.key) ? pair.key.value : pair.key : pair;
+        return !keepPair && identity2.isPair(pair) ? identity2.isScalar(pair.key) ? pair.key.value : pair.key : pair;
       }
       set(key, value) {
         if (typeof value !== "boolean")
@@ -3042,7 +3042,7 @@ var require_set = __commonJS({
       tag: "tag:yaml.org,2002:set",
       createNode: (schema, iterable, ctx) => YAMLSet.from(schema, iterable, ctx),
       resolve(map, onError) {
-        if (identity.isMap(map)) {
+        if (identity2.isMap(map)) {
           if (map.hasAllNullValues(true))
             return Object.assign(new YAMLSet(), map);
           else
@@ -3287,7 +3287,7 @@ var require_tags = __commonJS({
 var require_Schema = __commonJS({
   "node_modules/yaml/dist/schema/Schema.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var map = require_map();
     var seq = require_seq();
     var string = require_string();
@@ -3300,9 +3300,9 @@ var require_Schema = __commonJS({
         this.knownTags = resolveKnownTags ? tags.coreKnownTags : {};
         this.tags = tags.getTags(customTags, this.name, merge);
         this.toStringOptions = toStringDefaults ?? null;
-        Object.defineProperty(this, identity.MAP, { value: map.map });
-        Object.defineProperty(this, identity.SCALAR, { value: string.string });
-        Object.defineProperty(this, identity.SEQ, { value: seq.seq });
+        Object.defineProperty(this, identity2.MAP, { value: map.map });
+        Object.defineProperty(this, identity2.SCALAR, { value: string.string });
+        Object.defineProperty(this, identity2.SEQ, { value: seq.seq });
         this.sortMapEntries = typeof sortMapEntries === "function" ? sortMapEntries : sortMapEntries === true ? sortMapEntriesByKey : null;
       }
       clone() {
@@ -3319,7 +3319,7 @@ var require_Schema = __commonJS({
 var require_stringifyDocument = __commonJS({
   "node_modules/yaml/dist/stringify/stringifyDocument.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var stringify9 = require_stringify();
     var stringifyComment = require_stringifyComment();
     function stringifyDocument(doc, options2) {
@@ -3346,7 +3346,7 @@ var require_stringifyDocument = __commonJS({
       let chompKeep = false;
       let contentComment = null;
       if (doc.contents) {
-        if (identity.isNode(doc.contents)) {
+        if (identity2.isNode(doc.contents)) {
           if (doc.contents.spaceBefore && hasDirectives)
             lines2.push("");
           if (doc.contents.commentBefore) {
@@ -3401,7 +3401,7 @@ var require_Document = __commonJS({
     "use strict";
     var Alias = require_Alias();
     var Collection = require_Collection();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Pair = require_Pair();
     var toJS = require_toJS();
     var Schema = require_Schema();
@@ -3416,7 +3416,7 @@ var require_Document = __commonJS({
         this.comment = null;
         this.errors = [];
         this.warnings = [];
-        Object.defineProperty(this, identity.NODE_TYPE, { value: identity.DOC });
+        Object.defineProperty(this, identity2.NODE_TYPE, { value: identity2.DOC });
         let _replacer = null;
         if (typeof replacer === "function" || Array.isArray(replacer)) {
           _replacer = replacer;
@@ -3452,7 +3452,7 @@ var require_Document = __commonJS({
        */
       clone() {
         const copy = Object.create(_Document.prototype, {
-          [identity.NODE_TYPE]: { value: identity.DOC }
+          [identity2.NODE_TYPE]: { value: identity2.DOC }
         });
         copy.commentBefore = this.commentBefore;
         copy.comment = this.comment;
@@ -3462,7 +3462,7 @@ var require_Document = __commonJS({
         if (this.directives)
           copy.directives = this.directives.clone();
         copy.schema = this.schema.clone();
-        copy.contents = identity.isNode(this.contents) ? this.contents.clone(copy.schema) : this.contents;
+        copy.contents = identity2.isNode(this.contents) ? this.contents.clone(copy.schema) : this.contents;
         if (this.range)
           copy.range = this.range.slice();
         return copy;
@@ -3525,7 +3525,7 @@ var require_Document = __commonJS({
           sourceObjects
         };
         const node = createNode.createNode(value, tag, ctx);
-        if (flow && identity.isCollection(node))
+        if (flow && identity2.isCollection(node))
           node.flow = true;
         setAnchors();
         return node;
@@ -3565,7 +3565,7 @@ var require_Document = __commonJS({
        * `true` (collections are always returned intact).
        */
       get(key, keepScalar) {
-        return identity.isCollection(this.contents) ? this.contents.get(key, keepScalar) : void 0;
+        return identity2.isCollection(this.contents) ? this.contents.get(key, keepScalar) : void 0;
       }
       /**
        * Returns item at `path`, or `undefined` if not found. By default unwraps
@@ -3574,14 +3574,14 @@ var require_Document = __commonJS({
        */
       getIn(path, keepScalar) {
         if (Collection.isEmptyPath(path))
-          return !keepScalar && identity.isScalar(this.contents) ? this.contents.value : this.contents;
-        return identity.isCollection(this.contents) ? this.contents.getIn(path, keepScalar) : void 0;
+          return !keepScalar && identity2.isScalar(this.contents) ? this.contents.value : this.contents;
+        return identity2.isCollection(this.contents) ? this.contents.getIn(path, keepScalar) : void 0;
       }
       /**
        * Checks if the document includes a value with the key `key`.
        */
       has(key) {
-        return identity.isCollection(this.contents) ? this.contents.has(key) : false;
+        return identity2.isCollection(this.contents) ? this.contents.has(key) : false;
       }
       /**
        * Checks if the document includes a value at `path`.
@@ -3589,7 +3589,7 @@ var require_Document = __commonJS({
       hasIn(path) {
         if (Collection.isEmptyPath(path))
           return this.contents !== void 0;
-        return identity.isCollection(this.contents) ? this.contents.hasIn(path) : false;
+        return identity2.isCollection(this.contents) ? this.contents.hasIn(path) : false;
       }
       /**
        * Sets a value in this document. For `!!set`, `value` needs to be a
@@ -3696,7 +3696,7 @@ var require_Document = __commonJS({
       }
     };
     function assertCollection(contents) {
-      if (identity.isCollection(contents))
+      if (identity2.isCollection(contents))
         return true;
       throw new Error("Expected a YAML collection as document contents");
     }
@@ -3967,12 +3967,12 @@ var require_util_flow_indent_check = __commonJS({
 var require_util_map_includes = __commonJS({
   "node_modules/yaml/dist/compose/util-map-includes.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     function mapIncludes(ctx, items, search) {
       const { uniqueKeys } = ctx.options;
       if (uniqueKeys === false)
         return false;
-      const isEqual = typeof uniqueKeys === "function" ? uniqueKeys : (a, b) => a === b || identity.isScalar(a) && identity.isScalar(b) && a.value === b.value;
+      const isEqual = typeof uniqueKeys === "function" ? uniqueKeys : (a, b) => a === b || identity2.isScalar(a) && identity2.isScalar(b) && a.value === b.value;
       return items.some((pair) => isEqual(pair.key, search));
     }
     exports.mapIncludes = mapIncludes;
@@ -4185,7 +4185,7 @@ var require_resolve_end = __commonJS({
 var require_resolve_flow_collection = __commonJS({
   "node_modules/yaml/dist/compose/resolve-flow-collection.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Pair = require_Pair();
     var YAMLMap = require_YAMLMap();
     var YAMLSeq = require_YAMLSeq();
@@ -4264,7 +4264,7 @@ var require_resolve_flow_collection = __commonJS({
             }
             if (prevItemComment) {
               let prev = coll.items[coll.items.length - 1];
-              if (identity.isPair(prev))
+              if (identity2.isPair(prev))
                 prev = prev.value ?? prev.key;
               if (prev.comment)
                 prev.comment += "\n" + prevItemComment;
@@ -4379,7 +4379,7 @@ var require_resolve_flow_collection = __commonJS({
 var require_compose_collection = __commonJS({
   "node_modules/yaml/dist/compose/compose-collection.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Scalar = require_Scalar();
     var YAMLMap = require_YAMLMap();
     var YAMLSeq = require_YAMLSeq();
@@ -4429,7 +4429,7 @@ var require_compose_collection = __commonJS({
       }
       const coll = resolveCollection(CN, ctx, token, onError, tagName, tag);
       const res = tag.resolve?.(coll, (msg) => onError(tagToken, "TAG_RESOLVE_FAILED", msg), ctx.options) ?? coll;
-      const node = identity.isNode(res) ? res : new Scalar.Scalar(res);
+      const node = identity2.isNode(res) ? res : new Scalar.Scalar(res);
       node.range = coll.range;
       node.tag = tagName;
       if (tag?.format)
@@ -4848,7 +4848,7 @@ var require_resolve_flow_scalar = __commonJS({
 var require_compose_scalar = __commonJS({
   "node_modules/yaml/dist/compose/compose-scalar.js"(exports) {
     "use strict";
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Scalar = require_Scalar();
     var resolveBlockScalar = require_resolve_block_scalar();
     var resolveFlowScalar = require_resolve_flow_scalar();
@@ -4857,17 +4857,17 @@ var require_compose_scalar = __commonJS({
       const tagName = tagToken ? ctx.directives.tagName(tagToken.source, (msg) => onError(tagToken, "TAG_RESOLVE_FAILED", msg)) : null;
       let tag;
       if (ctx.options.stringKeys && ctx.atKey) {
-        tag = ctx.schema[identity.SCALAR];
+        tag = ctx.schema[identity2.SCALAR];
       } else if (tagName)
         tag = findScalarTagByName(ctx.schema, value, tagName, tagToken, onError);
       else if (token.type === "scalar")
         tag = findScalarTagByTest(ctx, value, token, onError);
       else
-        tag = ctx.schema[identity.SCALAR];
+        tag = ctx.schema[identity2.SCALAR];
       let scalar;
       try {
         const res = tag.resolve(value, (msg) => onError(tagToken ?? token, "TAG_RESOLVE_FAILED", msg), ctx.options);
-        scalar = identity.isScalar(res) ? res : new Scalar.Scalar(res);
+        scalar = identity2.isScalar(res) ? res : new Scalar.Scalar(res);
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
         onError(tagToken ?? token, "TAG_RESOLVE_FAILED", msg);
@@ -4887,7 +4887,7 @@ var require_compose_scalar = __commonJS({
     }
     function findScalarTagByName(schema, value, tagName, tagToken, onError) {
       if (tagName === "!")
-        return schema[identity.SCALAR];
+        return schema[identity2.SCALAR];
       const matchWithTest = [];
       for (const tag of schema.tags) {
         if (!tag.collection && tag.tag === tagName) {
@@ -4906,12 +4906,12 @@ var require_compose_scalar = __commonJS({
         return kt;
       }
       onError(tagToken, "TAG_RESOLVE_FAILED", `Unresolved tag: ${tagName}`, tagName !== "tag:yaml.org,2002:str");
-      return schema[identity.SCALAR];
+      return schema[identity2.SCALAR];
     }
     function findScalarTagByTest({ atKey, directives, schema }, value, token, onError) {
-      const tag = schema.tags.find((tag2) => (tag2.default === true || atKey && tag2.default === "key") && tag2.test?.test(value)) || schema[identity.SCALAR];
+      const tag = schema.tags.find((tag2) => (tag2.default === true || atKey && tag2.default === "key") && tag2.test?.test(value)) || schema[identity2.SCALAR];
       if (schema.compat) {
-        const compat = schema.compat.find((tag2) => tag2.default && tag2.test?.test(value)) ?? schema[identity.SCALAR];
+        const compat = schema.compat.find((tag2) => tag2.default && tag2.test?.test(value)) ?? schema[identity2.SCALAR];
         if (tag.tag !== compat.tag) {
           const ts = directives.tagString(tag.tag);
           const cs = directives.tagString(compat.tag);
@@ -4960,7 +4960,7 @@ var require_compose_node = __commonJS({
   "node_modules/yaml/dist/compose/compose-node.js"(exports) {
     "use strict";
     var Alias = require_Alias();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var composeCollection = require_compose_collection();
     var composeScalar = require_compose_scalar();
     var resolveEnd = require_resolve_end();
@@ -5006,7 +5006,7 @@ var require_compose_node = __commonJS({
       node ?? (node = composeEmptyNode(ctx, token.offset, void 0, null, props, onError));
       if (anchor && node.anchor === "")
         onError(anchor, "BAD_ALIAS", "Anchor cannot be an empty string");
-      if (atKey && ctx.options.stringKeys && (!identity.isScalar(node) || typeof node.value !== "string" || node.tag && node.tag !== "tag:yaml.org,2002:str")) {
+      if (atKey && ctx.options.stringKeys && (!identity2.isScalar(node) || typeof node.value !== "string" || node.tag && node.tag !== "tag:yaml.org,2002:str")) {
         const msg = "With stringKeys, all keys must be strings";
         onError(tag ?? token, "NON_STRING_KEY", msg);
       }
@@ -5112,7 +5112,7 @@ var require_composer = __commonJS({
     var directives = require_directives();
     var Document = require_Document();
     var errors = require_errors();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var composeDoc = require_compose_doc();
     var resolveEnd = require_resolve_end();
     function getErrorPos(src) {
@@ -5174,9 +5174,9 @@ var require_composer = __commonJS({
 ${comment}` : comment;
           } else if (afterEmptyLine || doc.directives.docStart || !dc) {
             doc.commentBefore = comment;
-          } else if (identity.isCollection(dc) && !dc.flow && dc.items.length > 0) {
+          } else if (identity2.isCollection(dc) && !dc.flow && dc.items.length > 0) {
             let it = dc.items[0];
-            if (identity.isPair(it))
+            if (identity2.isPair(it))
               it = it.key;
             const cb = it.commentBefore;
             it.commentBefore = cb ? `${comment}
@@ -7224,7 +7224,7 @@ var require_public_api = __commonJS({
     var Document = require_Document();
     var errors = require_errors();
     var log2 = require_log();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var lineCounter = require_line_counter();
     var parser = require_parser();
     function parseOptions(options2) {
@@ -7302,7 +7302,7 @@ var require_public_api = __commonJS({
         if (!keepUndefined)
           return void 0;
       }
-      if (identity.isDocument(value) && !_replacer)
+      if (identity2.isDocument(value) && !_replacer)
         return value.toString(options2);
       return new Document.Document(value, _replacer, options2).toString(options2);
     }
@@ -7322,7 +7322,7 @@ var require_dist = __commonJS({
     var Schema = require_Schema();
     var errors = require_errors();
     var Alias = require_Alias();
-    var identity = require_identity();
+    var identity2 = require_identity();
     var Pair = require_Pair();
     var Scalar = require_Scalar();
     var YAMLMap = require_YAMLMap();
@@ -7340,14 +7340,14 @@ var require_dist = __commonJS({
     exports.YAMLParseError = errors.YAMLParseError;
     exports.YAMLWarning = errors.YAMLWarning;
     exports.Alias = Alias.Alias;
-    exports.isAlias = identity.isAlias;
-    exports.isCollection = identity.isCollection;
-    exports.isDocument = identity.isDocument;
-    exports.isMap = identity.isMap;
-    exports.isNode = identity.isNode;
-    exports.isPair = identity.isPair;
-    exports.isScalar = identity.isScalar;
-    exports.isSeq = identity.isSeq;
+    exports.isAlias = identity2.isAlias;
+    exports.isCollection = identity2.isCollection;
+    exports.isDocument = identity2.isDocument;
+    exports.isMap = identity2.isMap;
+    exports.isNode = identity2.isNode;
+    exports.isPair = identity2.isPair;
+    exports.isScalar = identity2.isScalar;
+    exports.isSeq = identity2.isSeq;
     exports.Pair = Pair.Pair;
     exports.Scalar = Scalar.Scalar;
     exports.YAMLMap = YAMLMap.YAMLMap;
@@ -9161,8 +9161,8 @@ var require_code2 = __commonJS({
           compositeRule: true
         }, schValid);
         gen.assign(valid, (0, codegen_1._)`${valid} || ${schValid}`);
-        const merged = cxt.mergeValidEvaluated(schCxt, schValid);
-        if (!merged)
+        const merged2 = cxt.mergeValidEvaluated(schCxt, schValid);
+        if (!merged2)
           gen.if((0, codegen_1.not)(valid));
       }));
       cxt.result(valid, () => cxt.reset(), () => cxt.error(true));
@@ -14667,7 +14667,7 @@ var operations = define({
   find: { about: "Servicios cuyo nombre contiene un texto.", needs: ["text"], free: true, current: true, columns: { service: "exact" } },
   routes: { about: "Rutas an\xF3malas: suben de volumen, de 4xx o de 5xx frente a la l\xEDnea base.", needs: ["services"], compares: true, columns: { service: "exact", method: "exact", route: "text", samples: "number", ...statuses, base4xx: "number", base5xx: "number" } },
   clients: { about: "Clientes nuevos: User-Agents casi ausentes en la l\xEDnea base. \xDAsala en servicios de entrada.", needs: ["services"], compares: true, columns: { client: "exact", samples: "number", ...statuses, routes: "number", route: "text" } },
-  probing: { about: "Sondeo, bypass por ruta, payloads y esc\xE1neres en todos los servicios. Usa tramos de 1 hora: escanea mucho.", columns: { service: "exact", kind: "exact", status: "exact", samples: "number", total: "number", routes: "number", ips: "number", client: "exact", examples: "text" } },
+  probing: { about: "Sondeo, bypass por ruta, payloads y esc\xE1neres en todos los servicios. Usa tramos de 1 hora: escanea mucho.", accepts: ["services"], columns: { service: "exact", kind: "exact", status: "exact", samples: "number", total: "number", routes: "number", ips: "number", client: "exact", examples: "text" } },
   "ip-concentration": { about: "Reparto de los requests de una ruta entre IPs.", needs: ["services", "route"], columns: { service: "exact", ips: "number", total: "number", p50: "number", max: "number" } },
   "legit-impact": { about: "Tr\xE1fico de un cliente sospechoso frente al resto, en el tiempo.", needs: ["services", "client"], columns: { time: "time", suspect: "number", suspect_ok: "number", rest: "number", rest_5xx: "number", rest_p95_ms: "number" } },
   trail: { about: "Todo lo que toc\xF3 un cliente, en cualquier servicio.", needs: ["client"], columns: { service: "exact", method: "exact", route: "text", total: "number", ok: "number", ips: "number", first: "time", last: "time" } },
@@ -14760,6 +14760,7 @@ var now = 'v=="now"';
 var base = 'v=="base"';
 var counts = `samples=countIf(${now}), total=${sum(now)}, base=${sum(base)}, ok=${sum(`${now} and code<300`)}, s4xx=${sum(`${now} and code>=400 and code<500`)}, s5xx=${sum(`${now} and code>=500`)}`;
 var contains = (name2, values) => values.map((v) => `contains(${name2}, ${text(v)})`).join(" or ");
+var anyCase = (name2, values) => values.map((v) => `contains(${name2}, ${text(v)}, caseSensitive:false)`).join(" or ");
 var probes = ["/.env", "/.git", "swagger", "api-docs", "wp-admin", "xmlrpc"];
 var bypasses = ["..", "%2e", "%2f"];
 var payloads = ["%27", "%22", "%3c", "%24%7b", "%23%7b", "%0a", "%00", "jndi", "union%20", "select%20", "sleep(", "etc/passwd", "169.254.169.254"];
@@ -14926,7 +14927,8 @@ ${weigh}
 | filter samples>=20 and total>5*base
 | sort total desc | limit 15`,
     probing: (q) => `fetch spans, ${at(q)}
-| filter request.is_root_span == true
+| filter request.is_root_span == true${q.workloads.length ? ` and ${inServices(q)}` : ""}
+| filter ${anyCase("url.path", [";", ...bypasses, ...probes, "actuator", ...payloads])} or ${anyCase(agent, ["${", "() {", ...scanners])}
 | fieldsAdd ua=coalesce(${agent}, ""), p=lower(coalesce(url.path, ""))
 | fieldsAdd health=(${contains("ua", ["GoogleHC", "kube-probe"])}) and (${healthPaths.map((path) => `endsWith(p, ${text(path)})`).join(" or ")})
 | fieldsAdd bypass=contains(replaceString(p, ";jsessionid", ""), ";") or ${contains("p", bypasses)}
@@ -15958,7 +15960,7 @@ var org_default = {
       description: "Topes de cada diagn\xF3stico.",
       properties: {
         default_window: { type: "string", pattern: "^[0-9]+[mh]$", default: "1h", description: "Ventana si no se indica otra." },
-        max_window: { type: "string", pattern: "^[0-9]+[mh]$", default: "6h", description: "Ventana m\xE1xima." },
+        max_window: { type: "string", pattern: "^[0-9]+[mh]$", default: "12h", description: "Ventana m\xE1xima." },
         scan_limit_gb: { type: "integer", minimum: 1, default: 50, description: "GB m\xE1ximos por consulta." },
         investigation_limit_gb: { type: "integer", minimum: 1, default: 600, description: "GB m\xE1ximos de las consultas que siguen a una evidencia, entre todos los agentes." }
       }
@@ -16545,6 +16547,7 @@ function hours(text3) {
   if (!amount) throw new UserError(`Duraci\xF3n no v\xE1lida: ${text3}`);
   return Number(amount) * { m: 1 / 60, h: 1, d: 24 }[unit];
 }
+var latest = (max) => ({ from: new Date(Date.now() - hours(max) * 36e5).toISOString(), to: (/* @__PURE__ */ new Date()).toISOString() });
 function readWindow(from, to, max) {
   const zoned = /(Z|[+-]\d{2}:\d{2})$/;
   const [start, end] = [from, to].map((t) => t && zoned.test(t) ? Date.parse(t) : NaN);
@@ -17304,22 +17307,34 @@ function attackSignals(endpoints) {
 }
 var traversal = /(\.\.|%2e%2e)(%2f|\/)/i;
 var traversed = (probes2) => [...new Set(probes2.filter((p) => String(p.status).startsWith("2") && traversal.test(p.examples)).map((p) => p.service))];
+var actors = (attack) => attack.clients?.slice(0, 2).map((actor) => ({ ...attack, ...actor })) ?? [attack];
 var bypassSamples = 5;
 var bypassRoutes = 2;
 function bypassSignals(probes2, exposed2) {
   const groups2 = Object.values(Object.groupBy(probes2.filter((p) => p.kind === "bypass" && exposed2(p.service)), (p) => p.service));
   return groups2.flatMap((group) => {
     const rows = group;
-    const sum3 = (key, status3) => rows.filter((r) => String(r.status).startsWith(status3)).reduce((n3, r) => n3 + r[key], 0);
+    const count = (own, key, status3) => own.filter((r) => String(r.status).startsWith(status3)).reduce((n3, r) => n3 + r[key], 0);
+    const sum3 = (key, status3) => count(rows, key, status3);
     const passed = rows.filter((r) => String(r.status).startsWith("2")).sort((a, b) => b.total - a.total);
     const paths = [...new Set(passed.flatMap((r) => r.examples.split(" ")))];
     const routes = Math.max(paths.length, ...passed.map((r) => r.routes));
     if (sum3("samples", "2") < bypassSamples || routes < bypassRoutes) return [];
     const ips = Math.max(...rows.map((r) => r.ips));
+    const clients = Object.entries(Object.groupBy(rows, (r) => r.client)).map(([client, own]) => ({
+      client,
+      samples: count(own, "samples", ""),
+      total: count(own, "total", ""),
+      ok: count(own, "total", "2"),
+      s4xx: count(own, "total", "4"),
+      s5xx: count(own, "total", "5"),
+      ips: Math.max(...own.map((r) => r.ips))
+    })).filter((actor) => actor.ok > 0).sort((a, b) => b.ok - a.ok).slice(0, 5);
     return [{
       service: rows[0].service,
       endpoint: "bypass de autorizaci\xF3n por ruta",
-      client: passed[0].client,
+      client: clients[0].client,
+      clients,
       confidence: "media",
       samples: sum3("samples", ""),
       total: sum3("total", ""),
@@ -17503,7 +17518,7 @@ function linked(content, files) {
   return files.filter((f) => /\.\w+$/.test(f) && !/test/i.test(f) && names.has(stem(f).replace(/Impl$/, ""))).sort((a, b) => rank(a) - rank(b)).slice(0, 5);
 }
 var body = (content) => content.split("\n").map((text3, i) => `${i + 1}	${text3}`).filter((l) => !/^\d+\t\s*(import\b|package\b|from\b|using\b|$)/.test(l)).slice(0, 60).join("\n");
-async function facts(org2, team2, suspects) {
+async function facts(org2, team2, suspects2) {
   const missing = [];
   const source2 = code(org2);
   async function one({ service: service2, version, samples, route }) {
@@ -17531,7 +17546,7 @@ async function facts(org2, team2, suspects) {
     return [`# ${repo} | versi\xF3n ${version ?? "desconocida"} | commit ${built?.commit ?? "no resuelto: es la rama por defecto"}`, ...parts.filter(([, body2]) => body2).map(([title, body2]) => `## ${title}
 ${body2}`)].join("\n");
   }
-  const read3 = await Promise.all(suspects.map((s) => one(s).catch((error) => {
+  const read3 = await Promise.all(suspects2.map((s) => one(s).catch((error) => {
     if (!(error instanceof UserError)) throw error;
     missing.push(`c\xF3digo de ${s.service}: ${error.message}`);
     return "";
@@ -17636,9 +17651,9 @@ async function similar(signals, cases2) {
     story.run(c.id, [c.title, c.origin, c.root_cause, c.signature, ...c.fingerprint ?? [], c.story].filter(Boolean).join("\n"));
   }
   const hits = new Map(known2.map((c) => [c.id, { cause: [], errors: [], loose: [] }]));
-  const same2 = db.prepare("select distinct id from mark where value = ?");
+  const same3 = db.prepare("select distinct id from mark where value = ?");
   const near = db.prepare("select id from story where story match ?");
-  for (const s of signals) for (const { id } of same2.all(s)) hits.get(String(id))[s.startsWith("error @") ? "errors" : "cause"].push(s);
+  for (const s of signals) for (const { id } of same3.all(s)) hits.get(String(id))[s.startsWith("error @") ? "errors" : "cause"].push(s);
   for (const w of words(signals)) for (const { id } of near.all(`"${w}"`)) hits.get(String(id)).loose.push(w);
   db.close();
   return known2.map((c) => ({ c, ...hits.get(c.id) })).filter(({ cause, errors, loose }) => cause.length || errors.length || loose.length >= 2).sort((a, b) => b.cause.length - a.cause.length || b.errors.length - a.errors.length || b.loose.length - a.loose.length).slice(0, 3).map(({ c, cause, errors, loose }) => ({
@@ -17740,6 +17755,12 @@ function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
   };
   return { id, dir, source: source2, save: save2, missing, cost, take, finish, alike, border };
 }
+function aligned({ from, to }, minutes3) {
+  const [start, end, step2, edge2] = [Date.parse(from), Date.parse(to), minutes3 * 6e4, 10 * 6e4];
+  const cuts = Array.from({ length: Math.ceil((end - start) / step2) + 1 }, (_, i) => (Math.floor(start / step2) + i) * step2).filter((time) => time - start >= edge2 && end - time >= edge2);
+  const limits2 = [start, ...cuts, end].map((time) => new Date(time).toISOString());
+  return limits2.slice(1).map((limit, i) => ({ from: limits2[i], to: limit }));
+}
 function slices({ from, to }, minutes3) {
   const [start, end, step2] = [Date.parse(from), Date.parse(to), minutes3 * 6e4];
   return Array.from({ length: Math.ceil((end - start) / step2) }, (_, i) => ({ from: new Date(start + i * step2).toISOString(), to: new Date(Math.min(end, start + (i + 1) * step2)).toISOString() }));
@@ -17777,21 +17798,27 @@ function activity(rows, from, to, zone) {
     reviewed: `${local(from, zone)} a ${local(to, zone)}`
   }];
 }
-var status = (followed) => followed.filter(([title]) => title.startsWith("actividad real")).flatMap(([title, [seen2]]) => seen2 ? [`estado del ataque${title.slice(title.lastIndexOf(" "))}: ${String(seen2.end).toUpperCase()}. Primer request ${seen2.first}, \xFAltimo ${seen2.last}, pausas: ${seen2.pauses}`] : []);
+var status = (followed) => followed.filter(([title]) => title.startsWith("actividad real")).flatMap(([title, [seen2]]) => seen2 ? [`estado del ataque${title.slice(title.lastIndexOf(" "))}${seen2.client ? `, cliente ${seen2.client}` : ""}: ${String(seen2.end).toUpperCase()}. Primer request ${seen2.first}, \xFAltimo ${seen2.last}, pausas: ${seen2.pauses}`] : []);
+var firstSeen = (followed) => {
+  const times2 = followed.filter(([title]) => title.startsWith("actividad real")).flatMap(([, rows]) => rows.map((r) => Date.parse(String(r.first))));
+  return times2.length ? new Date(Math.min(...times2)).toISOString() : void 0;
+};
 async function follow(attack, i, take, window2, attacked2, zone) {
   const [client] = attack.client ? [{ client: attack.client, samples: attack.samples, total: attack.total, base: attack.base, ok: attack.ok, s4xx: attack.s4xx, s5xx: attack.s5xx, ips: attack.ips }] : await take("clients", { services: attacked2 }, window2, `clients-${i + 1}`);
   if (!client) return [[`cliente nuevo en ${attacked2}`, []]];
   const marker = String(client.client);
   const from = new Date(Date.parse(window2.from) - 3 * hour2).toISOString();
   const to = new Date(Math.min(Date.now(), Date.parse(window2.to) + 3 * hour2)).toISOString();
-  const [impact, ...spans] = await Promise.all([
-    take("legit-impact", { services: attacked2, client: marker }, window2, `legit-impact-${i + 1}`),
+  const spans = await Promise.all([
     take("timeline", { services: attacked2, client: marker }, { from, to: window2.from }, `actividad-antes-${i + 1}`),
     take("timeline", { services: attacked2, client: marker }, { from: window2.from, to }, `actividad-${i + 1}`)
   ]);
-  const active = activity(spans.flat(), from, to, zone);
+  const active = activity(spans.flat(), from, to, zone).map((r) => ({ client: marker, ...r }));
   const range = active.length ? { from: String(active[0].first), to: new Date(Math.min(Date.now(), Date.parse(String(active[0].last)) + 5 * 6e4)).toISOString() } : window2;
-  const [trail, usual] = await Promise.all([
+  const wider = Date.parse(range.from) - 2 * quarter;
+  const around = { from: new Date(wider).toISOString(), to: new Date(Math.min(Date.now(), Date.parse(range.to) + 2 * quarter, wider + 6 * hour2)).toISOString() };
+  const [impact, trail, usual] = await Promise.all([
+    take("legit-impact", { services: attacked2, client: marker }, around, `legit-impact-${i + 1}`),
     take("trail", { client: marker }, range, `trail-${i + 1}`),
     take("trail", { client: marker }, shift(range, 1), `trail-dia-anterior-${i + 1}`)
   ]);
@@ -17878,7 +17905,7 @@ async function evidence(args) {
       missing.push(`affected: ${error.message.slice(0, 160)}`);
     }
   }
-  const followed = (await Promise.all(attacks.map((attack2, i) => follow(attack2, i, take, window2, plain2(attack2.service), zone)))).flat();
+  const followed = (await Promise.all(attacks.flatMap(actors).map((attack2, i) => follow(attack2, i, take, window2, plain2(attack2.service), zone)))).flat();
   sections2.push(...followed);
   const [attack] = attacks;
   const rows = (title) => followed.find(([t]) => t.startsWith(title))?.[1][0];
@@ -17886,7 +17913,7 @@ async function evidence(args) {
     attacks,
     measured: judged !== void 0,
     onset: started[0] && String(started[0].since),
-    started: rows("actividad real") && new Date(String(rows("actividad real").first)).toISOString(),
+    started: firstSeen(followed),
     client: rows("cliente nuevo") && String(rows("cliente nuevo").client),
     route: attack && !attack.client ? measured.get("routes").find((r) => r.service === attack.service)?.route : void 0,
     zones: attack ? zonesOf(org2, plain2(attack.service)) : [],
@@ -17898,15 +17925,15 @@ async function evidence(args) {
   const incident = Boolean(started.length || attacks.length || candidates2.some((c) => c.role === "origen posible"));
   const calm = !incident && judged !== void 0;
   const callers = attacks.length ? [] : slowProviders(measured.get("outbound")).filter((r) => String(r.destination).includes(".")).slice(0, 1).map((r) => plain2(r.service));
-  const suspects = [.../* @__PURE__ */ new Set([...attacks.map((a) => plain2(a.service)), ...callers, ...started.map((r) => plain2(r.service))])].slice(0, 3).map((service2) => ({
+  const suspects2 = [.../* @__PURE__ */ new Set([...attacks.map((a) => plain2(a.service)), ...callers, ...started.map((r) => plain2(r.service))])].slice(0, 3).map((service2) => ({
     service: service2,
     version: measured.get("deployments").filter((r) => plain2(r.service) === service2).map((r) => String(r.version)).at(-1),
     samples: samples.flat().filter((r) => plain2(r.service) === service2).map((r) => String(r.content)),
     route: attacks.find((a) => !a.client && plain2(a.service) === service2)?.endpoint
   }));
   if (process.env.OPS_COPILOT_CASE) missing.push("c\xF3digo: no se lee al repetir un caso");
-  else if (incident && org2.modules.code && suspects.length) {
-    const { text: text4, missing: unread } = await facts(org2, team2, suspects);
+  else if (incident && org2.modules.code && suspects2.length) {
+    const { text: text4, missing: unread } = await facts(org2, team2, suspects2);
     missing.push(...unread);
     if (text4) save2("codigo", text4);
   }
@@ -18345,13 +18372,13 @@ function learn(id, query, interpretation, limits2 = "sin l\xEDmites anotados") {
   if (!found.worked) throw new UserError(`Esa consulta no funcion\xF3: ${found.note}. Queda en el caso como referencia`);
   if (!interpretation) throw new UserError("Indica --interpretation con c\xF3mo se lee su resultado");
   const by = reviewer(c.team);
-  const same2 = learned().find((q) => shape2(q) === shape2(found));
-  if (!same2 && existsSync18(fileOf2(found.id))) throw new UserError(`Ya existe otra consulta con el nombre '${found.id}'`);
-  if (!same2 && learned().length >= most) throw new UserError(`Ya hay ${most} consultas aprendidas. Retira o une alguna antes con network forget, para no encarecer cada diagn\xF3stico`);
+  const same3 = learned().find((q) => shape2(q) === shape2(found));
+  if (!same3 && existsSync18(fileOf2(found.id))) throw new UserError(`Ya existe otra consulta con el nombre '${found.id}'`);
+  if (!same3 && learned().length >= most) throw new UserError(`Ya hay ${most} consultas aprendidas. Retira o une alguna antes con network forget, para no encarecer cada diagn\xF3stico`);
   const next = {
     schema_version: 1,
-    id: same2?.id ?? found.id,
-    purpose: same2?.purpose ?? clean(found.purpose, "El prop\xF3sito"),
+    id: same3?.id ?? found.id,
+    purpose: same3?.purpose ?? clean(found.purpose, "El prop\xF3sito"),
     dataset: found.dataset,
     select: found.select,
     filters: found.filters,
@@ -18359,10 +18386,10 @@ function learn(id, query, interpretation, limits2 = "sin l\xEDmites anotados") {
     limits: clean(limits2, "El l\xEDmite"),
     approved_by: by,
     approved_at: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
-    cases: [.../* @__PURE__ */ new Set([...same2?.cases ?? [], c.id])]
+    cases: [.../* @__PURE__ */ new Set([...same3?.cases ?? [], c.id])]
   };
   save(next);
-  return `${same2 ? `Ya exist\xEDa una igual: se actualiz\xF3 '${same2.id}'` : `Consulta aprendida: ${next.id}`}
+  return `${same3 ? `Ya exist\xEDa una igual: se actualiz\xF3 '${same3.id}'` : `Consulta aprendida: ${next.id}`}
 ${publish(orgDir(), ["network"], `consulta de red ${next.id}`)}`;
 }
 function flag(id, reason) {
@@ -18886,69 +18913,145 @@ function authChanges(rows) {
   const rare = others.filter((r) => number2(r.total) < 20 && !number2(r.base));
   return [...accepted, ...loud, ...rare].slice(0, 30);
 }
+var greatest = ["ips", "routes", "agents"];
+var identity = { routes: ["service", "method", "route"], clients: ["client"], "auth-errors": ["type", "client", "reason"], probing: ["service", "kind", "status", "client"] };
+var same2 = (keys, a) => (b) => keys.every((k) => a[k] === b[k]);
+function merged(rows, keys) {
+  const join25 = (a, b) => Object.fromEntries(Object.entries(a).map(([k, value]) => {
+    if (keys.includes(k)) return [k, value];
+    if (k === "examples") return [k, [...new Set(`${value} ${b[k]}`.split(" "))].slice(0, 10).join(" ")];
+    if (typeof value !== "number") return [k, value];
+    return [k, greatest.includes(k) ? Math.max(value, number2(b[k])) : value + number2(b[k])];
+  }));
+  return Object.values(Object.groupBy(rows, (r) => JSON.stringify(keys.map((k) => r[k])))).map((group) => group.reduce(join25)).sort((a, b) => number2(b.total) - number2(a.total));
+}
+function suspects(clients) {
+  const fresh = (r) => number2(r.base) <= number2(r.total) * 0.02;
+  const rejected = clients.filter((r) => fresh(r) && number2(r.s4xx) >= number2(r.total) * 0.5).sort((a, b) => number2(b.s4xx) - number2(a.s4xx)).slice(0, 5);
+  const others = clients.filter((r) => !rejected.includes(r)).sort((a, b) => Number(fresh(b)) - Number(fresh(a)) || number2(b.total) - number2(a.total));
+  return [...rejected, ...others].slice(0, 8);
+}
+function covering(odd, found, keys, limit) {
+  const totals = odd.map((r) => found.map((rows) => number2(rows.find(same2(keys, r))?.total)));
+  const strong = totals.map((own) => own.map((total2) => total2 > 0 && total2 >= Math.max(...own) / 2));
+  const chosen = [];
+  const part = (n3) => chosen.find((i) => strong[n3][i]);
+  while (chosen.length < limit) {
+    const gains = found.map((_, i) => odd.filter((_2, n3) => part(n3) === void 0 && strong[n3][i]).length);
+    const best = gains.indexOf(Math.max(...gains));
+    if (!gains[best]) break;
+    chosen.push(best);
+  }
+  return odd.map((_, n3) => part(n3));
+}
+async function batches(items, size, work) {
+  const done = [];
+  for (let i = 0; i < items.length; i += size) done.push(...await Promise.all(items.slice(i, i + size).map((item, j) => work(item, i + j))));
+  return done;
+}
 async function scan(args) {
   const option = { type: "string" };
   const { values } = parseArgs10({ args, options: { from: option, to: option } });
   const context2 = setting();
   const { org: org2, team: team2, budgets } = context2;
-  const window2 = readWindow(values.from, values.to, budgets.max_window);
+  const window2 = values.from || values.to ? readWindow(values.from, values.to, budgets.max_window) : latest(budgets.max_window);
   const zone = org2.timezone;
-  const { id, dir, source: source2, missing, cost, take, finish, alike, border } = record(telemetry(org2), context2, window2, void 0, "revisi\xF3n");
+  const { id, dir, source: source2, save: save2, missing, cost, take, finish, alike, border } = record(telemetry(org2), context2, window2, void 0, "revisi\xF3n");
   const suffix = org2.naming?.workload_suffix ?? "";
   const plain2 = (name2) => suffix && name2.endsWith(suffix) ? name2.slice(0, -suffix.length) : name2;
   const entry = [...team2.services.filter((s) => org2.entry_layers?.includes(s.layer)).map((s) => s.name), ...org2.security?.auth_workload ? [org2.security.auth_workload] : []].join(",");
-  async function judge2() {
-    const reports2 = [];
-    const parts = slices(window2, 30);
-    for (let i = 0; i < parts.length; i += 4) {
-      reports2.push(...(await Promise.all(parts.slice(i, i + 4).map((part) => assess(source2, part, budgets.scan_limit_gb, zone).then(({ report, scanned_gb }) => {
-        cost.gb += scanned_gb;
-        return [report];
-      }).catch((error) => {
-        if (!(error instanceof UserError)) throw error;
-        missing.push(`triage desde ${local(part.from, zone)}: ${error.message}`);
-        return [];
-      })))).flat());
-    }
-    return { reports: reports2 };
+  const judge2 = async () => (await batches(aligned(window2, 30), 4, (part) => assess(source2, part, budgets.scan_limit_gb, zone).then(({ report, scanned_gb }) => {
+    cost.gb += scanned_gb;
+    return [report];
+  }).catch((error) => {
+    if (!(error instanceof UserError)) throw error;
+    missing.push(`triage desde ${local(part.from, zone)}: ${error.message}`);
+    return [];
+  }))).flat();
+  const divided = async (name2, params3, parts, size = 3) => ({ parts, found: await batches(parts, size, (part, i) => take(name2, params3, part, `${name2}-${i + 1}`)) });
+  const nowhere = { parts: [], found: [] };
+  const before = { from: new Date(Date.parse(window2.from) - lookback).toISOString(), to: window2.from };
+  const hours2 = [...aligned(before, 60), ...aligned(window2, 60)];
+  const blocks = aligned(window2, 120);
+  const failed = (name2) => missing.some((m) => m.startsWith(`${name2}:`));
+  const comparable = { routes: 3, clients: 3, "auth-errors": 4, probing: 4 };
+  const servicesOf = (rows) => [...new Set(rows.map((r) => plain2(String(r.service))))].join(",");
+  async function lastWeek(name2, odd, params3, measured) {
+    if (!weekly || !odd.length) return odd.map((r) => ({ ...r, usual_week_before: "sin comparar" }));
+    const parts = covering(odd, measured.found, identity[name2], comparable[name2]);
+    const week = new Map(await Promise.all([...new Set(parts)].filter((i) => i !== void 0).map(async (i) => [i, await take(name2, params3(odd.filter((_, n3) => parts[n3] === i)), measured.parts[i], `comparacion-${name2}-${i + 1}`, 7)])));
+    return odd.map((r, n3) => {
+      const i = parts[n3];
+      if (i === void 0 || failed(`comparacion-${name2}-${i + 1}`)) return { ...r, usual_week_before: "sin comparar" };
+      const row = week.get(i).find(same2(identity[name2], r));
+      return { ...r, usual_week_before: !row || number2(row.total) <= number2(row.base) * 2 ? "s\xED" : "no" };
+    });
   }
-  const whole2 = ["auth-errors", "images", "node-access", "load-balancers", "network-spikes", "cpu-spikes"];
-  const [{ reports }, routes, clients, probes2, ...rest] = await Promise.all([
+  async function otherDays(measured) {
+    const rows = merged(measured.found.flat(), identity.probing);
+    const odd = rows.filter((r) => ["bypass", "payload"].includes(String(r.kind)) && String(r.status).startsWith("2"));
+    const parts = covering(odd, measured.found, identity.probing, comparable.probing);
+    const days = [["day_before", 1], ...weekly ? [["week_before", 7]] : []];
+    const past2 = new Map(await Promise.all([...new Set(parts)].filter((i) => i !== void 0).flatMap((i) => days.map(async ([column, back2]) => [`${column} ${i}`, await take("probing", { services: servicesOf(odd.filter((_, n3) => parts[n3] === i)) }, shift(measured.parts[i], back2), `comparacion-probing-${i + 1}-${back2}`)]))));
+    const total2 = (r, column, back2) => {
+      const i = parts[odd.indexOf(r)];
+      const other = i === void 0 ? void 0 : past2.get(`${column} ${i}`);
+      if (!other || failed(`comparacion-probing-${i + 1}-${back2}`)) return "sin comparar";
+      return other.filter(same2(["service", "kind", "status"], r)).reduce((n3, o) => n3 + number2(o.total), 0);
+    };
+    return [...odd, ...digest.probing(rows.filter((r) => !odd.includes(r)))].slice(0, 15).map((r) => ({ ...r, day_before: odd.includes(r) ? total2(r, "day_before", 1) : "", week_before: odd.includes(r) ? total2(r, "week_before", 7) : "" }));
+  }
+  const whole2 = ["images", "node-access", "load-balancers", "network-spikes", "cpu-spikes"];
+  const [reports, routing, visitors, probing, logins, loginsBefore, ...rest] = await Promise.all([
     judge2(),
-    entry ? take("routes", { services: entry }) : [],
-    entry ? take("clients", { services: entry }) : [],
-    Promise.all(slices(window2, 60).map((part, i) => take("probing", {}, part, `probing-${i + 1}`))).then((all) => all.flat()),
+    entry ? divided("routes", { services: entry }, blocks) : nowhere,
+    entry ? divided("clients", { services: entry }, blocks) : nowhere,
+    divided("probing", {}, hours2, 5),
+    divided("auth-errors", {}, blocks),
+    take("auth-errors", {}, before, "auth-errors-antes"),
     ...whole2.map((name2) => take(name2, {}))
   ]);
+  const weekly = reports.some((r) => r.compared_with.includes("7 d\xEDas antes"));
+  const routes = merged(routing.found.flat(), identity.routes);
+  const clients = merged(visitors.found.flat(), identity.clients);
+  const auth = authChanges(merged(logins.found.flat(), identity["auth-errors"]));
+  for (const [name2, rows] of [["routes", routes], ["clients", clients], ["auth-errors", merged(logins.found.flat(), identity["auth-errors"])]]) save2(name2, csv(rows, Object.keys(operations[name2].columns)));
+  const split = hours2.filter((part) => part.from < window2.from).length;
+  const [earlier, probes2] = [probing.found.slice(0, split).flat(), probing.found.slice(split).flat()];
   const strongest2 = [...reports.flatMap((r) => r.attacks)].sort((a, b) => b.total - a.total);
   const surges = strongest2.filter((a, i) => strongest2.findIndex((o) => o.service === a.service && o.endpoint === a.endpoint) === i);
   const inside = bypassSignals(probes2, exposed(org2, team2));
-  const accepted = rest[0].some((r) => r.reason === acceptedCredential);
-  const before = accepted && !surges.length && !inside.length ? { from: new Date(Date.parse(window2.from) - lookback).toISOString(), to: window2.from } : void 0;
-  const earlier = before ? (await Promise.all(slices(before, 60).map((part, i) => take("probing", {}, part, `probing-antes-${i + 1}`)))).flat() : [];
-  const bypass = before ? bypassSignals(earlier, exposed(org2, team2)) : inside;
+  const bypass = bypassSignals([...earlier, ...probes2], exposed(org2, team2));
+  const early = bypass.length > 0 && (!inside.length || bypassSignals(earlier, exposed(org2, team2)).length > 0);
   const attacks = [...surges, ...bypass];
-  const followed = (await Promise.all([...surges.slice(0, 2), ...bypass.slice(0, 1)].map((attack, i) => follow(attack, i, take, { ...window2, from: before?.from ?? window2.from }, plain2(attack.service), zone)))).flat();
-  const suspicions = [...accepted ? ["el login acept\xF3 una credencial de cliente que no ten\xEDa permiso para esa operaci\xF3n"] : [], ...traversed(probes2).map((service2) => `path traversal con respuesta correcta en ${service2}`)];
-  const activity2 = followed.find(([title]) => title.startsWith("actividad real"))?.[1][0];
-  const atEdge = await border(Promise.resolve({ attacks, measured: reports.length > 0, started: activity2 && new Date(String(activity2.first)).toISOString(), route: attacks[0] && !attacks[0].client ? routes.find((r) => r.service === attacks[0].service)?.route : void 0, zones: attacks[0] ? zonesOf(org2, plain2(attacks[0].service)) : [] }));
+  const accepted = (rows) => rows.some((r) => r.reason === acceptedCredential);
+  const reasons = (logins2, seen2, when = "") => [...accepted(logins2) ? [`el login acept\xF3 una credencial de cliente que no ten\xEDa permiso para esa operaci\xF3n${when}`] : [], ...traversed(seen2).map((service2) => `path traversal con respuesta correcta en ${service2}${when}`)];
+  const suspicions = [...reasons(auth, probes2), ...reasons(loginsBefore, earlier, ", antes de la ventana")];
+  const [followed, oddRoutes, oddClients, oddAuth, oddProbes] = await Promise.all([
+    Promise.all([...surges.slice(0, 2), ...bypass.slice(0, 1).flatMap(actors)].map((attack, i) => follow(attack, i, take, attack.client && early ? { ...window2, from: before.from } : window2, plain2(attack.service), zone))).then((all) => all.flat()),
+    lastWeek("routes", digest.routes(routes), (own) => ({ services: servicesOf(own) }), routing),
+    lastWeek("clients", suspects(clients), () => ({ services: entry }), visitors),
+    lastWeek("auth-errors", auth, () => ({}), logins),
+    otherDays(probing)
+  ]);
+  const atEdge = await border(Promise.resolve({ attacks, measured: reports.length > 0, started: firstSeen(followed), route: attacks[0] && !attacks[0].client ? routes.find((r) => r.service === attacks[0].service)?.route : void 0, zones: attacks[0] ? zonesOf(org2, plain2(attacks[0].service)) : [] }));
   const slow = reports.flatMap((r) => r.slow_dependencies);
-  const auth = authChanges(rest[0]);
   const sections2 = [
     ...followed,
-    ["routes", digest.routes(routes)],
-    ["clients", digest.clients(clients)],
-    ["probing", digest.probing(probes2)],
-    ...before ? [["probing antes de la ventana", digest.probing(earlier)]] : [],
-    ["auth-errors", auth],
-    ...whole2.slice(1).map((name2, i) => [name2, rest[i + 1].slice(0, 10)])
+    ["routes", oddRoutes],
+    ["clients", oddClients],
+    ["probing, con las 3 horas anteriores", oddProbes],
+    ["auth-errors", oddAuth],
+    ["auth-errors antes de la ventana", authChanges(loginsBefore).slice(0, 10)],
+    ...whole2.map((name2, i) => [name2, rest[i].slice(0, 10)])
   ];
   const marks = fingerprint(attacks.map((a) => ({ type: "ataque", role: "origen posible", where: `${a.service}, ${a.endpoint}` })).concat(atEdge?.cause ? [{ type: "ataque", role: "origen posible", where: atEdge.cause.where }] : []), []);
   const past = await alike(marks);
   const text3 = [
     `evidencia ${id} | ${local(window2.from, zone)} a ${local(window2.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
-    `resultado: ${verdict(attacks, missing, atEdge?.state, suspicions)}`,
-    ...before ? [`antes de la ventana, de ${local(before.from, zone)} a ${local(before.to, zone)}: ${bypass.length ? "ah\xED est\xE1 el bypass" : "sin un bypass que alcance para ataque"}`] : [],
+    `resultado: ${verdict(attacks, missing.filter((m) => !m.startsWith("comparacion-")), atEdge?.state, suspicions)}`,
+    `antes de la ventana, de ${local(before.from, zone)} a ${local(before.to, zone)}: ${early ? "ya hab\xEDa bypass" : "sin un bypass que alcance para ataque"}. Ah\xED se revisan el sondeo y la autenticaci\xF3n, no el volumen`,
+    "comparaci\xF3n: base es un d\xEDa antes. usual_week_before dice si ese nivel ya era normal hace 7 d\xEDas. day_before y week_before cuentan lo mismo a esa hora en esos d\xEDas. Que algo se repita no prueba que sea leg\xEDtimo",
     ...status(followed),
     `revisado: ${Math.max(0, ...reports.map((r) => r.reviewed.services))} servicios y ${reports.reduce((n3, r) => n3 + r.reviewed.requests, 0)} requests, frente a ${[...new Set(reports.flatMap((r) => r.compared_with))].join(" y ") || "nada"}`,
     `## ataques
@@ -19023,7 +19126,7 @@ var usage = `uso:
   triage --from <ISO-8601> --to <ISO-8601>
   evidence --flow <flujo> | --services <a,b> --from <ISO-8601> --to <ISO-8601>
   evidence --id <id> [--section <operaci\xF3n>]
-  scan --from <ISO-8601> --to <ISO-8601>
+  scan [--from <ISO-8601> --to <ISO-8601>]   (sin fechas, revisa lo \xFAltimo que permite max_window)
   patterns ["<patr\xF3n>, <patr\xF3n>"]
   diagnosis --evidence <id>   (lee el diagn\xF3stico en YAML por la entrada est\xE1ndar, lo valida y lo guarda)
   agent-check <agente>   (valida por la entrada est\xE1ndar la respuesta de un agente)
