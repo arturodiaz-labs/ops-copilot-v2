@@ -118,7 +118,8 @@
       "properties": {
         "default_window": { "type": "string", "pattern": "^[0-9]+[mh]$", "default": "1h", "description": "Ventana si no se indica otra." },
         "max_window": { "type": "string", "pattern": "^[0-9]+[mh]$", "default": "6h", "description": "Ventana máxima." },
-        "scan_limit_gb": { "type": "integer", "minimum": 1, "default": 50, "description": "GB máximos por consulta." }
+        "scan_limit_gb": { "type": "integer", "minimum": 1, "default": 50, "description": "GB máximos por consulta." },
+        "investigation_limit_gb": { "type": "integer", "minimum": 1, "default": 600, "description": "GB máximos de las consultas que siguen a una evidencia, entre todos los agentes." }
       }
     }
   }

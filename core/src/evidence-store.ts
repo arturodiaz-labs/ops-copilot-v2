@@ -8,7 +8,7 @@ export const root = join(home, "evidence");
 
 export const sectionsOf = (dir: string) => readdirSync(dir).filter((f) => f.endsWith(".txt")).map((f) => f.replace(/\.txt$/, "")).filter((f) => f !== "resumen").join(", ");
 
-export type Meta = Window & { team: string; flow?: string; gb: number; started?: string; fingerprint: string[]; missing?: string[]; org?: string; session?: string; at?: number; kind?: string; attack?: boolean; gaps?: Gap[] };
+export type Meta = Window & { team: string; flow?: string; gb: number; started?: string; fingerprint: string[]; missing?: string[]; org?: string; session?: string; at?: number; end?: number; kind?: string; attack?: boolean; gaps?: Gap[] };
 
 export function evidenceDir(id: string): string {
   const dir = join(root, slug(id, "el id de la evidencia"));

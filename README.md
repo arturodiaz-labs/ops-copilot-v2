@@ -320,12 +320,12 @@ Si no encuentra ningún incidente en la ventana, responde corto y te dice qué d
 /ops:attack-scan de 11:00 a 13:00, reportan cuentas vulneradas
 ```
 
-Revisa el ambiente sin partir de un síntoma. Si agregas una sospecha, la responde en la línea `Hipótesis`. No bloquea nada ni hace preguntas, así que puede correr sin nadie presente.
+Revisa el ambiente sin partir de un síntoma. Si agregas una sospecha, la responde en la línea `Hipótesis`. Si el login aceptó una credencial de cliente y no hay ataque en la ventana, también revisa las 3 horas anteriores. No bloquea nada ni hace preguntas, así que puede correr sin nadie presente.
 
 | Resultado | Qué significa | Qué hacer |
 |---|---|---|
 | `ATAQUE` | Hay un cliente nuevo con comportamiento de ataque, o respuestas correctas en rutas que evitan la autorización | Bloquea la ruta que indica y usa `/ops:diagnose` para la solución |
-| `SOSPECHOSO` | Las señales no alcanzan para decidir | Consigue el dato que pide |
+| `SOSPECHOSO` | Las señales no alcanzan para decidir, el login aceptó una credencial de cliente que no tenía permiso, o un path traversal recibió una respuesta correcta | Consigue el dato que pide |
 | `SIN SEÑALES` | Se revisó todo y no hay indicios | Nada |
 | `NO REVISADO` | Falló o faltó alguna consulta | Corrige el acceso y repite. No significa que esté limpio |
 
@@ -773,6 +773,9 @@ Los límites van en `budgets` de `org.yaml`:
 | `default_window` | La ventana si no dices otra | `1h` |
 | `max_window` | La ventana máxima | `6h` |
 | `scan_limit_gb` | GB por consulta | `50` |
+| `investigation_limit_gb` | GB de lo que se consulta después de la evidencia, entre todos los agentes | `600` |
+
+El tope de la investigación se cuenta por conversación y vuelve a cero con cada evidencia nueva. Las consultas que ya estaban en curso al alcanzarlo terminan, así que puede pasarse un poco. `node plugins/ops/bin/cli.mjs telemetry spent` muestra el total escaneado, dentro de la misma conversación.
 
 ---
 

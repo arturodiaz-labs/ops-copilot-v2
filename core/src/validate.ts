@@ -2,7 +2,7 @@ import { Ajv, type ErrorObject } from "ajv";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { economicAgents, environments } from "./agents.ts";
-import { load, type Org, type Team } from "./manifest.ts";
+import { investigationLimit, load, type Org, type Team } from "./manifest.ts";
 import { parse } from "yaml";
 import { caseSchema, deref, diagnosisSchema, moduleSchemas, networkQuerySchema, orgSchema, postmortemSchema, teamSchema, type Schema } from "./schema.ts";
 
@@ -120,11 +120,13 @@ export function validateTeam(team: Team, org: Org, uses: Use[]): Report {
   for (const model of team.data_policy?.allowed_models ?? []) {
     if (!allowed?.includes(model)) report.errors.push(`data_policy.allowed_models: la organización no permite '${model}'`);
   }
-  const { default_window, max_window, scan_limit_gb } = team.budgets ?? {};
+  const { default_window, max_window, scan_limit_gb, investigation_limit_gb } = team.budgets ?? {};
   const max = org.budgets.max_window;
   if (max_window && minutes(max_window) > minutes(max)) report.errors.push(`budgets.max_window: supera el tope de la organización (${max})`);
   if (default_window && minutes(default_window) > minutes(max_window ?? max)) report.errors.push(`budgets.default_window: supera la ventana máxima (${max_window ?? max})`);
   if (scan_limit_gb && scan_limit_gb > org.budgets.scan_limit_gb) report.errors.push(`budgets.scan_limit_gb: supera el tope de la organización (${org.budgets.scan_limit_gb})`);
+  const investigation = org.budgets.investigation_limit_gb ?? investigationLimit;
+  if (investigation_limit_gb && investigation_limit_gb > investigation) report.errors.push(`budgets.investigation_limit_gb: supera el tope de la organización (${investigation})`);
   return report;
 }
 

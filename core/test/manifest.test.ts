@@ -93,8 +93,8 @@ test("un hop sin declarar es un error", () => {
 });
 
 test("un equipo no puede relajar las reglas de la organización", () => {
-  const t = { ...team(), budgets: { max_window: "12h", scan_limit_gb: 80 }, data_policy: { allowed_models: ["modelo-b"] } };
-  assert.equal(teamErrors(t).length, 3);
+  const t = { ...team(), budgets: { max_window: "12h", scan_limit_gb: 80, investigation_limit_gb: 601 }, data_policy: { allowed_models: ["modelo-b"] } };
+  assert.equal(teamErrors(t).length, 4);
   assert.deepEqual(teamErrors({ ...team(), budgets: { max_window: "90m" } }), []);
 });
 

@@ -7,15 +7,17 @@ import { borderText, digest, exposed, follow, record, seen, slices, status, zone
 import { UserError } from "./home.ts";
 import { telemetry } from "./modules.ts";
 import { fingerprint } from "./similar.ts";
-import { acceptedCredential, type OperationName, type Row } from "./telemetry/port.ts";
-import { bypassSignals, type AttackSignal, type Probe } from "./triage.ts";
+import { acceptedCredential, type OperationName, type Row, type Window } from "./telemetry/port.ts";
+import { bypassSignals, traversed, type AttackSignal, type Probe } from "./triage.ts";
 
 const number = (value: unknown) => Number(value ?? 0);
+const lookback = 3 * 3_600_000;
 
-export function verdict(attacks: AttackSignal[], missing: string[], edge?: string): string {
+export function verdict(attacks: AttackSignal[], missing: string[], edge?: string, suspicions: string[] = []): string {
   if (attacks.length) return "ATAQUE";
   if (edge === "contenido en el borde") return "ATAQUE, contenido en el borde. No llegó a los servicios";
   if (edge === "llegó al origen") return "SOSPECHOSO: el borde dejó pasar un pico que los servicios no muestran como ataque";
+  if (suspicions.length) return `SOSPECHOSO: ${suspicions.join("; ")}`;
   if (missing.length) return "NO REVISADO, salvo que una sección muestre un ataque";
   return "SIN SEÑALES, salvo que una sección muestre algo distinto de escaneos rechazados o errores del tráfico legítimo";
 }
@@ -66,9 +68,14 @@ export async function scan(args: string[]): Promise<string> {
   ]);
   const strongest = [...reports.flatMap((r) => r.attacks)].sort((a, b) => b.total - a.total);
   const surges = strongest.filter((a, i) => strongest.findIndex((o) => o.service === a.service && o.endpoint === a.endpoint) === i);
-  const bypass = bypassSignals(probes as Probe[], exposed(org, team));
+  const inside = bypassSignals(probes as Probe[], exposed(org, team));
+  const accepted = rest[0].some((r) => r.reason === acceptedCredential);
+  const before: Window | undefined = accepted && !surges.length && !inside.length ? { from: new Date(Date.parse(window.from) - lookback).toISOString(), to: window.from } : undefined;
+  const earlier = before ? (await Promise.all(slices(before, 60).map((part, i) => take("probing", {}, part, `probing-antes-${i + 1}`)))).flat() : [];
+  const bypass = before ? bypassSignals(earlier as Probe[], exposed(org, team)) : inside;
   const attacks = [...surges, ...bypass];
-  const followed = (await Promise.all([...surges.slice(0, 2), ...bypass.slice(0, 1)].map((attack, i) => follow(attack, i, take, window, plain(attack.service), zone)))).flat();
+  const followed = (await Promise.all([...surges.slice(0, 2), ...bypass.slice(0, 1)].map((attack, i) => follow(attack, i, take, { ...window, from: before?.from ?? window.from }, plain(attack.service), zone)))).flat();
+  const suspicions = [...(accepted ? ["el login aceptó una credencial de cliente que no tenía permiso para esa operación"] : []), ...traversed(probes as Probe[]).map((service) => `path traversal con respuesta correcta en ${service}`)];
   const activity = followed.find(([title]) => title.startsWith("actividad real"))?.[1][0];
   const atEdge = await border(Promise.resolve({ attacks, measured: reports.length > 0, started: activity && new Date(String(activity.first)).toISOString(), route: attacks[0] && !attacks[0].client ? (routes.find((r) => r.service === attacks[0].service)?.route as string | undefined) : undefined, zones: attacks[0] ? zonesOf(org, plain(attacks[0].service)) : [] }));
   const slow = reports.flatMap((r) => r.slow_dependencies);
@@ -78,6 +85,7 @@ export async function scan(args: string[]): Promise<string> {
     ["routes", digest.routes!(routes)],
     ["clients", digest.clients!(clients)],
     ["probing", digest.probing!(probes)],
+    ...(before ? [["probing antes de la ventana", digest.probing!(earlier)] as [string, Row[]]] : []),
     ["auth-errors", auth],
     ...whole.slice(1).map((name, i): [string, Row[]] => [name, rest[i + 1].slice(0, 10)]),
   ];
@@ -85,7 +93,8 @@ export async function scan(args: string[]): Promise<string> {
   const past = await alike(marks);
   const text = [
     `evidencia ${id} | ${local(window.from, zone)} a ${local(window.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
-    `resultado: ${verdict(attacks, missing, atEdge?.state)}`,
+    `resultado: ${verdict(attacks, missing, atEdge?.state, suspicions)}`,
+    ...(before ? [`antes de la ventana, de ${local(before.from, zone)} a ${local(before.to, zone)}: ${bypass.length ? "ahí está el bypass" : "sin un bypass que alcance para ataque"}`] : []),
     ...status(followed),
     `revisado: ${Math.max(0, ...reports.map((r) => r.reviewed.services))} servicios y ${reports.reduce((n, r) => n + r.reviewed.requests, 0)} requests, frente a ${[...new Set(reports.flatMap((r) => r.compared_with))].join(" y ") || "nada"}`,
     `## ataques\n${attacks.length ? stringify(attacks, { lineWidth: 0 }).trimEnd() : "ninguno"}`,

@@ -5,7 +5,8 @@ import { orgDir, teamFile, UserError } from "./home.ts";
 import type { Zone } from "./network/port.ts";
 import type { Security } from "./telemetry/port.ts";
 
-export type Budgets = { default_window: string; max_window: string; scan_limit_gb: number };
+export const investigationLimit = 600;
+export type Budgets = { default_window: string; max_window: string; scan_limit_gb: number; investigation_limit_gb?: number };
 export type DataPolicy = { allowed_models?: string[]; mask?: string[] };
 export type Module = { name: string; config: Record<string, string> };
 export type NetworkConfig = { zones: Zone[]; max_queries?: number; max_queries_attack?: number; max_explorations?: number };

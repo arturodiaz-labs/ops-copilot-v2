@@ -14404,13 +14404,14 @@ import { parseArgs as parseArgs2 } from "node:util";
 
 // src/ask.ts
 import { mkdirSync as mkdirSync8, writeFileSync as writeFileSync7 } from "node:fs";
-import { join as join13 } from "node:path";
+import { join as join14 } from "node:path";
 import { parseArgs } from "node:util";
 
 // src/manifest.ts
 var import_yaml = __toESM(require_dist(), 1);
 import { readFileSync as readFileSync3 } from "node:fs";
 import { join as join3 } from "node:path";
+var investigationLimit = 600;
 function prune(value) {
   if (Array.isArray(value)) {
     const items = value.map(prune).filter((v) => v !== void 0);
@@ -14509,7 +14510,7 @@ function maskRows(rows, columns2) {
 }
 
 // src/modules.ts
-import { join as join11 } from "node:path";
+import { join as join12 } from "node:path";
 
 // src/code/azure-devops.ts
 import { execFile } from "node:child_process";
@@ -15422,8 +15423,8 @@ ${hits.length - 12} m\xE1s: usa una palabra m\xE1s precisa` : ""}` : `Nada conti
 }
 
 // src/network/budget.ts
-import { appendFileSync as appendFileSync2, existsSync as existsSync7, mkdirSync as mkdirSync5, readdirSync as readdirSync6, readFileSync as readFileSync8 } from "node:fs";
-import { join as join8 } from "node:path";
+import { appendFileSync as appendFileSync2, existsSync as existsSync8, mkdirSync as mkdirSync5, readdirSync as readdirSync7, readFileSync as readFileSync9 } from "node:fs";
+import { join as join9 } from "node:path";
 
 // src/cost/claude-code.ts
 import { existsSync as existsSync5, readdirSync as readdirSync4, readFileSync as readFileSync6 } from "node:fs";
@@ -15542,9 +15543,22 @@ var codex = {
   }
 };
 
+// src/evidence-store.ts
+import { existsSync as existsSync7, readdirSync as readdirSync6, readFileSync as readFileSync8 } from "node:fs";
+import { join as join8 } from "node:path";
+var root2 = join8(home, "evidence");
+var sectionsOf = (dir) => readdirSync6(dir).filter((f) => f.endsWith(".txt")).map((f) => f.replace(/\.txt$/, "")).filter((f) => f !== "resumen").join(", ");
+function evidenceDir(id) {
+  const dir = join8(root2, slug(id, "el id de la evidencia"));
+  if (!existsSync7(dir)) throw new UserError(`No existe la evidencia '${id}'. Se guarda 7 d\xEDas`);
+  return dir;
+}
+var evidences = () => (existsSync7(root2) ? readdirSync6(root2) : []).filter((id) => existsSync7(join8(root2, id, "meta.json"))).map((id) => ({ id, meta: JSON.parse(readFileSync8(join8(root2, id, "meta.json"), "utf8")) }));
+
 // src/usage.ts
 var networkSource = "red";
-var session = (env = process.env) => env.OPS_COPILOT_SESSION ?? codex.session(env) ?? claudeCode.session(env) ?? "sin-sesion";
+var unknown = "sin-sesion";
+var session = (env = process.env) => env.OPS_COPILOT_SESSION ?? codex.session(env) ?? claudeCode.session(env) ?? unknown;
 var note = (call) => append(session(), call);
 function calls(id, from, to) {
   return entries(id).filter((c) => c.at >= from && c.at <= to);
@@ -15560,6 +15574,20 @@ async function metered(source2, operation, run, detail = () => ({})) {
     throw error;
   }
 }
+function investigation(id = session()) {
+  const [last] = id === unknown ? [] : evidences().filter(({ meta }) => meta.session === id && meta.end).sort((a, b) => b.meta.end - a.meta.end);
+  return last && { reviewed: last.meta.gb, spent: calls(id, last.meta.end, Infinity).reduce((n3, c) => n3 + (c.bytes ?? 0), 0) / 1e9 };
+}
+function cappedTelemetry(inner, limit) {
+  const check3 = () => {
+    if ((investigation()?.spent ?? 0) >= limit) throw new UserError(`Se alcanz\xF3 el tope de ${limit} GB de esta investigaci\xF3n. Entrega lo que hay y di qu\xE9 qued\xF3 sin medir. Una persona puede subirlo en budgets.investigation_limit_gb`);
+  };
+  return {
+    ...inner,
+    run: async (...args) => (check3(), inner.run(...args)),
+    raw: async (...args) => (check3(), inner.raw(...args))
+  };
+}
 var meteredTelemetry = (inner) => ({
   ...inner,
   run: (operation, query) => metered("telemetr\xEDa", operation, () => inner.run(operation, query), (r) => ({ cached: r.cached, bytes: r.scanned_gb * 1e9 })),
@@ -15573,25 +15601,25 @@ var meteredNetwork = (inner) => ({
 });
 
 // src/network/budget.ts
-var root2 = join8(home, "usage");
+var root3 = join9(home, "usage");
 var hour = 36e5;
 function diagnosis() {
-  const dir = join8(home, "evidence");
-  const own = (existsSync7(dir) ? readdirSync6(dir) : []).map((id) => join8(dir, id, "meta.json")).filter((f) => existsSync7(f)).map((f) => JSON.parse(readFileSync8(f, "utf8"))).filter((m) => m.session === session() && m.at);
+  const dir = join9(home, "evidence");
+  const own = (existsSync8(dir) ? readdirSync7(dir) : []).map((id) => join9(dir, id, "meta.json")).filter((f) => existsSync8(f)).map((f) => JSON.parse(readFileSync9(f, "utf8"))).filter((m) => m.session === session() && m.at);
   const last = own.sort((a, b) => b.at - a.at)[0];
   return last ? { at: last.at, attack: Boolean(last.attack) } : { at: Date.now() - hour, attack: false };
 }
 function budget(config, extra, fresh) {
   const { at: at3, attack } = fresh ? { at: Date.now(), attack: true } : diagnosis();
-  const file3 = join8(root2, `red-${session().replace(/[^\w-]/g, "")}.txt`);
-  const spent = existsSync7(file3) ? readFileSync8(file3, "utf8").split("\n").filter(Boolean).map((l) => l.split(" ")).filter(([time]) => Number(time) >= at3) : [];
+  const file3 = join9(root3, `red-${session().replace(/[^\w-]/g, "")}.txt`);
+  const spent = existsSync8(file3) ? readFileSync9(file3, "utf8").split("\n").filter(Boolean).map((l) => l.split(" ")).filter(([time]) => Number(time) >= at3) : [];
   const used = { consulta: spent.filter(([, kind]) => kind === "consulta").length, exploraci\u00F3n: spent.filter(([, kind]) => kind === "exploraci\xF3n").length };
   const base2 = { consulta: (attack ? config.max_queries_attack : void 0) ?? (attack ? 60 : config.max_queries ?? 30), exploraci\u00F3n: config.max_explorations ?? 3 };
   return (kind) => {
     const max = base2[kind] * (extra ? 2 : 1);
     if (used[kind] >= max) throw new NetworkError("presupuesto", `se alcanz\xF3 el presupuesto de ${max} (${kind}) de este diagn\xF3stico. Entrega lo que hay, di qu\xE9 falt\xF3 y pide autorizaci\xF3n a la persona para seguir con --extra`);
     used[kind]++;
-    mkdirSync5(root2, { recursive: true, mode: 448 });
+    mkdirSync5(root3, { recursive: true, mode: 448 });
     appendFileSync2(file3, `${Date.now()} ${kind}
 `, { mode: 384 });
   };
@@ -15599,8 +15627,8 @@ function budget(config, extra, fresh) {
 
 // src/network/recorded.ts
 import { createHash as createHash4 } from "node:crypto";
-import { existsSync as existsSync8, mkdirSync as mkdirSync6, readdirSync as readdirSync7, readFileSync as readFileSync9, writeFileSync as writeFileSync5 } from "node:fs";
-import { join as join9 } from "node:path";
+import { existsSync as existsSync9, mkdirSync as mkdirSync6, readdirSync as readdirSync8, readFileSync as readFileSync10, writeFileSync as writeFileSync5 } from "node:fs";
+import { join as join10 } from "node:path";
 var prefix = "network-";
 var keyOf = ({ from, to, base: base2, services, ...rest }) => JSON.stringify(Object.entries(rest).filter(([, v]) => v).sort());
 function recordNetwork(inner, dir) {
@@ -15610,13 +15638,13 @@ function recordNetwork(inner, dir) {
       const result = await inner.run(operation, query);
       const recording = { operation: prefix + operation, key: keyOf(query), window: { from: query.from, to: query.to }, result };
       mkdirSync6(dir, { recursive: true });
-      writeFileSync5(join9(dir, `${prefix}${operation}-${createHash4("sha256").update(JSON.stringify([recording.key, recording.window])).digest("hex").slice(0, 10)}.json`), JSON.stringify(recording, null, 1), { mode: 384 });
+      writeFileSync5(join10(dir, `${prefix}${operation}-${createHash4("sha256").update(JSON.stringify([recording.key, recording.window])).digest("hex").slice(0, 10)}.json`), JSON.stringify(recording, null, 1), { mode: 384 });
       return result;
     }
   };
 }
 function recordedNetwork(dir) {
-  const all = (existsSync8(dir) ? readdirSync7(dir) : []).filter((f) => f.startsWith(prefix)).map((f) => JSON.parse(readFileSync9(join9(dir, f), "utf8"))).filter((r) => r.operation.slice(prefix.length) in networkOperations);
+  const all = (existsSync9(dir) ? readdirSync8(dir) : []).filter((f) => f.startsWith(prefix)).map((f) => JSON.parse(readFileSync10(join10(dir, f), "utf8"))).filter((r) => r.operation.slice(prefix.length) in networkOperations);
   if (!all.length) return;
   const never = () => Promise.reject(new UserError("Un caso grabado no consulta la red"));
   return {
@@ -15697,8 +15725,8 @@ function saveToken(account, secret, store) {
 
 // src/telemetry/recorded.ts
 import { createHash as createHash5 } from "node:crypto";
-import { existsSync as existsSync9, mkdirSync as mkdirSync7, readdirSync as readdirSync8, readFileSync as readFileSync10, writeFileSync as writeFileSync6 } from "node:fs";
-import { join as join10 } from "node:path";
+import { existsSync as existsSync10, mkdirSync as mkdirSync7, readdirSync as readdirSync9, readFileSync as readFileSync11, writeFileSync as writeFileSync6 } from "node:fs";
+import { join as join11 } from "node:path";
 var params = ["route", "client", "text", "trace", "endpoint", "owner", "filter", "success"];
 var span = (w) => Date.parse(w.to) - Date.parse(w.from);
 var overlap = (a, b) => Math.min(Date.parse(a.to), Date.parse(b.to)) - Math.max(Date.parse(a.from), Date.parse(b.from));
@@ -15709,7 +15737,7 @@ function recorder(inner, dir) {
   const save2 = (recording) => {
     mkdirSync7(dir, { recursive: true });
     const id = createHash5("sha256").update(JSON.stringify([recording.operation, recording.key, recording.window, recording.workloads])).digest("hex").slice(0, 10);
-    writeFileSync6(join10(dir, `${recording.operation}-${id}.json`), JSON.stringify(recording, null, 1), { mode: 384 });
+    writeFileSync6(join11(dir, `${recording.operation}-${id}.json`), JSON.stringify(recording, null, 1), { mode: 384 });
     return recording.result;
   };
   return {
@@ -15725,8 +15753,8 @@ function recorder(inner, dir) {
   };
 }
 function recorded(dir) {
-  if (!existsSync9(dir)) throw new UserError(`No hay grabaciones en ${dir}`);
-  const all = readdirSync8(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync10(join10(dir, f), "utf8")));
+  if (!existsSync10(dir)) throw new UserError(`No hay grabaciones en ${dir}`);
+  const all = readdirSync9(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync11(join11(dir, f), "utf8")));
   const find = (operation, key, wanted, workloads = []) => {
     const [best] = all.filter((r) => r.operation === operation && JSON.stringify(r.key) === JSON.stringify(key) && (!r.workloads?.length || workloads.every((w) => r.workloads.includes(w)))).map((r) => ({ ...r, shared: overlap(r.window, wanted) })).filter((r) => r.shared >= span(wanted) / 2).sort((a, b) => b.shared - a.shared || span(a.window) - span(b.window));
     if (!best) throw new UserError(`Este caso no tiene grabado '${operation}' con esos datos. Decl\xE1ralo como no medido`);
@@ -15755,14 +15783,15 @@ var absent = {
 var edgeOnly = (org2) => !org2.modules.telemetry || readConfig().ready?.length === 1 && readConfig().ready[0] === "network";
 var access = { dynatrace: dynatraceAccess, "azure-devops": azureDevopsAccess };
 var languages = { "java-spring": javaSpring };
-var caseDir = (name2) => join11(orgDir(), "cases", slug(name2, "el caso"), "operations");
-function telemetry(org2) {
+var caseDir = (name2) => join12(orgDir(), "cases", slug(name2, "el caso"), "operations");
+function telemetry(org2, limit) {
   const { OPS_COPILOT_CASE: replay, OPS_COPILOT_RECORD: record2 } = process.env;
   if (replay) return recorded(caseDir(replay));
   if (edgeOnly(org2)) return absent;
   const { name: name2, config } = org2.modules.telemetry;
-  const live = telemetryModules[name2](config, org2.security ?? {});
-  return meteredTelemetry(record2 ? recorder(live, caseDir(record2)) : cached(live, join11(home, "cache", org2.org)));
+  const module = telemetryModules[name2](config, org2.security ?? {});
+  const live = limit ? cappedTelemetry(module, limit) : module;
+  return meteredTelemetry(record2 ? recorder(live, caseDir(record2)) : cached(live, join12(home, "cache", org2.org)));
 }
 function network(org2, { extra = false, fresh = false } = {}) {
   const { OPS_COPILOT_CASE: replay } = process.env;
@@ -15772,7 +15801,7 @@ function network(org2, { extra = false, fresh = false } = {}) {
   const token = () => currentToken(org2.org)?.token ?? (() => {
     throw new UserError(`No hay un token de red guardado. Ejecuta network login en tu terminal, o define ${variable}`);
   })();
-  return meteredNetwork(cloudflare(module.config, { token, dir: join11(home, "cache", `${org2.org}-red`), spend: budget(module.config, extra, fresh) }));
+  return meteredNetwork(cloudflare(module.config, { token, dir: join12(home, "cache", `${org2.org}-red`), spend: budget(module.config, extra, fresh) }));
 }
 function code(org2) {
   if (!org2.modules.code) throw new UserError("La organizaci\xF3n no tiene m\xF3dulo de c\xF3digo. Declara que no se pudo revisar el c\xF3digo");
@@ -15782,7 +15811,7 @@ var language = (stack) => languages[stack ?? ""] ?? generic;
 
 // src/validate.ts
 var import_ajv = __toESM(require_ajv(), 1);
-import { existsSync as existsSync10, readdirSync as readdirSync9, readFileSync as readFileSync11 } from "node:fs";
+import { existsSync as existsSync11, readdirSync as readdirSync10, readFileSync as readFileSync12 } from "node:fs";
 import { basename as basename2, resolve as resolve2 } from "node:path";
 var import_yaml2 = __toESM(require_dist(), 1);
 
@@ -15930,7 +15959,8 @@ var org_default = {
       properties: {
         default_window: { type: "string", pattern: "^[0-9]+[mh]$", default: "1h", description: "Ventana si no se indica otra." },
         max_window: { type: "string", pattern: "^[0-9]+[mh]$", default: "6h", description: "Ventana m\xE1xima." },
-        scan_limit_gb: { type: "integer", minimum: 1, default: 50, description: "GB m\xE1ximos por consulta." }
+        scan_limit_gb: { type: "integer", minimum: 1, default: 50, description: "GB m\xE1ximos por consulta." },
+        investigation_limit_gb: { type: "integer", minimum: 1, default: 600, description: "GB m\xE1ximos de las consultas que siguen a una evidencia, entre todos los agentes." }
       }
     }
   }
@@ -16331,15 +16361,15 @@ ajv.addFormat("timezone", (zone) => {
 for (const schema of [orgSchema, teamSchema, diagnosisSchema, caseSchema, postmortemSchema, networkQuerySchema]) ajv.addSchema(schema);
 for (const schema of Object.values(moduleSchemas).flatMap(Object.values)) ajv.addSchema(schema);
 var at2 = (path) => path.replace(/^\//, "").replaceAll("/", ".") || "ra\xEDz";
-var join12 = (path, key) => `${path}/${key}`;
+var join13 = (path, key) => `${path}/${key}`;
 function explain2(error, prefix2) {
   const path = at2(prefix2 + error.instancePath);
   const { params: params3 } = error;
   switch (error.keyword) {
     case "required":
-      return `Falta el campo obligatorio ${at2(join12(prefix2 + error.instancePath, params3.missingProperty))}`;
+      return `Falta el campo obligatorio ${at2(join13(prefix2 + error.instancePath, params3.missingProperty))}`;
     case "additionalProperties":
-      return `Campo desconocido ${at2(join12(prefix2 + error.instancePath, params3.additionalProperty))}`;
+      return `Campo desconocido ${at2(join13(prefix2 + error.instancePath, params3.additionalProperty))}`;
     case "enum":
       return `${path}: usa una de estas opciones: ${params3.allowedValues.join(", ")}`;
     case "const":
@@ -16360,12 +16390,12 @@ function check(id, data, prefix2 = "") {
 }
 function completeness(raw, data, uses2, path, report) {
   const schema = deref(raw);
-  if (Array.isArray(data)) return data.forEach((item, i) => schema.items && completeness(schema.items, item, uses2, join12(path, item?.name ?? item?.id ?? String(i)), report));
+  if (Array.isArray(data)) return data.forEach((item, i) => schema.items && completeness(schema.items, item, uses2, join13(path, item?.name ?? item?.id ?? String(i)), report));
   if (!data || typeof data !== "object") return;
   const values = data;
   for (const [key, rawChild] of Object.entries(schema.properties ?? {})) {
     const child = deref(rawChild);
-    const where = join12(path, key);
+    const where = join13(path, key);
     if (values[key] !== void 0) {
       completeness(child, values[key], uses2, where, report);
       continue;
@@ -16376,7 +16406,7 @@ function completeness(raw, data, uses2, path, report) {
     else if (child["x-recommended"]) report.warnings.push(`Falta ${at2(where)}: ${child.description}`);
   }
   if (schema["x-key"] && typeof schema.additionalProperties === "object") {
-    for (const [key, value] of Object.entries(values)) completeness(schema.additionalProperties, value, uses2, join12(path, key), report);
+    for (const [key, value] of Object.entries(values)) completeness(schema.additionalProperties, value, uses2, join13(path, key), report);
   }
 }
 function validateOrg(org2, uses2) {
@@ -16429,17 +16459,19 @@ function validateTeam(team2, org2, uses2) {
   for (const model of team2.data_policy?.allowed_models ?? []) {
     if (!allowed?.includes(model)) report.errors.push(`data_policy.allowed_models: la organizaci\xF3n no permite '${model}'`);
   }
-  const { default_window, max_window, scan_limit_gb } = team2.budgets ?? {};
+  const { default_window, max_window, scan_limit_gb, investigation_limit_gb } = team2.budgets ?? {};
   const max = org2.budgets.max_window;
   if (max_window && minutes(max_window) > minutes(max)) report.errors.push(`budgets.max_window: supera el tope de la organizaci\xF3n (${max})`);
   if (default_window && minutes(default_window) > minutes(max_window ?? max)) report.errors.push(`budgets.default_window: supera la ventana m\xE1xima (${max_window ?? max})`);
   if (scan_limit_gb && scan_limit_gb > org2.budgets.scan_limit_gb) report.errors.push(`budgets.scan_limit_gb: supera el tope de la organizaci\xF3n (${org2.budgets.scan_limit_gb})`);
+  const investigation2 = org2.budgets.investigation_limit_gb ?? investigationLimit;
+  if (investigation_limit_gb && investigation_limit_gb > investigation2) report.errors.push(`budgets.investigation_limit_gb: supera el tope de la organizaci\xF3n (${investigation2})`);
   return report;
 }
 function validateStructure(dir) {
   const report = { errors: [], warnings: [] };
   const teams = resolve2(dir, "teams");
-  for (const file3 of existsSync10(teams) ? readdirSync9(teams, { recursive: true }).filter((f) => /\.ya?ml$/i.test(f)).sort() : []) {
+  for (const file3 of existsSync11(teams) ? readdirSync10(teams, { recursive: true }).filter((f) => /\.ya?ml$/i.test(f)).sort() : []) {
     if (basename2(file3) !== file3 || !file3.endsWith(".yaml")) {
       report.warnings.push(`teams/${file3.replaceAll("\\", "/")}: se ignora. Los equipos van directo en teams/, con extensi\xF3n .yaml`);
       continue;
@@ -16449,15 +16481,15 @@ function validateStructure(dir) {
     if (team2 && team2 !== name2) report.errors.push(`teams/${file3}: el campo team dice '${team2}'. El archivo debe llamarse ${team2}.yaml, o el campo debe decir '${name2}'`);
   }
   const queries2 = resolve2(dir, "network");
-  for (const file3 of existsSync10(queries2) ? readdirSync9(queries2).filter((f) => f.endsWith(".yaml")) : []) {
+  for (const file3 of existsSync11(queries2) ? readdirSync10(queries2).filter((f) => f.endsWith(".yaml")) : []) {
     const query = load(resolve2(queries2, file3));
     report.errors.push(...check("network-query", query).map((e) => `network/${file3}: ${e}`));
     if (query.review) report.warnings.push(`network/${file3}: necesita revisi\xF3n, ${query.review}`);
   }
   const cases2 = resolve2(dir, "cases");
-  for (const entry of existsSync10(cases2) ? readdirSync9(cases2, { withFileTypes: true }) : []) {
+  for (const entry of existsSync11(cases2) ? readdirSync10(cases2, { withFileTypes: true }) : []) {
     if (!entry.isDirectory()) continue;
-    if (!existsSync10(resolve2(cases2, entry.name, "case.yaml"))) report.warnings.push(`cases/${entry.name}: se ignora, porque no tiene case.yaml`);
+    if (!existsSync11(resolve2(cases2, entry.name, "case.yaml"))) report.warnings.push(`cases/${entry.name}: se ignora, porque no tiene case.yaml`);
     else if (!/^[a-z0-9][a-z0-9-]*$/.test(entry.name)) report.warnings.push(`cases/${entry.name}: no se puede abrir. Usa min\xFAsculas, n\xFAmeros y guiones`);
   }
   return report;
@@ -16465,11 +16497,11 @@ function validateStructure(dir) {
 function validateCases(dir) {
   const report = { errors: [], warnings: [] };
   const root5 = resolve2(dir, "cases");
-  for (const name2 of existsSync10(root5) ? readdirSync9(root5).filter((f) => existsSync10(resolve2(root5, f, "case.yaml"))).sort() : []) {
+  for (const name2 of existsSync11(root5) ? readdirSync10(root5).filter((f) => existsSync11(resolve2(root5, f, "case.yaml"))).sort() : []) {
     const read3 = (file3) => {
       const path = resolve2(root5, name2, file3);
-      if (!existsSync10(path)) return;
-      const text3 = readFileSync11(path, "utf8");
+      if (!existsSync11(path)) return;
+      const text3 = readFileSync12(path, "utf8");
       try {
         return (0, import_yaml2.parse)(file3.endsWith(".md") ? /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/.exec(text3)?.[1] ?? "" : text3) ?? {};
       } catch (error) {
@@ -16555,6 +16587,7 @@ function help(org2) {
   const current = Object.entries(operations).filter(([, o]) => o.current).map(([name2]) => name2).join(", ");
   return `Todas llevan --from y --to en ISO-8601 con zona horaria, salvo las de estado actual: ${current}. --services acepta varios nombres separados por coma. --days elige la l\xEDnea base: 1 o 7 d\xEDas antes.
 ${lines2.join("\n")}
+spent: GB escaneados por la \xFAltima evidencia de esta sesi\xF3n y por lo que se consult\xF3 despu\xE9s, con los agentes incluidos.
 raw --query <consulta> [--out archivo.csv]: Consulta libre de solo lectura, en ${source2.language}. La ventana y el tope los pone el sistema. \xDAsala solo si ninguna operaci\xF3n sirve. Con --out guarda los datos sin enmascarar en ese archivo local y solo muestra el n\xFAmero de filas.`;
 }
 async function measure(source2, { org: org2, team: team2, budgets }, operation, { services, ...params3 }, window2, days = 1) {
@@ -16583,8 +16616,19 @@ async function ask(args) {
   values.services ??= values.service;
   const { org: org2, team: team2, budgets } = setting();
   if (!operation || operation === "list") return help(org2);
-  const source2 = telemetry(org2);
-  const head = (result2, rows2, window3) => `ventana: ${local(window3.from, org2.timezone)} a ${local(window3.to, org2.timezone)} | filas: ${rows2} | GB: ${result2.scanned_gb.toFixed(1)}${result2.incomplete ? " | INCOMPLETA: lleg\xF3 al tope de escaneo, acorta la ventana" : ""}`;
+  const limit = budgets.investigation_limit_gb ?? investigationLimit;
+  if (operation === "spent") {
+    const now2 = investigation();
+    if (!now2) return "Sin dato: esta sesi\xF3n no tiene una evidencia con su gasto registrado";
+    const { reviewed: reviewed2, spent } = now2;
+    return `Escaneado: ${(reviewed2 + spent).toFixed(1)} GB: ${reviewed2.toFixed(1)} de la evidencia y ${spent.toFixed(1)} de la investigaci\xF3n, con tope de ${limit}`;
+  }
+  const source2 = telemetry(org2, limit);
+  const used = () => {
+    const now2 = investigation();
+    return now2 ? ` | investigaci\xF3n: ${now2.spent.toFixed(1)} de ${limit} GB` : "";
+  };
+  const head = (result2, rows2, window3) => `ventana: ${local(window3.from, org2.timezone)} a ${local(window3.to, org2.timezone)} | filas: ${rows2} | GB: ${result2.scanned_gb.toFixed(1)}${used()}${result2.incomplete ? " | INCOMPLETA: lleg\xF3 al tope de escaneo, acorta la ventana" : ""}`;
   if (operation === "raw") {
     if (!values.query) throw new UserError("Indica --query");
     const window3 = readWindow(values.from, values.to, budgets.max_window);
@@ -16634,7 +16678,7 @@ function people(rows, zone, head, out) {
     const columns2 = { ...operations.affected.columns, state: "exact" };
     mkdirSync8(out, { mode: 448 });
     for (const [state, group] of states) {
-      const file3 = join13(out, `${state.replaceAll(" ", "_").replace("\xF3", "o")}.csv`);
+      const file3 = join14(out, `${state.replaceAll(" ", "_").replace("\xF3", "o")}.csv`);
       writeFileSync7(file3, `${csv(group.map((r) => present(r, columns2, zone)), ["person", "state", "total", "first", "last", "later", "done"])}
 `, { mode: 384, flag: "wx" });
       lines2.push(`guardado en ${file3}`);
@@ -16811,18 +16855,6 @@ ${legend.join("\n")}
 </html>
 `);
 }
-
-// src/evidence-store.ts
-import { existsSync as existsSync11, readdirSync as readdirSync10, readFileSync as readFileSync12 } from "node:fs";
-import { join as join14 } from "node:path";
-var root3 = join14(home, "evidence");
-var sectionsOf = (dir) => readdirSync10(dir).filter((f) => f.endsWith(".txt")).map((f) => f.replace(/\.txt$/, "")).filter((f) => f !== "resumen").join(", ");
-function evidenceDir(id) {
-  const dir = join14(root3, slug(id, "el id de la evidencia"));
-  if (!existsSync11(dir)) throw new UserError(`No existe la evidencia '${id}'. Se guarda 7 d\xEDas`);
-  return dir;
-}
-var evidences = () => (existsSync11(root3) ? readdirSync10(root3) : []).filter((id) => existsSync11(join14(root3, id, "meta.json"))).map((id) => ({ id, meta: JSON.parse(readFileSync12(join14(root3, id, "meta.json"), "utf8")) }));
 
 // src/repo.ts
 import { execFileSync as execFileSync2 } from "node:child_process";
@@ -17270,6 +17302,8 @@ function attackSignals(endpoints) {
     ]
   })).sort((a, b) => b.total - a.total);
 }
+var traversal = /(\.\.|%2e%2e)(%2f|\/)/i;
+var traversed = (probes2) => [...new Set(probes2.filter((p) => String(p.status).startsWith("2") && traversal.test(p.examples)).map((p) => p.service))];
 var bypassSamples = 5;
 var bypassRoutes = 2;
 function bypassSignals(probes2, exposed2) {
@@ -17658,10 +17692,10 @@ var seen = (past) => past.length ? [`## casos parecidos ya revisados. Son hip\xF
 ${csv(past, Object.keys(past[0]))}`] : [];
 function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
   const id = `${(/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace(/\D/g, "")}-${randomBytes(2).toString("hex")}`;
-  const dir = join20(root3, id);
+  const dir = join20(root2, id);
   mkdirSync12(dir, { recursive: true, mode: 448 });
   const source2 = recorder(inner, join20(dir, "operations"));
-  for (const old of readdirSync14(root3).map((f) => join20(root3, f))) if (Date.now() - statSync4(old).mtimeMs > lifetime3) rmSync5(old, { recursive: true, force: true });
+  for (const old of readdirSync14(root2).map((f) => join20(root2, f))) if (Date.now() - statSync4(old).mtimeMs > lifetime3) rmSync5(old, { recursive: true, force: true });
   const save2 = (name2, text3) => writeFileSync13(join20(dir, `${name2}.txt`), `${text3}
 `, { mode: 384 });
   const missing = [];
@@ -17686,7 +17720,7 @@ function record(inner, context2, window2, flow, kind = "diagn\xF3stico") {
     }
   };
   const finish = (text3, marks, started) => {
-    const meta = { ...window2, team: context2.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)], org: context2.org.org, session: session(), at: at3, kind, attack: marks.some((m) => m.startsWith("ataque @")), gaps };
+    const meta = { ...window2, team: context2.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)], org: context2.org.org, session: session(), at: at3, end: Date.now(), kind, attack: marks.some((m) => m.startsWith("ataque @")), gaps };
     writeFileSync13(join20(dir, "meta.json"), JSON.stringify(meta), { mode: 384 });
     save2("resumen", text3);
     return text3;
@@ -18836,10 +18870,12 @@ function loadPostmortem(args) {
 var import_yaml10 = __toESM(require_dist(), 1);
 import { parseArgs as parseArgs10 } from "node:util";
 var number2 = (value) => Number(value ?? 0);
-function verdict(attacks, missing, edge2) {
+var lookback = 3 * 36e5;
+function verdict(attacks, missing, edge2, suspicions = []) {
   if (attacks.length) return "ATAQUE";
   if (edge2 === "contenido en el borde") return "ATAQUE, contenido en el borde. No lleg\xF3 a los servicios";
   if (edge2 === "lleg\xF3 al origen") return "SOSPECHOSO: el borde dej\xF3 pasar un pico que los servicios no muestran como ataque";
+  if (suspicions.length) return `SOSPECHOSO: ${suspicions.join("; ")}`;
   if (missing.length) return "NO REVISADO, salvo que una secci\xF3n muestre un ataque";
   return "SIN SE\xD1ALES, salvo que una secci\xF3n muestre algo distinto de escaneos rechazados o errores del tr\xE1fico leg\xEDtimo";
 }
@@ -18886,9 +18922,14 @@ async function scan(args) {
   ]);
   const strongest2 = [...reports.flatMap((r) => r.attacks)].sort((a, b) => b.total - a.total);
   const surges = strongest2.filter((a, i) => strongest2.findIndex((o) => o.service === a.service && o.endpoint === a.endpoint) === i);
-  const bypass = bypassSignals(probes2, exposed(org2, team2));
+  const inside = bypassSignals(probes2, exposed(org2, team2));
+  const accepted = rest[0].some((r) => r.reason === acceptedCredential);
+  const before = accepted && !surges.length && !inside.length ? { from: new Date(Date.parse(window2.from) - lookback).toISOString(), to: window2.from } : void 0;
+  const earlier = before ? (await Promise.all(slices(before, 60).map((part, i) => take("probing", {}, part, `probing-antes-${i + 1}`)))).flat() : [];
+  const bypass = before ? bypassSignals(earlier, exposed(org2, team2)) : inside;
   const attacks = [...surges, ...bypass];
-  const followed = (await Promise.all([...surges.slice(0, 2), ...bypass.slice(0, 1)].map((attack, i) => follow(attack, i, take, window2, plain2(attack.service), zone)))).flat();
+  const followed = (await Promise.all([...surges.slice(0, 2), ...bypass.slice(0, 1)].map((attack, i) => follow(attack, i, take, { ...window2, from: before?.from ?? window2.from }, plain2(attack.service), zone)))).flat();
+  const suspicions = [...accepted ? ["el login acept\xF3 una credencial de cliente que no ten\xEDa permiso para esa operaci\xF3n"] : [], ...traversed(probes2).map((service2) => `path traversal con respuesta correcta en ${service2}`)];
   const activity2 = followed.find(([title]) => title.startsWith("actividad real"))?.[1][0];
   const atEdge = await border(Promise.resolve({ attacks, measured: reports.length > 0, started: activity2 && new Date(String(activity2.first)).toISOString(), route: attacks[0] && !attacks[0].client ? routes.find((r) => r.service === attacks[0].service)?.route : void 0, zones: attacks[0] ? zonesOf(org2, plain2(attacks[0].service)) : [] }));
   const slow = reports.flatMap((r) => r.slow_dependencies);
@@ -18898,6 +18939,7 @@ async function scan(args) {
     ["routes", digest.routes(routes)],
     ["clients", digest.clients(clients)],
     ["probing", digest.probing(probes2)],
+    ...before ? [["probing antes de la ventana", digest.probing(earlier)]] : [],
     ["auth-errors", auth],
     ...whole2.slice(1).map((name2, i) => [name2, rest[i + 1].slice(0, 10)])
   ];
@@ -18905,7 +18947,8 @@ async function scan(args) {
   const past = await alike(marks);
   const text3 = [
     `evidencia ${id} | ${local(window2.from, zone)} a ${local(window2.to, zone)} | GB: ${cost.gb.toFixed(1)}`,
-    `resultado: ${verdict(attacks, missing, atEdge?.state)}`,
+    `resultado: ${verdict(attacks, missing, atEdge?.state, suspicions)}`,
+    ...before ? [`antes de la ventana, de ${local(before.from, zone)} a ${local(before.to, zone)}: ${bypass.length ? "ah\xED est\xE1 el bypass" : "sin un bypass que alcance para ataque"}`] : [],
     ...status(followed),
     `revisado: ${Math.max(0, ...reports.map((r) => r.reviewed.services))} servicios y ${reports.reduce((n3, r) => n3 + r.reviewed.requests, 0)} requests, frente a ${[...new Set(reports.flatMap((r) => r.compared_with))].join(" y ") || "nada"}`,
     `## ataques

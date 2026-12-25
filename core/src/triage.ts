@@ -28,6 +28,10 @@ export function attackSignals(endpoints: Endpoint[]): AttackSignal[] {
     .sort((a, b) => b.total - a.total);
 }
 
+const traversal = /(\.\.|%2e%2e)(%2f|\/)/i;
+
+export const traversed = (probes: Probe[]): string[] => [...new Set(probes.filter((p) => String(p.status).startsWith("2") && traversal.test(p.examples)).map((p) => p.service))];
+
 const bypassSamples = 5;
 const bypassRoutes = 2;
 

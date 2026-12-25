@@ -1,5 +1,7 @@
 import { claudeCode } from "./cost/claude-code.ts";
 import { codex } from "./cost/codex.ts";
+import { evidences } from "./evidence-store.ts";
+import { UserError } from "./home.ts";
 import { append, entries } from "./usage-log.ts";
 import type { Code } from "./code/port.ts";
 import type { Network } from "./network/port.ts";
@@ -8,7 +10,8 @@ import type { Telemetry } from "./telemetry/port.ts";
 export const networkSource = "red";
 export type Call = { at: number; source: string; operation: string; ms: number; cached?: boolean; bytes?: number; failed?: boolean };
 
-export const session = (env = process.env) => env.OPS_COPILOT_SESSION ?? codex.session(env) ?? claudeCode.session(env) ?? "sin-sesion";
+const unknown = "sin-sesion";
+export const session = (env = process.env) => env.OPS_COPILOT_SESSION ?? codex.session(env) ?? claudeCode.session(env) ?? unknown;
 
 const note = (call: Call) => append(session(), call);
 
@@ -26,6 +29,22 @@ export async function metered<T>(source: string, operation: string, run: () => P
     note({ at, source, operation, ms: Date.now() - at, failed: true });
     throw error;
   }
+}
+
+export function investigation(id = session()): { reviewed: number; spent: number } | undefined {
+  const [last] = id === unknown ? [] : evidences().filter(({ meta }) => meta.session === id && meta.end).sort((a, b) => b.meta.end! - a.meta.end!);
+  return last && { reviewed: last.meta.gb, spent: calls(id, last.meta.end!, Infinity).reduce((n, c) => n + (c.bytes ?? 0), 0) / 1e9 };
+}
+
+export function cappedTelemetry(inner: Telemetry, limit: number): Telemetry {
+  const check = () => {
+    if ((investigation()?.spent ?? 0) >= limit) throw new UserError(`Se alcanzó el tope de ${limit} GB de esta investigación. Entrega lo que hay y di qué quedó sin medir. Una persona puede subirlo en budgets.investigation_limit_gb`);
+  };
+  return {
+    ...inner,
+    run: async (...args) => (check(), inner.run(...args)),
+    raw: async (...args) => (check(), inner.raw(...args)),
+  };
 }
 
 export const meteredTelemetry = (inner: Telemetry): Telemetry => ({

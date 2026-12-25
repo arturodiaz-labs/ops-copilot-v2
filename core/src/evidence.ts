@@ -96,7 +96,7 @@ export function record(inner: Telemetry, context: ReturnType<typeof setting>, wi
     }
   };
   const finish = (text: string, marks: string[], started?: string): string => {
-    const meta: Meta = { ...window, team: context.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)], org: context.org.org, session: session(), at, kind, attack: marks.some((m) => m.startsWith("ataque @")), gaps };
+    const meta: Meta = { ...window, team: context.team.team, flow, gb: Math.round(cost.gb * 10) / 10, started, fingerprint: marks, missing: [...new Set(missing)], org: context.org.org, session: session(), at, end: Date.now(), kind, attack: marks.some((m) => m.startsWith("ataque @")), gaps };
     writeFileSync(join(dir, "meta.json"), JSON.stringify(meta), { mode: 0o600 });
     save("resumen", text);
     return text;

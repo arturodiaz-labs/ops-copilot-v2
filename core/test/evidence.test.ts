@@ -170,7 +170,8 @@ test("la revisión de ataques parte la ventana y no da por sano lo que no midió
   assert.deepEqual(slices({ from: minute(0), to: minute(70) }, 30).map((w) => (Date.parse(w.to) - Date.parse(w.from)) / 60_000), [30, 30, 10]);
   assert.match(verdict([], []), /^SIN SEÑALES/);
   assert.match(verdict([], ["probing: incompleta"]), /^NO REVISADO/);
-  assert.equal(verdict([{} as AttackSignal], ["probing: incompleta"]), "ATAQUE");
+  assert.equal(verdict([{} as AttackSignal], ["probing: incompleta"], undefined, ["credencial"]), "ATAQUE");
+  assert.equal(verdict([], ["probing: incompleta"], "sin medir", ["credencial", "traversal"]), "SOSPECHOSO: credencial; traversal");
 });
 
 test("un error de autenticación raro se muestra, y una credencial aceptada va primero aunque ya estuviera en la línea base", () => {

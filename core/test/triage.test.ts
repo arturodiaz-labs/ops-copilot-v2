@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { attackSignals, baselineComplete, bypassSignals, slowDependencies, triage, type Endpoint, type Probe, type Usage } from "../src/triage.ts";
+import { attackSignals, baselineComplete, bypassSignals, slowDependencies, traversed, triage, type Endpoint, type Probe, type Usage } from "../src/triage.ts";
 
 const endpoint = (change: Partial<Endpoint> = {}): Endpoint => ({ service: "api-pagos", endpoint: "consultar", samples: 300, total: 300, base: 0, ok: 140, s4xx: 150, s5xx: 5, ips: 200, agents: 1, ...change });
 const usage = (service: string, total: number, base: number, ms: number, base_ms: number): Usage => ({ kind: "redis", instance: "cache-1", service, samples: 100, total, base, ms, base_ms });
@@ -30,6 +30,12 @@ test("un bypass con pocas respuestas correctas en el login es un ataque, aunque 
 test("un bypass suelto, rechazado, en una web pública o de otro tipo no es un ataque", () => {
   const harmless = [probe({ samples: 1, routes: 1, examples: "/cuenta;/" }), probe({ samples: 9, routes: 1, examples: "/cuenta;/" }), probe({ status: "403" }), probe({ service: "web-publica" }), probe({ kind: "payload" }), probe({ samples: 1, total: 64 })];
   for (const row of harmless) assert.deepEqual(bypassSignals([row], exposed), []);
+});
+
+test("un path traversal con respuesta correcta es sospechoso en cualquier servicio", () => {
+  const web = { service: "web-publica", samples: 1, total: 1, routes: 1 };
+  assert.deepEqual(traversed([probe({ ...web, examples: "/ofertas/..%2f..%2fclientes" }), probe({ ...web, examples: "/%2E%2E/interno" })]), ["web-publica"]);
+  assert.deepEqual(traversed([probe({ ...web, status: "404", examples: "/ofertas/..%2fclientes" }), probe({ ...web, examples: "/ofertas/%2f%2fotro.example" }), probe({ ...web, examples: "/cuentas;/" })]), []);
 });
 
 test("separa a quien carga la dependencia de las víctimas", () => {

@@ -30,6 +30,7 @@ Reglas:
 - Una respuesta 200 no equivale a una persona distinta. En el paso final de una cuenta, como un cambio de contraseña, es "probable": solo lo confirma un log de la aplicación o el código.
 - Si una operación no está disponible o sale `INCOMPLETA`, dilo como dato no medido. No la des por normal.
 - Corre en paralelo las consultas independientes.
+- Cada consulta imprime cuánto lleva la investigación y su tope en GB, que compartes con los demás agentes. Empieza por lo que responde la pregunta y usa ventanas cortas. Al llegar al tope, entrega lo que tienes y di en `Faltó` qué quedó sin medir.
 
 Salida, máximo 50 líneas:
 ```

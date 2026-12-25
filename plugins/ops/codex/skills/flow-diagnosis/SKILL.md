@@ -233,4 +233,5 @@ Para agregar el diagrama después, repite el comando `diagnosis` con `diagram`: 
 
 - Prefiere la evidencia guardada a una consulta nueva, y las operaciones, que ya agregan, a `raw`.
 - `flow-services` y `probing` son las más caras y ya vienen en la evidencia: no las repitas.
+- Lo que se consulta después de la evidencia tiene un tope de GB, compartido con los agentes. Si se alcanza, declara en `missing` lo que quedó sin medir, con `why: presupuesto`. `cli telemetry spent` da el total escaneado.
 - `cli telemetry list` solo si necesitas una operación que no está en la evidencia.

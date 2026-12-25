@@ -16,7 +16,7 @@ import type { Network } from "./network/port.ts";
 import { recordedNetwork } from "./network/recorded.ts";
 import { currentToken, variable } from "./secrets.ts";
 import { recorded, recorder } from "./telemetry/recorded.ts";
-import { meteredCode, meteredNetwork, meteredTelemetry } from "./usage.ts";
+import { cappedTelemetry, meteredCode, meteredNetwork, meteredTelemetry } from "./usage.ts";
 
 export const telemetryModules: Record<string, (config: Record<string, string>, security: Security) => Telemetry> = { dynatrace };
 export const codeModules: Record<string, (config: Record<string, string>) => Code> = { "azure-devops": azureDevops };
@@ -35,12 +35,13 @@ const languages: Record<string, Language> = { "java-spring": javaSpring };
 
 export const caseDir = (name: string) => join(orgDir(), "cases", slug(name, "el caso"), "operations");
 
-export function telemetry(org: Org): Telemetry {
+export function telemetry(org: Org, limit?: number): Telemetry {
   const { OPS_COPILOT_CASE: replay, OPS_COPILOT_RECORD: record } = process.env;
   if (replay) return recorded(caseDir(replay));
   if (edgeOnly(org)) return absent;
   const { name, config } = org.modules.telemetry!;
-  const live = telemetryModules[name](config, (org.security ?? {}) as Security);
+  const module = telemetryModules[name](config, (org.security ?? {}) as Security);
+  const live = limit ? cappedTelemetry(module, limit) : module;
   return meteredTelemetry(record ? recorder(live, caseDir(record)) : cached(live, join(home, "cache", org.org)));
 }
 

@@ -2,9 +2,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { UserError } from "./home.ts";
-import { loadOrg, loadTeam, target, type Budgets, type Org, type Team } from "./manifest.ts";
+import { investigationLimit, loadOrg, loadTeam, target, type Budgets, type Org, type Team } from "./manifest.ts";
 import { maskRows } from "./mask.ts";
 import { language, telemetry } from "./modules.ts";
+import { investigation } from "./usage.ts";
 import { validateOrg, validateTeam } from "./validate.ts";
 import { cast, operations, segments, type Kind, type Operation, type OperationName, type Param, type Query, type Row, type Telemetry, type Window } from "./telemetry/port.ts";
 
@@ -61,6 +62,7 @@ function help(org: Org): string {
   const current = Object.entries(operations as Record<string, Operation>).filter(([, o]) => o.current).map(([name]) => name).join(", ");
   return `Todas llevan --from y --to en ISO-8601 con zona horaria, salvo las de estado actual: ${current}. --services acepta varios nombres separados por coma. --days elige la línea base: 1 o 7 días antes.
 ${lines.join("\n")}
+spent: GB escaneados por la última evidencia de esta sesión y por lo que se consultó después, con los agentes incluidos.
 raw --query <consulta> [--out archivo.csv]: Consulta libre de solo lectura, en ${source.language}. La ventana y el tope los pone el sistema. Úsala solo si ninguna operación sirve. Con --out guarda los datos sin enmascarar en ese archivo local y solo muestra el número de filas.`;
 }
 
@@ -87,9 +89,20 @@ export async function ask(args: string[]): Promise<string> {
   values.services ??= values.service;
   const { org, team, budgets } = setting();
   if (!operation || operation === "list") return help(org);
-  const source = telemetry(org);
+  const limit = budgets.investigation_limit_gb ?? investigationLimit;
+  if (operation === "spent") {
+    const now = investigation();
+    if (!now) return "Sin dato: esta sesión no tiene una evidencia con su gasto registrado";
+    const { reviewed, spent } = now;
+    return `Escaneado: ${(reviewed + spent).toFixed(1)} GB: ${reviewed.toFixed(1)} de la evidencia y ${spent.toFixed(1)} de la investigación, con tope de ${limit}`;
+  }
+  const source = telemetry(org, limit);
+  const used = () => {
+    const now = investigation();
+    return now ? ` | investigación: ${now.spent.toFixed(1)} de ${limit} GB` : "";
+  };
   const head = (result: { scanned_gb: number; incomplete: boolean }, rows: number, window: Window) =>
-    `ventana: ${local(window.from, org.timezone as string)} a ${local(window.to, org.timezone as string)} | filas: ${rows} | GB: ${result.scanned_gb.toFixed(1)}${result.incomplete ? " | INCOMPLETA: llegó al tope de escaneo, acorta la ventana" : ""}`;
+    `ventana: ${local(window.from, org.timezone as string)} a ${local(window.to, org.timezone as string)} | filas: ${rows} | GB: ${result.scanned_gb.toFixed(1)}${used()}${result.incomplete ? " | INCOMPLETA: llegó al tope de escaneo, acorta la ventana" : ""}`;
 
   if (operation === "raw") {
     if (!values.query) throw new UserError("Indica --query");
